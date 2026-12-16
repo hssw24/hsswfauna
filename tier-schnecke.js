@@ -49,7 +49,7 @@ window.KrabblerTiere = window.KrabblerTiere || [];
     // 2. Schnecke im Baukasten registrieren
     window.KrabblerTiere.push({
         name: 'Schnecke',
-        groesse: 52,
+        groesse: 92, //
         tempo: 8, // 28
         panikTempo: 28,
         eigeneKlickReaktion: true, // Deaktiviert den Wegrenn-Reflex der Engine

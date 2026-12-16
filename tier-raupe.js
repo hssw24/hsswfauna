@@ -31,7 +31,7 @@ window.KrabblerTiere = window.KrabblerTiere || [];
     window.KrabblerTiere.push({
         name: 'Raupe',
         groesse: 68,// 48
-        tempo: 45,          // Gemütliches Raupentempo
+        tempo: 25,          // Gemütliches Raupentempo
         panikTempo: 220,    // Flottes Davonkugeln bei Berührung
         spezialChance: 1.0, // Nutzt immer ihre eigene Spannerraupen-Fortbewegung
 
