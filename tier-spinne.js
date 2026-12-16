@@ -2,7 +2,7 @@ window.KrabblerTiere = window.KrabblerTiere || [];
 
 window.KrabblerTiere.push({
     name: 'Spinne',
-    groesse: 44,
+    groesse: 84, // 44
     tempo: 115,
     panikTempo: 400,
     spezialChance: 0.30, // 30% Wahrscheinlichkeit nach einer Pause, dass sie sich abseilt
