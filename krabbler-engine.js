@@ -3,28 +3,23 @@
     // ZENTRALE EINSTELLUNGEN
     // ==========================================
     const CONFIG = {
-        wartezeitSekunden: 5,     // Nach wie vielen Sekunden erscheint ein Tier?
-        bleibedauerSekunden: 30,  // Nach wie vielen Sekunden krabbelt es wieder weg?
+        wartezeitSekunden: 5,     // Wann startet der Auftritt?
+        bleibedauerSekunden: 30,  // Wann krabbeln alle wieder weg?
         standardGroesse: 40       // Fallback-Größe in Pixeln
     };
     // ==========================================
 
-    // Globaler Speicher für alle eingebundenen Tier-Module
     window.KrabblerTiere = window.KrabblerTiere || [];
 
     function starteEngine() {
-        // Abbrechen, falls gar kein Tier-Skript eingebunden wurde
         if (window.KrabblerTiere.length === 0) return;
 
-        // Zufälliges Tier aus den eingebundenen Skripten auswählen
+        // Zufälliges Tier-Modul aus den eingebundenen Skripten wählen
         const index = Math.floor(Math.random() * window.KrabblerTiere.length);
         const tier = window.KrabblerTiere[index];
+        const anzahl = tier.anzahl || 1; // Standard = 1 (Einzelgänger), bei Schwarm z. B. 12
 
-        const groesse = tier.groesse || CONFIG.standardGroesse;
-        const basisTempo = tier.tempo || 90;
-        const panikTempo = tier.panikTempo || 350;
-
-        // 1. CSS-Styles für Bühne, Bein-Animation und Panik-Modus einfügen
+        // 1. Gemeinsame CSS-Styles für Bühne und Animationen einfügen
         const style = document.createElement('style');
         style.innerHTML = `
             #web-krabbler-stage {
@@ -36,12 +31,10 @@
                 z-index: 999999;
                 overflow: hidden;
             }
-            #web-krabbler {
+            .web-krabbler-tier {
                 position: absolute;
                 top: 0;
                 left: 0;
-                width: ${groesse}px;
-                height: ${groesse}px;
                 pointer-events: auto;
                 user-select: none;
                 display: none;
@@ -49,7 +42,7 @@
                 will-change: transform;
                 -webkit-tap-highlight-color: transparent;
             }
-            #web-krabbler-inner {
+            .web-krabbler-inner {
                 width: 100%;
                 height: 100%;
                 transform-origin: center center;
@@ -70,192 +63,199 @@
         `;
         document.head.appendChild(style);
 
-        // 2. HTML-Elemente auf der Seite erzeugen
+        // 2. Eine gemeinsame Bühne für alle Tiere erzeugen
         const stage = document.createElement('div');
         stage.id = 'web-krabbler-stage';
-
-        const krabbler = document.createElement('div');
-        krabbler.id = 'web-krabbler';
-        krabbler.innerHTML = `<div id="web-krabbler-inner">${tier.svg}</div>`;
-        
-        stage.appendChild(krabbler);
         document.body.appendChild(stage);
-        const krabblerInner = document.getElementById('web-krabbler-inner');
 
-        // 3. Zustandsvariablen
-        let aktuelleX = 0;
-        let aktuelleY = 0;
-        let sollGehen = false;
-        let istWeg = false;
-        let animFrameId = null;
-        let pausenTimer = null;
+        // 3. Fabrik-Funktion: Erzeugt und steuert ein einzelnes Individuum
+        function erzeugeIndividuum(startVerzoegerungMs) {
+            // Leichte Variation in Größe (+/- 10%) und Tempo (+/- 15%) für natürlichen Schwarm-Look
+            const variation = anzahl > 1 ? (0.9 + Math.random() * 0.2) : 1;
+            const groesse = (tier.groesse || CONFIG.standardGroesse) * variation;
+            const basisTempo = (tier.tempo || 90) * variation;
+            const panikTempo = tier.panikTempo || 350;
 
-        function renderPosition() {
-            krabbler.style.transform = `translate3d(${aktuelleX}px, ${aktuelleY}px, 0)`;
-        }
+            const krabbler = document.createElement('div');
+            krabbler.className = 'web-krabbler-tier';
+            krabbler.style.width = `${groesse}px`;
+            krabbler.style.height = `${groesse}px`;
+            krabbler.innerHTML = `<div class="web-krabbler-inner">${tier.svg}</div>`;
+            
+            stage.appendChild(krabbler);
+            const krabblerInner = krabbler.querySelector('.web-krabbler-inner');
 
-        // Frame-genaue Bewegungsberechnung
-        function bewegeZu(zielX, zielY, options = {}) {
-            if (istWeg) return;
+            let aktuelleX = 0;
+            let aktuelleY = 0;
+            let sollGehen = false;
+            let istWeg = false;
+            let animFrameId = null;
+            let pausenTimer = null;
 
-            cancelAnimationFrame(animFrameId);
-            clearTimeout(pausenTimer);
+            function renderPosition() {
+                krabbler.style.transform = `translate3d(${aktuelleX}px, ${aktuelleY}px, 0)`;
+            }
 
-            const {
-                sofortDrehen = false,
-                geschwindigkeit = basisTempo,
-                istPanik = false,
-                verlasseBildschirm = false
-            } = options;
+            function bewegeZu(zielX, zielY, options = {}) {
+                if (istWeg) return;
 
-            const startX = aktuelleX;
-            const startY = aktuelleY;
-            const deltaX = zielX - startX;
-            const deltaY = zielY - startY;
-            const distanz = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
-            const winkel = Math.atan2(deltaY, deltaX) * (180 / Math.PI) + 90;
-            const dauerMs = Math.max((distanz / geschwindigkeit) * 1000, 140);
+                cancelAnimationFrame(animFrameId);
+                clearTimeout(pausenTimer);
 
-            const loslaufen = () => {
-                krabbler.classList.remove('laeuft', 'panik');
-                krabbler.classList.add(istPanik ? 'panik' : 'laeuft');
+                const {
+                    sofortDrehen = false,
+                    geschwindigkeit = basisTempo,
+                    istPanik = false,
+                    verlasseBildschirm = false
+                } = options;
 
-                let startZeit = null;
+                const startX = aktuelleX;
+                const startY = aktuelleY;
+                const deltaX = zielX - startX;
+                const deltaY = zielY - startY;
+                const distanz = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+                const winkel = Math.atan2(deltaY, deltaX) * (180 / Math.PI) + 90;
+                const dauerMs = Math.max((distanz / geschwindigkeit) * 1000, 140);
 
-                function schritt(zeitstempel) {
-                    if (!startZeit) startZeit = zeitstempel;
-                    const vergangen = zeitstempel - startZeit;
-                    const fortschritt = Math.min(vergangen / dauerMs, 1);
+                const loslaufen = () => {
+                    krabbler.classList.remove('laeuft', 'panik');
+                    krabbler.classList.add(istPanik ? 'panik' : 'laeuft');
 
-                    aktuelleX = startX + deltaX * fortschritt;
-                    aktuelleY = startY + deltaY * fortschritt;
-                    renderPosition();
+                    let startZeit = null;
 
-                    if (fortschritt < 1) {
-                        animFrameId = requestAnimationFrame(schritt);
-                    } else {
-                        krabbler.classList.remove('laeuft', 'panik');
+                    function schritt(zeitstempel) {
+                        if (!startZeit) startZeit = zeitstempel;
+                        const vergangen = zeitstempel - startZeit;
+                        const fortschritt = Math.min(vergangen / dauerMs, 1);
 
-                        if (verlasseBildschirm) {
-                            krabbler.style.display = 'none';
-                            istWeg = true;
-                        } else if (sollGehen) {
-                            abgangStarten();
+                        aktuelleX = startX + deltaX * fortschritt;
+                        aktuelleY = startY + deltaY * fortschritt;
+                        renderPosition();
+
+                        if (fortschritt < 1) {
+                            animFrameId = requestAnimationFrame(schritt);
                         } else {
-                            const zufallsPause = istPanik 
-                                ? (Math.random() * 1500) + 500 
-                                : (Math.random() * 4000) + 1000;
-                            pausenTimer = setTimeout(naechsterZug, zufallsPause);
+                            krabbler.classList.remove('laeuft', 'panik');
+
+                            if (verlasseBildschirm) {
+                                krabbler.remove(); // Element sauber aus dem DOM entfernen
+                                istWeg = true;
+                            } else if (sollGehen) {
+                                abgangStarten();
+                            } else {
+                                // Schwarmtiere machen kürzere Pausen, damit es wuseliger aussieht
+                                const maxPause = anzahl > 1 ? 1800 : 4000;
+                                const zufallsPause = istPanik 
+                                    ? (Math.random() * 1000) + 300 
+                                    : (Math.random() * maxPause) + 500;
+                                pausenTimer = setTimeout(naechsterZug, zufallsPause);
+                            }
                         }
                     }
+                    animFrameId = requestAnimationFrame(schritt);
+                };
+
+                if (sofortDrehen) {
+                    krabblerInner.style.transition = 'none';
+                    krabblerInner.style.transform = `rotate(${winkel}deg)`;
+                    loslaufen();
+                } else {
+                    const drehZeit = istPanik ? 0.07 : 0.25;
+                    krabblerInner.style.transition = `transform ${drehZeit}s ease-out`;
+                    krabblerInner.style.transform = `rotate(${winkel}deg)`;
+                    pausenTimer = setTimeout(loslaufen, drehZeit * 1000);
                 }
-                animFrameId = requestAnimationFrame(schritt);
-            };
-
-            if (sofortDrehen) {
-                krabblerInner.style.transition = 'none';
-                krabblerInner.style.transform = `rotate(${winkel}deg)`;
-                loslaufen();
-            } else {
-                const drehZeit = istPanik ? 0.07 : 0.25;
-                krabblerInner.style.transition = `transform ${drehZeit}s ease-out`;
-                krabblerInner.style.transform = `rotate(${winkel}deg)`;
-                pausenTimer = setTimeout(loslaufen, drehZeit * 1000);
-            }
-        }
-
-        function naechsterZug() {
-            if (sollGehen) {
-                abgangStarten();
-                return;
-            }
-            const zielX = Math.random() * (window.innerWidth - 60) + 30;
-            const zielY = Math.random() * (window.innerHeight - 60) + 30;
-            bewegeZu(zielX, zielY);
-        }
-
-        // Flucht-Reaktion bei Klick oder Fingertipp
-        function erschrecken(event) {
-            event.stopPropagation();
-            if (event.type === 'touchstart') event.preventDefault();
-            if (istWeg) return;
-
-            let zielX, zielY, distanz;
-            do {
-                zielX = Math.random() * (window.innerWidth - 80) + 40;
-                zielY = Math.random() * (window.innerHeight - 80) + 40;
-                distanz = Math.hypot(zielX - aktuelleX, zielY - aktuelleY);
-            } while (distanz < 150);
-
-            bewegeZu(zielX, zielY, {
-                geschwindigkeit: panikTempo,
-                istPanik: true
-            });
-        }
-
-        krabbler.addEventListener('mousedown', erschrecken);
-        krabbler.addEventListener('touchstart', erschrecken, { passive: false });
-
-        // Verlassen des Bildschirms über den nächsten Rand
-        function abgangStarten() {
-            const abstandAussen = 60;
-            const distOben = aktuelleY;
-            const distUnten = window.innerHeight - aktuelleY;
-            const distLinks = aktuelleX;
-            const distRechts = window.innerWidth - aktuelleX;
-
-            const min = Math.min(distOben, distUnten, distLinks, distRechts);
-            let zielX = aktuelleX;
-            let zielY = aktuelleY;
-
-            if (min === distOben) zielY = -abstandAussen;
-            else if (min === distUnten) zielY = window.innerHeight + abstandAussen;
-            else if (min === distLinks) zielX = -abstandAussen;
-            else zielX = window.innerWidth + abstandAussen;
-
-            bewegeZu(zielX, zielY, { verlasseBildschirm: true });
-        }
-
-        // Start von außerhalb des Bildschirms
-        function auftrittStarten() {
-            const rand = Math.floor(Math.random() * 4);
-            const abstandAussen = 50;
-
-            if (rand === 0) {
-                aktuelleX = Math.random() * window.innerWidth;
-                aktuelleY = -abstandAussen;
-            } else if (rand === 1) {
-                aktuelleX = window.innerWidth + abstandAussen;
-                aktuelleY = Math.random() * window.innerHeight;
-            } else if (rand === 2) {
-                aktuelleX = Math.random() * window.innerWidth;
-                aktuelleY = window.innerHeight + abstandAussen;
-            } else {
-                aktuelleX = -abstandAussen;
-                aktuelleY = Math.random() * window.innerHeight;
             }
 
-            renderPosition();
-            krabbler.style.display = 'block';
+            function naechsterZug() {
+                if (sollGehen) {
+                    abgangStarten();
+                    return;
+                }
+                const zielX = Math.random() * (window.innerWidth - 60) + 30;
+                const zielY = Math.random() * (window.innerHeight - 60) + 30;
+                bewegeZu(zielX, zielY);
+            }
 
-            const zielX = Math.random() * (window.innerWidth - 160) + 80;
-            const zielY = Math.random() * (window.innerHeight - 160) + 80;
-            
-            bewegeZu(zielX, zielY, { sofortDrehen: true });
+            function erschrecken(event) {
+                event.stopPropagation();
+                if (event.type === 'touchstart') event.preventDefault();
+                if (istWeg) return;
 
-            setTimeout(() => {
-                sollGehen = true;
-            }, CONFIG.bleibedauerSekunden * 1000);
-        }
+                let zielX, zielY, distanz;
+                do {
+                    zielX = Math.random() * (window.innerWidth - 80) + 40;
+                    zielY = Math.random() * (window.innerHeight - 80) + 40;
+                    distanz = Math.hypot(zielX - aktuelleX, zielY - aktuelleY);
+                } while (distanz < 150);
 
-        setTimeout(auftrittStarten, CONFIG.wartezeitSekunden * 1000);
-    }
+                bewegeZu(zielX, zielY, {
+                    geschwindigkeit: panikTempo,
+                    istPanik: true
+                });
+            }
 
-    // Warten, bis die HTML-Seite und alle eingebundenen Tier-Skripte geladen sind
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', starteEngine);
-    } else {
+            krabbler.addEventListener('mousedown', erschrecken);
+            krabbler.addEventListener('touchstart', erschrecken, { passive: false });
 
+            function abgangStarten() {
+                const abstandAussen = 60;
+                const distOben = aktuelleY;
+                const distUnten = window.innerHeight - aktuelleY;
+                const distLinks = aktuelleX;
+                const distRechts = window.innerWidth - aktuelleX;
+
+                const min = Math.min(distOben, distUnten, distLinks, distRechts);
+                let zielX = aktuelleX;
+                let zielY = aktuelleY;
+
+                if (min === distOben) zielY = -abstandAussen;
+                else if (min === distUnten) zielY = window.innerHeight + abstandAussen;
+                else if (min === distLinks) zielX = -abstandAussen;
+                else zielX = window.innerWidth + abstandAussen;
+
+                bewegeZu(zielX, zielY, { verlasseBildschirm: true });
+            }
+
+            function auftrittStarten() {
+                const rand = Math.floor(Math.random() * 4);
+                const abstandAussen = 50;
+
+                if (rand === 0) {
+                    aktuelleX = Math.random() * window.innerWidth;
+                    aktuelleY = -abstandAussen;
+                } else if (rand === 1) {
+                    aktuelleX = window.innerWidth + abstandAussen;
+                    aktuelleY = Math.random() * window.innerHeight;
+                } else if (rand === 2) {
+                    aktuelleX = Math.random() * window.innerWidth;
+                    aktuelleY = window.innerHeight + abstandAussen;
+                } else {
+
+aktuelleX = -abstandAussen;
+aktuelleY = Math.random() * window.innerHeight;
+}
+renderPosition();
+krabbler.style.display = 'block';
+const zielX = Math.random() * (window.innerWidth - 160) + 80;
+const zielY = Math.random() * (window.innerHeight - 160) + 80;
+bewegeZu(zielX, zielY, { sofortDrehen: true });
+setTimeout(() => {
+sollGehen = true;
+}, CONFIG.bleibedauerSekunden * 1000);
+}
+setTimeout(auftrittStarten, startVerzoegerungMs);
+}
+// 4. Alle Tiere des gewählten Moduls leicht zeitversetzt starten
+for (let i = 0; i < anzahl; i++) {
+// Bei einem Schwarm krabbeln sie nach und nach ins Bild (alle 0 bis 0,8 Sek. eine weitere)
+const versatz = i * (Math.random() * 800);
+erzeugeIndividuum((CONFIG.wartezeitSekunden * 1000) + versatz);
+}
+}
+if (document.readyState === 'loading') {
+document.addEventListener('DOMContentLoaded', starteEngine);
+} else {
 starteEngine();
 }
 })();
