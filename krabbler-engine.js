@@ -166,7 +166,37 @@
                     pausenTimer = setTimeout(loslaufen, drehZeit * 1000);
                 }
             }
+            
+// mit Faden
+            function naechsterZug() {
+                if (sollGehen) {
+                    abgangStarten();
+                    return;
+                }
 
+                // NEU: Prüfen, ob das Tier eine eigene Spezial-Aktion hat (z. B. Abseilen)
+                if (typeof tier.spezialAktion === 'function' && Math.random() < (tier.spezialChance || 0.25)) {
+                    tier.spezialAktion({
+                        x: aktuelleX,
+                        y: aktuelleY,
+                        groesse: groesse,
+                        krabbler: krabbler,
+                        krabblerInner: krabblerInner,
+                        stage: stage,
+                        setzePosition: (nx, ny) => { aktuelleX = nx; aktuelleY = ny; renderPosition(); },
+                        fertig: () => { pausenTimer = setTimeout(naechsterZug, 1200); }
+                    });
+                    return;
+                }
+
+                const zielX = Math.random() * (window.innerWidth - 60) + 30;
+                const zielY = Math.random() * (window.innerHeight - 60) + 30;
+                bewegeZu(zielX, zielY);
+            }
+
+            
+            
+/* ohne Faden
             function naechsterZug() {
                 if (sollGehen) {
                     abgangStarten();
@@ -176,7 +206,7 @@
                 const zielY = Math.random() * (window.innerHeight - 60) + 30;
                 bewegeZu(zielX, zielY);
             }
-
+*/
             function erschrecken(event) {
                 event.stopPropagation();
                 if (event.type === 'touchstart') event.preventDefault();
@@ -259,3 +289,4 @@ document.addEventListener('DOMContentLoaded', starteEngine);
 starteEngine();
 }
 })();
+
