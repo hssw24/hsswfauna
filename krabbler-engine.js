@@ -70,7 +70,7 @@
 
         // 3. Fabrik-Funktion: Erzeugt und steuert ein einzelnes Individuum
         function erzeugeIndividuum(startVerzoegerungMs) {
-            // Leichte Variation in Größe (+/- 10%) und Tempo (+/- 15%) für natürlichen Schwarm-Look
+            // Leichte Variation in Größe (+/- 10%) und Tempo (+/- 15%) bei Schwärmen
             const variation = anzahl > 1 ? (0.9 + Math.random() * 0.2) : 1;
             const groesse = (tier.groesse || CONFIG.standardGroesse) * variation;
             const basisTempo = (tier.tempo || 90) * variation;
@@ -96,6 +96,7 @@
                 krabbler.style.transform = `translate3d(${aktuelleX}px, ${aktuelleY}px, 0)`;
             }
 
+            // Frame-genaue Bewegungsberechnung
             function bewegeZu(zielX, zielY, options = {}) {
                 if (istWeg) return;
 
@@ -109,13 +110,13 @@
                     verlasseBildschirm = false
                 } = options;
 
-                const startX = aktuelleX;
-                const startY = aktuelleY;
-                const deltaX = zielX - startX;
-                const deltaY = zielY - startY;
+                let startX = aktuelleX;
+                let startY = aktuelleY;
+                let deltaX = zielX - startX;
+                let deltaY = zielY - startY;
                 const distanz = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
                 const winkel = Math.atan2(deltaY, deltaX) * (180 / Math.PI) + 90;
-                const dauerMs = Math.max((distanz / geschwindigkeit) * 1000, 140);
+                let dauerMs = Math.max((distanz / geschwindigkeit) * 1000, 140);
 
                 const loslaufen = () => {
                     krabbler.classList.remove('laeuft', 'panik');
@@ -124,6 +125,19 @@
                     let startZeit = null;
 
                     function schritt(zeitstempel) {
+                        // Falls das Tier pausiert (z. B. Schnecke zieht sich ins Haus zurück), Bewegung einfrieren
+                        if (krabbler.dataset.pausiert === 'true') {
+                            startZeit = null;
+                            startX = aktuelleX;
+                            startY = aktuelleY;
+                            deltaX = zielX - startX;
+                            deltaY = zielY - startY;
+                            const restDistanz = Math.hypot(deltaX, deltaY);
+                            dauerMs = Math.max((restDistanz / geschwindigkeit) * 1000, 140);
+                            animFrameId = requestAnimationFrame(schritt);
+                            return;
+                        }
+
                         if (!startZeit) startZeit = zeitstempel;
                         const vergangen = zeitstempel - startZeit;
                         const fortschritt = Math.min(vergangen / dauerMs, 1);
@@ -138,12 +152,11 @@
                             krabbler.classList.remove('laeuft', 'panik');
 
                             if (verlasseBildschirm) {
-                                krabbler.remove(); // Element sauber aus dem DOM entfernen
+                                krabbler.remove();
                                 istWeg = true;
                             } else if (sollGehen) {
                                 abgangStarten();
                             } else {
-                                // Schwarmtiere machen kürzere Pausen, damit es wuseliger aussieht
                                 const maxPause = anzahl > 1 ? 1800 : 4000;
                                 const zufallsPause = istPanik 
                                     ? (Math.random() * 1000) + 300 
@@ -166,15 +179,21 @@
                     pausenTimer = setTimeout(loslaufen, drehZeit * 1000);
                 }
             }
-            
-// mit Faden
+
+            // Nächste Aktion oder Zielpunkt wählen
             function naechsterZug() {
                 if (sollGehen) {
                     abgangStarten();
                     return;
                 }
 
-                // NEU: Prüfen, ob das Tier eine eigene Spezial-Aktion hat (z. B. Abseilen)
+                // Falls das Tier pausiert ist, kurz abwarten
+                if (krabbler.dataset.pausiert === 'true') {
+                    pausenTimer = setTimeout(naechsterZug, 500);
+                    return;
+                }
+
+                // Prüfen, ob das Tier eine eigene Spezial-Aktion ausführt (z. B. Spinne abseilen, Raupe kriechen)
                 if (typeof tier.spezialAktion === 'function' && Math.random() < (tier.spezialChance || 0.25)) {
                     tier.spezialAktion({
                         x: aktuelleX,
@@ -194,19 +213,7 @@
                 bewegeZu(zielX, zielY);
             }
 
-            
-            
-/* ohne Faden
-            function naechsterZug() {
-                if (sollGehen) {
-                    abgangStarten();
-                    return;
-                }
-                const zielX = Math.random() * (window.innerWidth - 60) + 30;
-                const zielY = Math.random() * (window.innerHeight - 60) + 30;
-                bewegeZu(zielX, zielY);
-            }
-*/
+            // Standard-Flucht-Reaktion bei Klick oder Fingertipp
             function erschrecken(event) {
                 event.stopPropagation();
                 if (event.type === 'touchstart') event.preventDefault();
@@ -220,48 +227,46 @@
                 } while (distanz < 150);
 
                 bewegeZu(zielX, zielY, {
-                    geschwindigkeit: panikTempo,
-                    istPanik: true
-                });
-            }
 
-            krabbler.addEventListener('mousedown', erschrecken);
-            krabbler.addEventListener('touchstart', erschrecken, { passive: false });
-
-            function abgangStarten() {
-                const abstandAussen = 60;
-                const distOben = aktuelleY;
-                const distUnten = window.innerHeight - aktuelleY;
-                const distLinks = aktuelleX;
-                const distRechts = window.innerWidth - aktuelleX;
-
-                const min = Math.min(distOben, distUnten, distLinks, distRechts);
-                let zielX = aktuelleX;
-                let zielY = aktuelleY;
-
-                if (min === distOben) zielY = -abstandAussen;
-                else if (min === distUnten) zielY = window.innerHeight + abstandAussen;
-                else if (min === distLinks) zielX = -abstandAussen;
-                else zielX = window.innerWidth + abstandAussen;
-
-                bewegeZu(zielX, zielY, { verlasseBildschirm: true });
-            }
-
-            function auftrittStarten() {
-                const rand = Math.floor(Math.random() * 4);
-                const abstandAussen = 50;
-
-                if (rand === 0) {
-                    aktuelleX = Math.random() * window.innerWidth;
-                    aktuelleY = -abstandAussen;
-                } else if (rand === 1) {
-                    aktuelleX = window.innerWidth + abstandAussen;
-                    aktuelleY = Math.random() * window.innerHeight;
-                } else if (rand === 2) {
-                    aktuelleX = Math.random() * window.innerWidth;
-                    aktuelleY = window.innerHeight + abstandAussen;
-                } else {
-
+geschwindigkeit: panikTempo,
+istPanik: true
+});
+}
+// Standard-Flucht nur aktivieren, wenn das Tier keine eigene Klick-Logik mitbringt
+if (!tier.eigeneKlickReaktion) {
+krabbler.addEventListener('mousedown', erschrecken);
+krabbler.addEventListener('touchstart', erschrecken, { passive: false });
+}
+// Verlassen des Bildschirms über den nächsten Rand
+function abgangStarten() {
+const abstandAussen = 60;
+const distOben = aktuelleY;
+const distUnten = window.innerHeight - aktuelleY;
+const distLinks = aktuelleX;
+const distRechts = window.innerWidth - aktuelleX;
+const min = Math.min(distOben, distUnten, distLinks, distRechts);
+let zielX = aktuelleX;
+let zielY = aktuelleY;
+if (min === distOben) zielY = -abstandAussen;
+else if (min === distUnten) zielY = window.innerHeight + abstandAussen;
+else if (min === distLinks) zielX = -abstandAussen;
+else zielX = window.innerWidth + abstandAussen;
+bewegeZu(zielX, zielY, { verlasseBildschirm: true });
+}
+// Start von außerhalb des Bildschirms
+function auftrittStarten() {
+const rand = Math.floor(Math.random() * 4);
+const abstandAussen = 50;
+if (rand === 0) {
+aktuelleX = Math.random() * window.innerWidth;
+aktuelleY = -abstandAussen;
+} else if (rand === 1) {
+aktuelleX = window.innerWidth + abstandAussen;
+aktuelleY = Math.random() * window.innerHeight;
+} else if (rand === 2) {
+aktuelleX = Math.random() * window.innerWidth;
+aktuelleY = window.innerHeight + abstandAussen;
+} else {
 aktuelleX = -abstandAussen;
 aktuelleY = Math.random() * window.innerHeight;
 }
@@ -278,7 +283,6 @@ setTimeout(auftrittStarten, startVerzoegerungMs);
 }
 // 4. Alle Tiere des gewählten Moduls leicht zeitversetzt starten
 for (let i = 0; i < anzahl; i++) {
-// Bei einem Schwarm krabbeln sie nach und nach ins Bild (alle 0 bis 0,8 Sek. eine weitere)
 const versatz = i * (Math.random() * 800);
 erzeugeIndividuum((CONFIG.wartezeitSekunden * 1000) + versatz);
 }
@@ -289,4 +293,3 @@ document.addEventListener('DOMContentLoaded', starteEngine);
 starteEngine();
 }
 })();
-
