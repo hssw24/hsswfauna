@@ -1,7 +1,18 @@
 window.KrabblerTiere = window.KrabblerTiere || [];
 
 (function() {
-    // 1. CSS-Animationen für Schleimfuß, Fühler-Tasten und Einzieh-Reflex
+    // ==========================================
+    // SCHNECKEN-EINSTELLUNGEN
+    // ==========================================
+    const SCHNECKEN_GROESSE = 152;    // Größe der Schnecke in Pixeln
+    const SCHNECKEN_TEMPO = 28;        // Gemütliche 8 Pixel pro Sekunde
+    // ==========================================
+
+    // Spur-Breite und Trocknungszeit passen sich jetzt automatisch an Größe & Tempo an!
+    const SPUR_BREITE = Math.round(SCHNECKEN_GROESSE * 0.22); // ca. 25px bei 112px Größe
+    const SPUR_LEBENSDAUER_MS = Math.max(7500, Math.round((SCHNECKEN_GROESSE * 1.4 / SCHNECKEN_TEMPO) * 1000));
+
+    // 1. CSS-Animationen für Schleimfuß, Einigeln und funkelnde Schleimspur
     const style = document.createElement('style');
     style.innerHTML = `
         .schnecke-koerper {
@@ -24,11 +35,47 @@ window.KrabblerTiere = window.KrabblerTiere || [];
             animation: fuehlerTastenRechts 1.4s infinite ease-in-out;
         }
 
-        /* ECHTES EINIGELN: Der weiche Körper zieht sich komplett ins Haus zurück */
+        /* Einzieh-Reflex ins Schneckenhaus */
         .schnecke-eingezogen .schnecke-koerper {
             animation: none !important;
             transform: scale(0.15) !important;
             transition: transform 0.22s ease-in;
+        }
+
+        /* Die funkelnde Schleimspur auf dem Bildschirm */
+        .schnecken-schleim-punkt {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            background: radial-gradient(circle, rgba(210, 240, 255, 0.8) 0%, rgba(175, 215, 235, 0.45) 55%, transparent 100%);
+            box-shadow: 0 0 6px rgba(255, 255, 255, 0.85);
+            transform: translate(-50%, -50%);
+            animation: schleimVerdunsten ${SPUR_LEBENSDAUER_MS}ms forwards ease-out;
+        }
+
+        /* Kleine Funkel-Sternchen in der Spur */
+        .schnecken-glitzer {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 0 8px 2px rgba(200, 240, 255, 0.95);
+            pointer-events: none;
+            transform: translate(-50%, -50%) scale(0);
+            animation: glitzerFunkeln 1.6s ease-in-out forwards;
+        }
+
+        @keyframes schleimVerdunsten {
+            0%   { opacity: 0.9;  transform: translate(-50%, -50%) scale(1); }
+            75%  { opacity: 0.65; transform: translate(-50%, -50%) scale(0.96); }
+            100% { opacity: 0;    transform: translate(-50%, -50%) scale(0.75); }
+        }
+
+        @keyframes glitzerFunkeln {
+            0%   { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            40%  { transform: translate(-50%, -50%) scale(1.4); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
         }
 
         @keyframes schneckeGleiten {
@@ -49,10 +96,10 @@ window.KrabblerTiere = window.KrabblerTiere || [];
     // 2. Schnecke im Baukasten registrieren
     window.KrabblerTiere.push({
         name: 'Schnecke',
-        groesse: 92, //
-        tempo: 8, // 28
-        panikTempo: 28,
-        eigeneKlickReaktion: true, // Deaktiviert den Wegrenn-Reflex der Engine
+        groesse: SCHNECKEN_GROESSE,
+        tempo: SCHNECKEN_TEMPO,
+        panikTempo: SCHNECKEN_TEMPO,
+        eigeneKlickReaktion: true,
 
         svg: `
             <svg class="schnecke-svg-root" viewBox="0 0 100 100" width="100%" height="100%">
@@ -69,6 +116,8 @@ window.KrabblerTiere = window.KrabblerTiere || [];
                     </g>
                     <path d="M 46 21 L 42 15 M 54 21 L 58 15" stroke="#9e7d50" stroke-width="1.8" stroke-linecap="round" />
                     <ellipse cx="50" cy="23" rx="7.5" ry="7" fill="#d8b98a" stroke="#8c6d46" stroke-width="1.6" />
+                    <!-- Unsichtbarer Ankerpunkt genau an der Schwanzspitze für die Schleimspur -->
+                    <circle class="schnecke-schwanz-anker" cx="50" cy="84" r="1" fill="transparent" />
                 </g>
                 <g transform="rotate(-14 51 56)">
                     <ellipse cx="51" cy="56" rx="17" ry="20" fill="#a66838" stroke="#593315" stroke-width="2.2" />
@@ -80,7 +129,7 @@ window.KrabblerTiere = window.KrabblerTiere || [];
         `
     });
 
-    // 3. Einziger dauerhafter Event-Listener für Einlaufen, Kriechen UND Auslaufen!
+    // 3. Einigel-Reaktion beim Antippen
     function behandleSchneckenKlick(event) {
         const svg = event.target.closest('.schnecke-svg-root');
         if (!svg) return;
@@ -91,13 +140,11 @@ window.KrabblerTiere = window.KrabblerTiere || [];
         event.stopPropagation();
         if (event.type === 'touchstart') event.preventDefault();
 
-        // Engine einfrieren & Schnecke ins Haus zurückziehen
         krabbler.dataset.pausiert = 'true';
         const warAmLaufen = krabbler.classList.contains('laeuft');
         krabbler.classList.remove('laeuft');
         krabbler.classList.add('schnecke-eingezogen');
 
-        // Nach 2,5 Sekunden wieder herauskommen und die Engine weiterlaufen lassen
         setTimeout(() => {
             krabbler.classList.remove('schnecke-eingezogen');
             setTimeout(() => {
@@ -109,5 +156,54 @@ window.KrabblerTiere = window.KrabblerTiere || [];
 
     document.addEventListener('mousedown', behandleSchneckenKlick, true);
     document.addEventListener('touchstart', behandleSchneckenKlick, { capture: true, passive: false });
+
+    // 4. Schleimspur-Generator direkt an der Schwanzspitze
+    let letzteSpurX = null;
+    let letzteSpurY = null;
+
+    setInterval(() => {
+        const anker = document.querySelector('.schnecke-schwanz-anker');
+        if (!anker) return;
+
+        const krabbler = anker.closest('.web-krabbler-tier');
+        const stage = document.getElementById('web-krabbler-stage');
+        if (!krabbler || !stage || !krabbler.classList.contains('laeuft')) return;
+
+        // Exakte Position der Schwanzspitze auf dem Bildschirm auslesen
+        const rect = anker.getBoundingClientRect();
+        const posX = rect.left + rect.width / 2;
+        const posY = rect.top + rect.height / 2;
+
+        // Tropfenabstand proportional zur Spurbreite setzen, damit eine lückenlose Bahn entsteht
+        const mindestAbstand = Math.max(3, SPUR_BREITE * 0.25);
+        if (letzteSpurX !== null && Math.hypot(posX - letzteSpurX, posY - letzteSpurY) < mindestAbstand) {
+            return;
+        }
+        letzteSpurX = posX;
+        letzteSpurY = posY;
+
+        // Schleim-Tropfen genau an der Schwanzspitze platzieren
+        const tropfen = document.createElement('div');
+        tropfen.className = 'schnecken-schleim-punkt';
+        const breite = SPUR_BREITE + (Math.random() * 4 - 2);
+        tropfen.style.width = `${breite}px`;
+        tropfen.style.height = `${breite}px`;
+        tropfen.style.left = `${posX}px`;
+        tropfen.style.top = `${posY}px`;
+
+        stage.insertBefore(tropfen, krabbler);
+        setTimeout(() => tropfen.remove(), SPUR_LEBENSDAUER_MS);
+
+        // Glitzer-Funkeln über die volle Breite der Spur verteilen
+        if (Math.random() < 0.45) {
+            const glitzer = document.createElement('div');
+            glitzer.className = 'schnecken-glitzer';
+            const streuung = SPUR_BREITE * 0.7;
+            glitzer.style.left = `${posX + (Math.random() * streuung - streuung / 2)}px`;
+            glitzer.style.top = `${posY + (Math.random() * streuung - streuung / 2)}px`;
+            stage.insertBefore(glitzer, krabbler);
+            setTimeout(() => glitzer.remove(), 1650);
+        }
+    }, 180);
 })();
 
