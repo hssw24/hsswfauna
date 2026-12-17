@@ -25,7 +25,7 @@ window.KrabblerTiere.push({
             <polyline points="53,26 62,16 68,8" stroke="#1f1209" stroke-width="2" fill="none" stroke-linecap="round" />
 
             <!-- Typischer dreiteiliger Ameisenkörper: Kopf, Brust (Thorax), Hinterleib (Gaster) -->
-            <ellipse cx="50" cy="29" rx="7" ry="8" fill="#2b180a" />
+            <ellipse cx="50" cy="29" rx="7" ry="8" fill="red" /><!--&2b180a-->
             <ellipse cx="50" cy="48" rx="5.5" ry="10" fill="#3d220e" />
             <ellipse cx="50" cy="72" rx="10" ry="14" fill="#241307" />
         </svg>
