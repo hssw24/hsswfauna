@@ -300,4 +300,21 @@ document.addEventListener('DOMContentLoaded', starteEngine);
 } else {
 starteEngine();
 }
+
+    // NEU: Erlaubt das gezielte Starten eines bestimmten Tieres per Button-Klick
+    window.starteKrabblerTier = function(tierIndex, sofortStarten = true) {
+        if (!window.KrabblerTiere[tierIndex]) return;
+        const alteWartezeit = CONFIG.wartezeitSekunden;
+        if (sofortStarten) CONFIG.wartezeitSekunden = 0.05;
+        
+        // Temporär nur das gewünschte Tier aktivieren und Engine starten
+        const alleTiere = [...window.KrabblerTiere];
+        window.KrabblerTiere = [alleTiere[tierIndex]];
+        starteEngine();
+        
+        // Liste und Wartezeit wiederherstellen
+        window.KrabblerTiere = alleTiere;
+        CONFIG.wartezeitSekunden = alteWartezeit;
+    };
+
 })();

@@ -3,147 +3,209 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title></title>
-
+    <title>Interaktiver Bildschirm-Zoo</title>
     <style>
-        /* Allgemeine Seitengestaltung */
+        :root {
+            --bg: #f4f7f6;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --danger: #ef4444;
+        }
         body {
-            font-family: Arial, sans-serif;
-            background-color: #f3f4f6;
             margin: 0;
-            padding: 20px;
+            padding: 24px 16px 80px;
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
         }
-
-        h1 {
-            text-align: center;
-        }
-
-        h2 {
-            margin-top: 30px;
-            color: #333;
-        }
-
-        /* Container für die Buttons */
         .container {
-            max-width: 800px;
-            margin: auto;
+            max-width: 900px;
+            margin: 0 auto;
         }
-
-        /* Darstellung der Links */
-        .link-button {
-            display: block;
-            text-decoration: none;
-            background-color: white;
-            color: #2563eb;
-            padding: 15px;
-            margin: 10px 0;
-            border-radius: 10px;
+        header {
             text-align: center;
-            font-weight: bold;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+            margin-bottom: 28px;
         }
-
-        .link-button:hover {
-            background-color: #e5e7eb;
+        h1 {
+            margin: 0 0 8px;
+            font-size: 1.8rem;
         }
+        p.subtitle {
+            margin: 0;
+            color: var(--muted);
+            font-size: 1rem;
+        }
+        .toolbar {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+        button {
+            border: none;
+            border-radius: 10px;
+            padding: 10px 18px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.15s;
+        }
+        button:active {
+            transform: scale(0.96);
+        }
+        .btn-random {
+            background-color: #3b82f6;
+            color: white;
+        }
+        .btn-random:hover { background-color: #2563eb; }
+        
+        .btn-clear {
+            background-color: #e2e8f0;
+            color: #334155;
+        }
+        .btn-clear:hover { background-color: #cbd5e1; }
 
-        .hinweis {
-            margin-top: 20px;
-            font-style: italic;
+        .zoo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 16px;
+        }
+        .tier-karte {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+        .vorschau-box {
+            width: 72px;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            background: #f8fafc;
+            border-radius: 50%;
+            padding: 10px;
+        }
+        .vorschau-box svg {
+            width: 56px;
+            height: 56px;
+            overflow: visible;
+        }
+        .tier-name {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin: 0 0 6px;
+        }
+        .tier-info {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin: 0 0 16px;
+            line-height: 1.4;
+            flex-grow: 1;
+        }
+        .btn-start {
+            width: 100%;
+            background-color: var(--accent);
+            color: white;
+        }
+        .btn-start:hover {
+            background-color: var(--accent-hover);
         }
     </style>
 </head>
 <body>
 
 <div class="container">
+    <header>
+        <h1>🐾 Interaktiver Bildschirm-Zoo</h1>
+        <p class="subtitle">Wähle ein Tier aus, um es sofort auf den Bildschirm zu schicken – und tippe es unterwegs an!</p>
+    </header>
 
-    <h3>hssw Tools.fauna ☺️👍😋</h3>
+    <div class="toolbar">
+        <button class="btn-random" onclick="zufallsTierStarten()">🎲 Überraschungs-Tier</button>
+        <button class="btn-clear" onclick="alleAufraeumen()">🧹 Bühne aufräumen</button>
+    </div>
 
-    <!-- ==========================
-         Bereich Neu
-         ========================== -->
-    <h3>Neu</h3>
-
-
-    <a class="link-button" href="https://hsswfauna.vercel.app/silbentrainer.html" target="_blank">
-        Silbentrainer
-    </a>
-
-    <a class="link-button" href="https://hsswfauna.vercel.app/silbentrainer.html" target="_blank">
-        
-    </a>
-
-    <a class="link-button" href="https://hsswfauna.vercel.app/silbentrainer.html" target="_blank">
-        
-    </a>
-
-    <a class="link-button" href="https://hsswfauna.vercel.app/silbentrainer.html" target="_blank">
-        
-    </a>
-
-    <a class="link-button" href="https://hsswfauna.vercel.app" target="_blank">
-        Seite neu laden 
-    </a>
-
-<button class="link-button" type="button" onclick="location.reload()">Seite neu laden 2</button>
-
-
-    <!-- ==========================
-         Bereich Alt
-         ========================== -->
-    <h3>Alt</h3>
-
-    <a class="link-button" href="https://.vercel.app/hssw-alt.html" target="_blank">
-        (hssw-alt)
-    </a>
-
-    <a class="link-button" href="https://.vercel.app/" target="_blank">
-        
-    </a>
-    
-    <h3>Reserve</h3>
-
-    <p>Zurzeit noch keine Einträge vorhanden.</p>
-
-    <!-- ==========================
-         Sonstiges
-         ========================== -->
-    <h3>Sonstiges</h3>
-
-    <a class="link-button" href="https://hssw.vercel.app/.html" target="_blank">
-        
-    </a>
-    
-
-    <p class="hinweis">
-        Bei Fehlern bitte eine Nachricht senden.
-    </p>
-
+    <!-- Hier baut JavaScript automatisch für jedes eingebundene Tier eine Karte -->
+    <div id="zoo-grid" class="zoo-grid"></div>
 </div>
 
-    
- <script src="krabbler-engine.js"></script>
- <!--
-  <script src="tier-raupe.js"></script>
-
- <script src="tier-schmetterling.js"></script>
--->
- <script src="tier-schnecke.js"></script>
-
- <script src="tier-drache.js"></script>
-
- <script src="tier-frosch.js"></script>
-<!--
- <script src="tier-schnecke5ohneSchleim.js"></script>
-
- <script src="tier-spinne.js"></script>
-
+<!-- 1. Engine & alle gewünschten Tier-Module einbinden -->
+<script src="krabbler-engine.js"></script>
 <script src="tier-kaefer.js"></script>
-
+<script src="tier-spinne.js"></script>
 <script src="tier-kakerlake.js"></script>
-
 <script src="tier-ameisen.js"></script>
--->
-   
+<script src="tier-schmetterling.js"></script>
+<script src="tier-raupe.js"></script>
+<script src="tier-schnecke.js"></script>
+<script src="tier-drache.js"></script>
+<script src="tier-frosch.js"></script>
+<script src="tier-maus.js"></script>
+
+<script>
+    // Kurze Beschreibungen für die Karten
+    const BESCHREIBUNGEN = {
+        'Marienkäfer': 'Krabbelt gemütlich umher und flitzt bei Berührung mit schnellen Beinchen davon.',
+        'Spinne': 'Seilt sich gelegentlich kopfüber an einem Faden ab und klettert vorwärts wieder hoch.',
+        'Kakerlake': 'Flinker Sprinter mit wippenden Fühlern – extrem schreckhaft bei Fingertipp!',
+        'Ameisenschwarm': 'Ein ganzer Trupp aus 12 wuseligen Ameisen, die gleichzeitig ausschwärmen.',
+        'Schmetterling': 'Flattert mit 3D-Flügelschlag über den Text und sonnt sich in den Pausen.',
+        'Raupe': 'Bewegt sich wie eine echte Spannerraupe im Ziehharmonika-Takt vorwärts.',
+        'Schnecke': 'Kriecht mit glitzernder Schleimspur und zieht sich beim Antippen ins Haus zurück.',
+        'Grüner Drache': 'Schwebt majestätisch über die Seite – speit bei Berührung einen Feuerstrahl!',
+        'Laubfrosch': 'Hüpft in kleinen Sätzen und schnappt beim Antippen mit seiner langen Zunge.',
+        'Spitzmaus': 'Huscht blitzschnell mit wedelndem Schwanz und schnüffelnden Barthaaren umher.'
+    };
+
+    // Karten automatisch aus den geladenen Tier-Modulen erzeugen
+    window.addEventListener('DOMContentLoaded', () => {
+        const grid = document.getElementById('zoo-grid');
+        const tiere = window.KrabblerTiere || [];
+
+        tiere.forEach((tier, index) => {
+            const karte = document.createElement('div');
+            karte.className = 'tier-karte';
+
+            const beschreibung = BESCHREIBUNGEN[tier.name] || 'Krabbelt neugierig über den Bildschirm und reagiert auf Berührung.';
+
+            karte.innerHTML = `
+                <div class="vorschau-box">${tier.svg}</div>
+                <h2 class="tier-name">${tier.name}</h2>
+                <p class="tier-info">${beschreibung}</p>
+                <button class="btn-start" onclick="starteTier(${index})">Jetzt loslassen</button>
+            `;
+            grid.appendChild(karte);
+        });
+    });
+
+    function starteTier(index) {
+        if (typeof window.starteKrabblerTier === 'function') {
+            window.starteKrabblerTier(index, true);
+        }
+    }
+
+    function zufallsTierStarten() {
+        const tiere = window.KrabblerTiere || [];
+        if (tiere.length === 0) return;
+        const zufall = Math.floor(Math.random() * tiere.length);
+        starteTier(zufall);
+    }
+
+    function alleAufraeumen() {
+        document.querySelectorAll('#web-krabbler-stage').forEach(el => el.remove());
+    }
+</script>
+
 </body>
 </html>
