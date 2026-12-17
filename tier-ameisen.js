@@ -3,7 +3,7 @@ window.KrabblerTiere = window.KrabblerTiere || [];
 window.KrabblerTiere.push({
     name: 'Ameisenschwarm',
     anzahl: 112,       //12 Schwarmgröße (1 = Einzelgänger, 12 = wuseliger Schwarm)
-    groesse: 22,      // Ameisen sind deutlich kleiner als Käfer oder Spinnen
+    groesse: 66,      // 22 Ameisen sind deutlich kleiner als Käfer oder Spinnen
     tempo: 105,       // Flottes Wuseln
     panikTempo: 380,  // Sprint bei Berührung
     svg: `
