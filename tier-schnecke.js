@@ -8,8 +8,7 @@ window.KrabblerTiere = window.KrabblerTiere || [];
     const SCHNECKEN_TEMPO = 28;        // Gemütliche 8 Pixel pro Sekunde
     // ==========================================
 
-    // Spur-Breite und Trocknungszeit passen sich jetzt automatisch an Größe & Tempo an!
-    const SPUR_BREITE = Math.round(SCHNECKEN_GROESSE * 0.22); // ca. 25px bei 112px Größe
+    const SPUR_BREITE = Math.round(SCHNECKEN_GROESSE * 0.22);
     const SPUR_LEBENSDAUER_MS = Math.max(7500, Math.round((SCHNECKEN_GROESSE * 1.4 / SCHNECKEN_TEMPO) * 1000));
 
     // 1. CSS-Animationen für Schleimfuß, Einigeln und funkelnde Schleimspur
@@ -47,8 +46,8 @@ window.KrabblerTiere = window.KrabblerTiere || [];
             position: absolute;
             border-radius: 50%;
             pointer-events: none;
-            background: radial-gradient(circle, rgba(210, 240, 255, 0.8) 0%, rgba(175, 215, 235, 0.45) 55%, transparent 100%);
-            box-shadow: 0 0 6px rgba(255, 255, 255, 0.85);
+            background: radial-gradient(circle, rgba(210, 240, 255, 0.85) 0%, rgba(165, 210, 235, 0.5) 55%, transparent 100%);
+            box-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
             transform: translate(-50%, -50%);
             animation: schleimVerdunsten ${SPUR_LEBENSDAUER_MS}ms forwards ease-out;
         }
@@ -67,8 +66,8 @@ window.KrabblerTiere = window.KrabblerTiere || [];
         }
 
         @keyframes schleimVerdunsten {
-            0%   { opacity: 0.9;  transform: translate(-50%, -50%) scale(1); }
-            75%  { opacity: 0.65; transform: translate(-50%, -50%) scale(0.96); }
+            0%   { opacity: 0.95; transform: translate(-50%, -50%) scale(1); }
+            75%  { opacity: 0.7;  transform: translate(-50%, -50%) scale(0.96); }
             100% { opacity: 0;    transform: translate(-50%, -50%) scale(0.75); }
         }
 
@@ -157,53 +156,52 @@ window.KrabblerTiere = window.KrabblerTiere || [];
     document.addEventListener('mousedown', behandleSchneckenKlick, true);
     document.addEventListener('touchstart', behandleSchneckenKlick, { capture: true, passive: false });
 
-    // 4. Schleimspur-Generator direkt an der Schwanzspitze
-    let letzteSpurX = null;
-    let letzteSpurY = null;
+    // 4. Schleimspur-Generator (nutzt jetzt immer die direkte Eltern-Bühne der jeweiligen Schnecke!)
+    const letzteSpuren = new WeakMap();
 
     setInterval(() => {
-        const anker = document.querySelector('.schnecke-schwanz-anker');
-        if (!anker) return;
+        const ankerListe = document.querySelectorAll('.schnecke-schwanz-anker');
+        if (ankerListe.length === 0) return;
 
-        const krabbler = anker.closest('.web-krabbler-tier');
-        const stage = document.getElementById('web-krabbler-stage');
-        if (!krabbler || !stage || !krabbler.classList.contains('laeuft')) return;
+        ankerListe.forEach((anker) => {
+            const krabbler = anker.closest('.web-krabbler-tier');
+            if (!krabbler || !krabbler.classList.contains('laeuft')) return;
 
-        // Exakte Position der Schwanzspitze auf dem Bildschirm auslesen
-        const rect = anker.getBoundingClientRect();
-        const posX = rect.left + rect.width / 2;
-        const posY = rect.top + rect.height / 2;
+            // Direkt das Eltern-Element (die jeweilige Bühne dieser Schnecke) nehmen!
+            const stage = krabbler.parentElement;
+            if (!stage) return;
 
-        // Tropfenabstand proportional zur Spurbreite setzen, damit eine lückenlose Bahn entsteht
-        const mindestAbstand = Math.max(3, SPUR_BREITE * 0.25);
-        if (letzteSpurX !== null && Math.hypot(posX - letzteSpurX, posY - letzteSpurY) < mindestAbstand) {
-            return;
-        }
-        letzteSpurX = posX;
-        letzteSpurY = posY;
+            const rect = anker.getBoundingClientRect();
+            const posX = rect.left + rect.width / 2;
+            const posY = rect.top + rect.height / 2;
 
-        // Schleim-Tropfen genau an der Schwanzspitze platzieren
-        const tropfen = document.createElement('div');
-        tropfen.className = 'schnecken-schleim-punkt';
-        const breite = SPUR_BREITE + (Math.random() * 4 - 2);
-        tropfen.style.width = `${breite}px`;
-        tropfen.style.height = `${breite}px`;
-        tropfen.style.left = `${posX}px`;
-        tropfen.style.top = `${posY}px`;
+            const letzte = letzteSpuren.get(anker);
+            const mindestAbstand = Math.max(3, SPUR_BREITE * 0.25);
+            if (letzte && Math.hypot(posX - letzte.x, posY - letzte.y) < mindestAbstand) {
+                return;
+            }
+            letzteSpuren.set(anker, { x: posX, y: posY });
 
-        stage.insertBefore(tropfen, krabbler);
-        setTimeout(() => tropfen.remove(), SPUR_LEBENSDAUER_MS);
+            const tropfen = document.createElement('div');
+            tropfen.className = 'schnecken-schleim-punkt';
+            const breite = SPUR_BREITE + (Math.random() * 4 - 2);
+            tropfen.style.width = `${breite}px`;
+            tropfen.style.height = `${breite}px`;
+            tropfen.style.left = `${posX}px`;
+            tropfen.style.top = `${posY}px`;
 
-        // Glitzer-Funkeln über die volle Breite der Spur verteilen
-        if (Math.random() < 0.45) {
-            const glitzer = document.createElement('div');
-            glitzer.className = 'schnecken-glitzer';
-            const streuung = SPUR_BREITE * 0.7;
-            glitzer.style.left = `${posX + (Math.random() * streuung - streuung / 2)}px`;
-            glitzer.style.top = `${posY + (Math.random() * streuung - streuung / 2)}px`;
-            stage.insertBefore(glitzer, krabbler);
-            setTimeout(() => glitzer.remove(), 1650);
-        }
+            stage.insertBefore(tropfen, krabbler);
+            setTimeout(() => tropfen.remove(), SPUR_LEBENSDAUER_MS);
+
+            if (Math.random() < 0.45) {
+                const glitzer = document.createElement('div');
+                glitzer.className = 'schnecken-glitzer';
+                const streuung = SPUR_BREITE * 0.7;
+                glitzer.style.left = `${posX + (Math.random() * streuung - streuung / 2)}px`;
+                glitzer.style.top = `${posY + (Math.random() * streuung - streuung / 2)}px`;
+                stage.insertBefore(glitzer, krabbler);
+                setTimeout(() => glitzer.remove(), 1650);
+            }
+        });
     }, 180);
 })();
-
