@@ -238,8 +238,11 @@ krabbler.addEventListener('mousedown', erschrecken);
 krabbler.addEventListener('touchstart', erschrecken, { passive: false });
 }
 // Verlassen des Bildschirms über den nächsten Rand
+            // Verlassen des Bildschirms über den nächsten Rand
 function abgangStarten() {
-const abstandAussen = 60;
+const abstandAussen = groesse + 25; // Passt sich automatisch an große Tiere an!
+//function abgangStarten() {
+//const abstandAussen = 60;
 const distOben = aktuelleY;
 const distUnten = window.innerHeight - aktuelleY;
 const distLinks = aktuelleX;
@@ -253,10 +256,15 @@ else if (min === distLinks) zielX = -abstandAussen;
 else zielX = window.innerWidth + abstandAussen;
 bewegeZu(zielX, zielY, { verlasseBildschirm: true });
 }
+
 // Start von außerhalb des Bildschirms
 function auftrittStarten() {
-const rand = Math.floor(Math.random() * 4);
-const abstandAussen = 50;
+    const rand = Math.floor(Math.random() * 4);
+    const abstandAussen = groesse + 25; // Startet immer komplett außerhalb des Bildes!
+// Start von außerhalb des Bildschirms
+//function auftrittStarten() {
+//const rand = Math.floor(Math.random() * 4);
+//const abstandAussen = 50;
 if (rand === 0) {
 aktuelleX = Math.random() * window.innerWidth;
 aktuelleY = -abstandAussen;
