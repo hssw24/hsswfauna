@@ -172,7 +172,15 @@
     <div class="toolbar">
         <button class="btn-random" onclick="zufallsTierStarten()">🎲 Überraschungs-Tier</button>
         <button class="btn-clear" onclick="alleAufraeumen()">🧹 Bühne aufräumen</button>
+        <button id="btn-wiese" class="btn-clear" onclick="wieseUmschalten()">🌱 Wiese ausblenden</button>
     </div>
+
+<!--
+    <div class="toolbar">
+        <button class="btn-random" onclick="zufallsTierStarten()">🎲 Überraschungs-Tier</button>
+        <button class="btn-clear" onclick="alleAufraeumen()">🧹 Bühne aufräumen</button>
+    </div>
+-->
 
     <!-- Hier baut JavaScript automatisch für jedes eingebundene Tier eine Karte -->
     <div id="zoo-grid" class="zoo-grid"></div>
@@ -256,6 +264,9 @@
 <script src="tier-vogelspinne.js"></script>
 <script src="tier-springspinne.js"></script>
 <script src="hintergrund-gras.js"></script>
+<script src="tier-panda.js"></script>
+
+
 
 <!--
 <script src="tier-kugel.js"></script>
@@ -263,6 +274,7 @@
 <script>
     // Kurze Beschreibungen für die Karten
     const BESCHREIBUNGEN = {
+        'Großer Panda': 'Watschelt gemütlich unten durch die Wiese – tippe ihn an, damit er sich hinsetzt und genüsslich Bambus mampft!',
         'Vogelspinne': 'Große, pelzige Riesenspinne – schreitet gemütlich und schwerfällig umher, sprintet bei Berührung aber blitzschnell los.',
         'Springspinne': 'Kleine, schwarz-weiß gestreifte Zebra-Springspinne – dreht sich ruckartig und hüpft in kleinen Sätzen über das Bild.',
 
@@ -318,6 +330,27 @@
     function alleAufraeumen() {
         document.querySelectorAll('#web-krabbler-stage').forEach(el => el.remove());
     }
+    
+    function wieseUmschalten() {
+        const wiese = document.getElementById('zoo-wiese-container');
+        const btn = document.getElementById('btn-wiese');
+        if (!wiese) return;
+
+        // Sanftes Ein- und Ausblenden vorbereiten
+        wiese.style.transition = 'opacity 0.4s ease';
+
+        const istVersteckt = wiese.dataset.versteckt === 'true';
+        if (istVersteckt) {
+            wiese.style.opacity = '1';
+            wiese.dataset.versteckt = 'false';
+            btn.textContent = '🌱 Wiese ausblenden';
+        } else {
+            wiese.style.opacity = '0';
+            wiese.dataset.versteckt = 'true';
+            btn.textContent = '🌱 Wiese einblenden';
+        }
+    }
+
 </script>
 
 </body>
