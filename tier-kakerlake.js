@@ -3,7 +3,7 @@ window.KrabblerTiere = window.KrabblerTiere || [];
 
 window.KrabblerTiere.push({
     name: 'Kakerlake',
-    groesse: 76,      // 46 Etwas länglicher und größer für den Schreck-Effekt
+    groesse: 146,      // 46 Etwas länglicher und größer für den Schreck-Effekt
     tempo: 130,       // Ziemlich flott unterwegs
     panikTempo: 460,  // Extrem schneller Sprint bei Klick/Touch!
     svg: `

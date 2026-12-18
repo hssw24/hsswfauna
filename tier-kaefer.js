@@ -2,7 +2,7 @@ window.KrabblerTiere = window.KrabblerTiere || [];
 
 window.KrabblerTiere.push({
     name: 'Marienkäfer',
-    groesse: 144,      // 36 Größe in Pixeln
+    groesse: 48,      // 36 Größe in Pixeln
     tempo: 25,        // 85 Normale Geschwindigkeit (Pixel/Sekunde)
     panikTempo: 340,  // Fluchtgeschwindigkeit bei Klick
     svg: `

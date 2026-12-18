@@ -4,7 +4,7 @@ window.KrabblerTiere = window.KrabblerTiere || [];
     // ==========================================
     // FROSCH-EINSTELLUNGEN
     // ==========================================
-    const FROSCH_GROESSE = 98;   //58     // Größe in Pixeln
+    const FROSCH_GROESSE = 78;   //58     // Größe in Pixeln
     const ZUNGEN_DAUER_MS = 450;      // Wie schnell schnellt die Zunge raus und rein?
     // ==========================================
 

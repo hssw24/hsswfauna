@@ -7,6 +7,24 @@
     <style>
         :root {
             --bg: #f4f7f6;
+            --card: rgba(255, 255, 255, 0.72); /* Leicht durchscheinendes Milchglas */
+            --text: #1e293b;
+            --muted: #64748b;
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --danger: #ef4444;
+        }
+        body {
+            margin: 0;
+            padding: 24px 16px 600px; /* Unten 170px Platz für die freie Wiese lassen */
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+        }
+
+/* Anpassung für Gras
+        :root {
+            --bg: #f4f7f6;
             --card: #ffffff;
             --text: #1e293b;
             --muted: #64748b;
@@ -21,6 +39,8 @@
             background-color: var(--bg);
             color: var(--text);
         }
+*/        
+
         .container {
             max-width: 900px;
             margin: 0 auto;
@@ -74,6 +94,8 @@
             grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
             gap: 16px;
         }
+        
+/* Anpassung für Gras
         .tier-karte {
             background: var(--card);
             border-radius: 16px;
@@ -85,6 +107,22 @@
             text-align: center;
             border: 1px solid #e2e8f0;
         }
+*/        
+
+        .tier-karte {
+            background: var(--card);
+            backdrop-filter: blur(0px);          /* 6 Schicker Milchglas-Effekt über dem Gras */
+            -webkit-backdrop-filter: blur(0px);/* 6 */
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.85);
+        }
+
         .vorschau-box {
             width: 72px;
             height: 72px;
@@ -215,12 +253,19 @@
 <script src="tier-maus.js"></script>
 <script src="tier-kreuzspinne.js"></script>
 <script src="tier-kugelspinne.js"></script>
+<script src="tier-vogelspinne.js"></script>
+<script src="tier-springspinne.js"></script>
+<script src="hintergrund-gras.js"></script>
+
 <!--
 <script src="tier-kugel.js"></script>
 -->
 <script>
     // Kurze Beschreibungen für die Karten
     const BESCHREIBUNGEN = {
+        'Vogelspinne': 'Große, pelzige Riesenspinne – schreitet gemütlich und schwerfällig umher, sprintet bei Berührung aber blitzschnell los.',
+        'Springspinne': 'Kleine, schwarz-weiß gestreifte Zebra-Springspinne – dreht sich ruckartig und hüpft in kleinen Sätzen über das Bild.',
+
         'Marienkäfer': 'Krabbelt gemütlich umher und flitzt bei Berührung mit schnellen Beinchen davon.',
         'Spinne': 'Schlanke Schwarze Witwe mit roter Sanduhr – seilt sich gelegentlich kopfüber an einem Faden ab und klettert vorwärts wieder hoch.',
         'Kugelspinne': 'Kompakte, dunkel glänzende Webspinne mit kräftigen Beißwerkzeugen – wuselt flink umher und baumelt gerne am Spinnenfaden.',
