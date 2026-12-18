@@ -140,6 +140,67 @@
     <div id="zoo-grid" class="zoo-grid"></div>
 </div>
 
+
+  <div>
+  Aufrufe: <strong id="zaehler-anzeige">Lade...</strong>
+</div>
+
+<script>
+  const anzeige = document.getElementById("zaehler-anzeige");
+
+  // Eigene Kennung für dein Projekt (bitte durch einen eigenen Namen ersetzen)
+  const namespace = "hsswfauna";
+  const key = "startseite";
+  const basisUrl = "https://abacus.jasoncameron.dev";
+
+  const geheimerSchluessel = "geheim123";
+  const eigeneBesucheKey = "eigener_besuch_ignorieren";
+  const besuchGezaehltKey = "in_diesem_besuch_gezaehlt";
+
+  // 1. Autor-Parameter aus der URL auslesen und dauerhaft im localStorage speichern
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("ich_bin_der_autor") === geheimerSchluessel) {
+    localStorage.setItem(eigeneBesucheKey, "true");
+  }
+
+  const eigeneBesucheIgnorieren = localStorage.getItem(eigeneBesucheKey) === "true";
+
+  // 2. Prüfen, ob in diesem Tab/Fenster bereits gezählt wurde
+  const bereitsInDiesemBesuchGezaehlt = sessionStorage.getItem(besuchGezaehltKey) === "true";
+
+  // 3. Entscheiden, ob hochgezählt (/hit) oder nur gelesen (/get) werden soll
+  const sollZaehlen = !eigeneBesucheIgnorieren && !bereitsInDiesemBesuchGezaehlt;
+  const endpoint = sollZaehlen
+    ? `${basisUrl}/hit/${namespace}/${key}`
+    : `${basisUrl}/get/${namespace}/${key}`;
+
+  // 4. Anfrage an den Zähler-Dienst senden
+  fetch(endpoint)
+    .then((antwort) => {
+      // Prüfen, ob der Server mit HTTP-Status 200-299 geantwortet hat
+      if (!antwort.ok) {
+        throw new Error(`HTTP-Fehler: ${antwort.status}`);
+      }
+      return antwort.json(); // JSON-Antwort in ein JavaScript-Objekt umwandeln
+    })
+    .then((daten) => {
+      // Zählerstand aus der Antwort auslesen (bei Abacus steht er in daten.value)
+      anzeige.textContent = daten.value;
+
+      // Erst nach erfolgreicher Zählung im sessionStorage als "gezählt" markieren
+      if (sollZaehlen) {
+        sessionStorage.setItem(besuchGezaehltKey, "true");
+      }
+    })
+    .catch((fehler) => {
+      // Fallback bei Netzwerkfehler, Adblocker oder Ausfall des Dienstes
+      console.error("Zähler-Anfrage fehlgeschlagen:", fehler);
+      anzeige.textContent = "–";
+    });
+</script>
+
+
+
 <!-- 1. Engine & alle gewünschten Tier-Module einbinden -->
 <script src="krabbler-engine.js"></script>
 <script src="tier-kaefer.js"></script>
