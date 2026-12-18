@@ -185,7 +185,7 @@
 
                 const zielX = Math.random() * (window.innerWidth - 60) + 30;
                 const zielY = tier.nurBoden 
-                    ? Math.max(40, window.innerHeight - groesse - 8)
+                    ? (tier.flugHoehe ? (40 + Math.random() * (window.innerHeight * tier.flugHoehe)) : Math.max(40, window.innerHeight - groesse - 8))
                     : Math.random() * (window.innerHeight - 60) + 30;
                 bewegeZu(zielX, zielY);
             }
@@ -199,7 +199,7 @@
                 do {
                     zielX = Math.random() * (window.innerWidth - 80) + 40;
                     zielY = tier.nurBoden 
-                        ? Math.max(40, window.innerHeight - groesse - 8)
+                        ? (tier.flugHoehe ? (40 + Math.random() * (window.innerHeight * tier.flugHoehe)) : Math.max(40, window.innerHeight - groesse - 8))
                         : Math.random() * (window.innerHeight - 80) + 40;
                     distanz = Math.hypot(zielX - aktuelleX, zielY - aktuelleY);
                 } while (distanz < 150);
@@ -245,7 +245,9 @@
                 const abstandAussen = groesse + 25;
 
                 if (tier.nurBoden) {
-                    const bodenY = Math.max(40, window.innerHeight - groesse - 8);
+                    const bodenY = tier.flugHoehe 
+                        ? (40 + Math.random() * (window.innerHeight * tier.flugHoehe))
+                        : Math.max(40, window.innerHeight - groesse - 8);
                     const vonLinks = Math.random() < 0.5;
                     aktuelleX = vonLinks ? -abstandAussen : window.innerWidth + abstandAussen;
                     aktuelleY = bodenY;
@@ -318,3 +320,4 @@
         starteEngine();
     }
 })();
+

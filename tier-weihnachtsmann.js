@@ -13,7 +13,6 @@ window.KrabblerTiere = window.KrabblerTiere || [];
     style.textContent = [
         '.santa-flip-wrap { width: 100%; height: 100%; transform-origin: 70px 40px; transition: transform 0.3s ease-out; }',
         '.santa-float-wrap { width: 100%; height: 100%; animation: santaSchweben 1.8s infinite alternate ease-in-out; }',
-        /* Lokaler Drehpunkt direkt am Rentierkörper (12px, 20px), damit die Beine fest verbunden bleiben! */
         '.rentier-beine-1 { animation: rentierGalopp 0.28s infinite alternate ease-in-out; transform-origin: 12px 20px; }',
         '.rentier-beine-2 { animation: rentierGalopp 0.28s infinite alternate-reverse ease-in-out; transform-origin: 12px 20px; }',
         '.rudolph-nase { animation: naseBlinken 0.9s infinite alternate ease-in-out; }',
@@ -34,9 +33,10 @@ window.KrabblerTiere = window.KrabblerTiere || [];
     ].join('\n');
     document.head.appendChild(style);
 
+    // Durch "boden-flip-wrap" spiegelt die Engine den Schlitten auch beim Ein- und Abflug sofort richtig!
     const santaSvg = [
         '<svg class="santa-svg-root" viewBox="0 0 140 80" width="100%" height="100%" style="overflow: visible; filter: drop-shadow(3px 6px 5px rgba(0,0,0,0.28));">',
-        '  <g class="santa-flip-wrap">',
+        '  <g class="boden-flip-wrap santa-flip-wrap">',
         '    <g class="santa-float-wrap">',
         '      <path d="M 46 44 Q 68 50, 96 36" stroke="#eab308" stroke-width="1.4" fill="none" />',
         '      <path d="M 46 46 Q 76 52, 114 35" stroke="#eab308" stroke-width="1.4" fill="none" />',
@@ -88,8 +88,98 @@ window.KrabblerTiere = window.KrabblerTiere || [];
         tempo: FLUG_TEMPO,
         panikTempo: FLUG_TEMPO,
         eigeneKlickReaktion: true,
-        nurBoden: true,      // Verhindert das Über-Kopf-Drehen der Engine beim Ein- und Abflug!
-        spezialChance: 1.0,  // Steuert seinen sanften Tiefflug durch den oberen Himmel selbst
+        nurBoden: true,      // Sorgt für waagerechtes Spiegeln (scaleX) ohne Über-Kopf-Drehen
+        flugHoehe: 0.45,     // Fliegt in den oberen 45% des Bildschirms (am Himmel)!
+        svg: santaSvg
+    });
+
+    // Goldstaub-Spur hinter dem Schlitten
+    setInterval(function() {
+        const ankerListe = document.querySelectorAll('.santa-gold-anker');
+        ankerListe.forEach(function(anker) {
+            const krabbler = anker.closest('.web-krabbler-tier');
+            if (!krabbler || !krabbler.classList.contains('laeuft')) return;
+
+            const stage = krabbler.parentElement;
+            if (!stage) return;
+
+            const rect = anker.getBoundingClientRect();
+            const stern = document.createElement('div');
+            stern.className = 'santa-goldstaub';
+            stern.style.left = (rect.left + (Math.random() * 10 - 5)) + 'px';
+            stern.style.top = (rect.top + (Math.random() * 10 - 5)) + 'px';
+            stage.appendChild(stern);
+            setTimeout(function() { stern.remove(); }, 1450);
+        });
+    }, 110);
+
+    // Geschenke-Abwurf am Fallschirm beim Antippen
+    function wirfGeschenkAb(event) {
+        const svg = event.target.closest('.santa-svg-root');
+        if (!svg) return;
+
+        const krabbler = svg.closest('.web-krabbler-tier');
+        if (!krabbler) return;
+
+        event.stopPropagation();
+        if (event.type === 'touchstart') event.preventDefault();
+
+        const stage = krabbler.parentElement;
+        if (!stage) return;
+
+        const rect = krabbler.getBoundingClientRect();
+        const startX = rect.left + rect.width / 2;
+        const startY = rect.top + rect.height * 0.7;
+
+        const farben = [
+            { box: '#ef4444', band: '#facc15' },
+            { box: '#3b82f6', band: '#ffffff' },
+            { box: '#22c55e', band: '#ef4444' },
+            { box: '#a855f7', band: '#fde047' }
+        ];
+        const farbe = farben[Math.floor(Math.random() * farben.length)];
+
+        const paket = document.createElement('div');
+        paket.className = 'santa-geschenk-drop';
+        paket.style.left = startX + 'px';
+        paket.style.top = startY + 'px';
+        paket.innerHTML = [
+            '<svg viewBox="0 0 40 56" width="100%" height="100%">',
+            '  <path d="M 4 18 C 4 4, 36 4, 36 18 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />',
+            '  <line x1="6" y1="18" x2="14" y2="32" stroke="#94a3b8" stroke-width="1" />',
+            '  <line x1="34" y1="18" x2="26" y2="32" stroke="#94a3b8" stroke-width="1" />',
+            '  <rect x="10" y="32" width="20" height="18" rx="2" fill="' + farbe.box + '" />',
+            '  <rect x="18" y="32" width="4" height="18" fill="' + farbe.band + '" />',
+            '  <rect x="10" y="39" width="20" height="4" fill="' + farbe.band + '" />',
+            '  <circle cx="18" cy="30" r="2.5" fill="none" stroke="' + farbe.band + '" stroke-width="1.8" />',
+            '  <circle cx="22" cy="30" r="2.5" fill="none" stroke="' + farbe.band + '" stroke-width="1.8" />',
+            '</svg>'
+        ].join('');
+
+        stage.appendChild(paket);
+
+        requestAnimationFrame(function() {
+            const landeY = Math.max(100, window.innerHeight - 36);
+            paket.style.top = landeY + 'px';
+        });
+
+        setTimeout(function() { paket.remove(); }, GESCHENK_BLEIBT_MS);
+    }
+
+    document.addEventListener('mousedown', wirfGeschenkAb, true);
+    document.addEventListener('touchstart', wirfGeschenkAb, { capture: true, passive: false });
+})();
+
+
+/*
+    window.KrabblerTiere.push({
+        name: 'Weihnachtsmann',
+        groesse: SCHLITTEN_GROESSE,
+        tempo: FLUG_TEMPO,
+        panikTempo: FLUG_TEMPO,
+        eigeneKlickReaktion: true,
+        nurBoden: true,      // Sorgt für sauberen waagerechten Ein- und Abflug ohne Über-Kopf-Drehen
+        spezialChance: 1.0,  // Steigt nach dem Einflug weich in den oberen Himmel auf
         svg: santaSvg,
 
         spezialAktion: function(ctx) {
@@ -97,16 +187,7 @@ window.KrabblerTiere = window.KrabblerTiere || [];
             ctx.krabblerInner.style.transform = 'rotate(0deg)';
 
             const flipWrap = ctx.krabbler.querySelector('.santa-flip-wrap');
-            const maxFlugY = Math.max(80, window.innerHeight * 0.58);
-
-            // Beim allerersten Start vom Boden-Spawn elegant nach oben an den seitlichen Himmelsrand setzen
-            if (!ctx.krabbler.dataset.santaAmHimmel) {
-                ctx.krabbler.dataset.santaAmHimmel = 'true';
-                const vonLinks = ctx.x < window.innerWidth / 2;
-                ctx.x = vonLinks ? -(ctx.groesse + 25) : (window.innerWidth + 25);
-                ctx.y = 40 + Math.random() * (maxFlugY - 60);
-                ctx.setzePosition(ctx.x, ctx.y);
-            }
+            const maxFlugY = Math.max(90, window.innerHeight * 0.55);
 
             let zielX;
             do {
@@ -115,11 +196,11 @@ window.KrabblerTiere = window.KrabblerTiere || [];
 
             const zielY = 30 + Math.random() * (maxFlugY - 40);
 
-            let startX = ctx.x;
-            let startY = ctx.y;
-            let deltaX = zielX - startX;
-            let deltaY = zielY - startY;
-            let dauerMs = Math.max((Math.hypot(deltaX, deltaY) / FLUG_TEMPO) * 1000, 900);
+            const startX = ctx.x;
+            const startY = ctx.y;
+            const deltaX = zielX - startX;
+            const deltaY = zielY - startY;
+            const dauerMs = Math.max((Math.hypot(deltaX, deltaY) / FLUG_TEMPO) * 1000, 900);
 
             if (flipWrap) {
                 flipWrap.style.transform = deltaX < 0 ? 'scaleX(-1)' : 'scaleX(1)';
@@ -224,4 +305,4 @@ window.KrabblerTiere = window.KrabblerTiere || [];
     document.addEventListener('mousedown', wirfGeschenkAb, true);
     document.addEventListener('touchstart', wirfGeschenkAb, { capture: true, passive: false });
 })();
-
+*/
