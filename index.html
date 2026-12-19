@@ -279,10 +279,11 @@
 <script src="tier-panda2.js"></script>
 
 
-
-<!--
-<script src="tier-kugel.js"></script>
+<script src="tier-weihnachtsmann.js"></script>
 -->
+
+<script src="floating-menu.js"></script>
+
 <script>
     // Kurze Beschreibungen für die Karten
     const BESCHREIBUNGEN = {
@@ -346,6 +347,7 @@
         const zufall = Math.floor(Math.random() * tiere.length);
         starteTier(zufall);
     }
+    window.zufallsTierStarten=zufallsTierStarten;
 
     function alleAufraeumen() {
         document.querySelectorAll('#web-krabbler-stage').forEach(el => el.remove());
