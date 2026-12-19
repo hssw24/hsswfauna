@@ -3,7 +3,7 @@
   // 1. KONFIGURATION & ADMIN-SCHALTER (Block-Definition)
   // =========================================================================
   const ADMIN_CONFIG = {
-    enabled: true,               // Master-Schalter für Admin-Ansicht (Einstellungen/Reset)
+    enabled: false,               // Master-alleAufraeumen für Admin-Ansicht (Einstellungen/Reset)
     allowMenuEdit: true,         // Menü-Einträge hinzufügen, sortieren, löschen
     allowUserColorChange: true   // Farbänderung auch für normale Nutzer erlauben
   };
