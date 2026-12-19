@@ -9,9 +9,9 @@
   };
 
   const STORAGE_KEYS = {
-    items: 'fm_v4_items',
-    settings: 'fm_v4_settings',
-    notes: 'fm_v4_notes'
+    items: 'fm_v5_items',
+    settings: 'fm_v5_settings',
+    notes: 'fm_v5_notes'
   };
 
   const DEFAULT_SETTINGS = {
@@ -24,6 +24,7 @@
   };
 
   const DEFAULT_ITEMS = [
+    { icon: '🐾', name: 'Zufallstier starten', type: 'fn', target: 'zufallsTierStarten' },
     { icon: '⬆️', name: 'Nach oben', type: 'top', target: '' },
     { icon: '🌓', name: 'Dark Mode', type: 'dark', target: '' },
     { icon: '📝', name: 'Kurze Notizen', type: 'notes', target: '' },
@@ -137,32 +138,32 @@
   // 5. STYLES & DOM ERZEUGEN
   // =========================================================================
   function injectStyles() {
-    if (document.getElementById('fm-v4-styles')) return;
+    if (document.getElementById('fm-v5-styles')) return;
     const styleEl = document.createElement('style');
-    styleEl.id = 'fm-v4-styles';
+    styleEl.id = 'fm-v5-styles';
     styleEl.textContent = `
       .fm-dark-mode { background-color: #121212 !important; color: #e5e7eb !important; }
-      #fm-v4-container {
+      #fm-v5-container {
         position: fixed; right: 20px; bottom: 24px; z-index: 2147483647;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         --fm-accent: #2563eb; --fm-bg: #ffffff; --fm-text: #111827; --fm-muted: #6b7280;
         --fm-border: #e5e7eb; --fm-card: #f3f4f6; --fm-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
       }
-      #fm-v4-container.fm-theme-dark {
+      #fm-v5-container.fm-theme-dark {
         --fm-bg: #1c1c1e; --fm-text: #f9fafb; --fm-muted: #9ca3af; --fm-border: #33363b; --fm-card: #27292d;
       }
-      #fm-v4-fab {
+      #fm-v5-fab {
         position: relative; width: 58px; height: 58px; border-radius: 50%; border: none;
         background: var(--fm-accent); color: #ffffff; font-size: 24px; box-shadow: var(--fm-shadow);
         cursor: grab; touch-action: none; user-select: none; display: flex; align-items: center; justify-content: center;
       }
-      #fm-v4-fab:active { cursor: grabbing; transform: scale(0.95); }
-      #fm-v4-panel {
+      #fm-v5-fab:active { cursor: grabbing; transform: scale(0.95); }
+      #fm-v5-panel {
         position: absolute; display: none; flex-direction: column; width: 310px;
         max-width: calc(100vw - 32px); max-height: 65vh; background: var(--fm-bg); color: var(--fm-text);
         border: 1px solid var(--fm-border); border-radius: 16px; box-shadow: var(--fm-shadow); overflow: hidden;
       }
-      #fm-v4-panel.fm-open { display: flex; }
+      #fm-v5-panel.fm-open { display: flex; }
       .fm-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid var(--fm-border); font-weight: 600; font-size: 15px; }
       .fm-header-actions { display: flex; gap: 4px; }
       .fm-btn-icon { background: transparent; border: none; color: var(--fm-text); font-size: 16px; padding: 5px 7px; border-radius: 8px; cursor: pointer; }
@@ -183,45 +184,45 @@
       .fm-note-card { padding: 9px 10px; border-radius: 10px; background: var(--fm-card); font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
       .fm-note-meta { font-size: 11px; color: var(--fm-muted); display: flex; justify-content: space-between; align-items: center; }
       .fm-hint { font-size: 12px; color: var(--fm-muted); line-height: 1.45; }
-      #fm-v4-toast {
+      #fm-v5-toast {
         position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%) translateY(20px);
         background: #111827; color: #ffffff; padding: 8px 14px; border-radius: 999px; font-size: 13px;
         opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 2147483647;
       }
-      #fm-v4-toast.fm-toast-show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      #fm-v5-toast.fm-toast-show { opacity: 1; transform: translateX(-50%) translateY(0); }
     `;
     document.head.appendChild(styleEl);
   }
 
   function buildDom() {
-    if (document.getElementById('fm-v4-container')) return;
+    if (document.getElementById('fm-v5-container')) return;
     containerEl = document.createElement('div');
-    containerEl.id = 'fm-v4-container';
+    containerEl.id = 'fm-v5-container';
     containerEl.innerHTML = `
-      <div id="fm-v4-panel" role="dialog" aria-label="Schnellmenü">
+      <div id="fm-v5-panel" role="dialog" aria-label="Schnellmenü">
         <div class="fm-header">
-          <span id="fm-v4-title">Schnellmenü</span>
+          <span id="fm-v5-title">Schnellmenü</span>
           <div class="fm-header-actions">
-            <button type="button" class="fm-btn-icon" id="fm-v4-notes-btn" title="Notizen">📝</button>
-            <button type="button" class="fm-btn-icon" id="fm-v4-settings-btn" title="Farbe & Einstellungen">🎨</button>
-            <button type="button" class="fm-btn-icon" id="fm-v4-edit-btn" title="Menü bearbeiten">✏️</button>
-            <button type="button" class="fm-btn-icon" id="fm-v4-close-btn" title="Schließen">✖</button>
+            <button type="button" class="fm-btn-icon" id="fm-v5-notes-btn" title="Notizen">📝</button>
+            <button type="button" class="fm-btn-icon" id="fm-v5-settings-btn" title="Farbe & Einstellungen">🎨</button>
+            <button type="button" class="fm-btn-icon" id="fm-v5-edit-btn" title="Menü bearbeiten">✏️</button>
+            <button type="button" class="fm-btn-icon" id="fm-v5-close-btn" title="Schließen">✖</button>
           </div>
         </div>
-        <div class="fm-body" id="fm-v4-body"></div>
+        <div class="fm-body" id="fm-v5-body"></div>
       </div>
-      <button type="button" id="fm-v4-fab" aria-label="Menü öffnen oder verschieben">☰</button>
+      <button type="button" id="fm-v5-fab" aria-label="Menü öffnen oder verschieben">☰</button>
     `;
     toastEl = document.createElement('div');
-    toastEl.id = 'fm-v4-toast';
+    toastEl.id = 'fm-v5-toast';
     document.body.append(containerEl, toastEl);
 
-    fabEl = document.getElementById('fm-v4-fab');
-    panelEl = document.getElementById('fm-v4-panel');
-    titleEl = document.getElementById('fm-v4-title');
-    bodyEl = document.getElementById('fm-v4-body');
-    editBtnEl = document.getElementById('fm-v4-edit-btn');
-    settingsBtnEl = document.getElementById('fm-v4-settings-btn');
+    fabEl = document.getElementById('fm-v5-fab');
+    panelEl = document.getElementById('fm-v5-panel');
+    titleEl = document.getElementById('fm-v5-title');
+    bodyEl = document.getElementById('fm-v5-body');
+    editBtnEl = document.getElementById('fm-v5-edit-btn');
+    settingsBtnEl = document.getElementById('fm-v5-settings-btn');
   }
 
   // =========================================================================
@@ -622,8 +623,8 @@
       else setOpen(!isOpen);
     });
 
-    document.getElementById('fm-v4-close-btn').onclick = () => setOpen(false);
-    document.getElementById('fm-v4-notes-btn').onclick = () => { activeView = activeView === 'notes' ? 'menu' : 'notes'; isEditMode = false; render(); };
+    document.getElementById('fm-v5-close-btn').onclick = () => setOpen(false);
+    document.getElementById('fm-v5-notes-btn').onclick = () => { activeView = activeView === 'notes' ? 'menu' : 'notes'; isEditMode = false; render(); };
     settingsBtnEl.onclick = () => { if (!canChangeColor()) return; activeView = activeView === 'settings' ? 'menu' : 'settings'; isEditMode = false; render(); };
     editBtnEl.onclick = () => { if (!canEditMenu()) return; activeView = 'menu'; isEditMode = !isEditMode; render(); };
     window.addEventListener('resize', () => applyPosition(settings.position.right, settings.position.bottom));
