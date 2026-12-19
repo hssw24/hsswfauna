@@ -24,7 +24,7 @@
   };
 
   const DEFAULT_ITEMS = [
-    { icon: '🎲', name: 'Zufallstier starten', type: 'fn', target: 'zufallsTierStarten' },
+    { icon: '🎲', name: 'Überraschungstier', type: 'fn', target: 'zufallsTierStarten' },
     { icon: '🧹', name: 'Bühne aufräumen', type: 'fn', target: 'alleAufraeumen' },
     { icon: '🌱', name: 'Wiese umschalten', type: 'fn', target: 'wieseUmschalten' },
     { icon: '⬆️', name: 'Nach oben', type: 'top', target: '' },
