@@ -352,11 +352,15 @@
     function alleAufraeumen() {
         document.querySelectorAll('#web-krabbler-stage').forEach(el => el.remove());
     }
+    window.alleAufraeumen=alleAufraeumen;
+
     
     function wieseUmschalten() {
         const wiese = document.getElementById('zoo-wiese-container');
         const btn = document.getElementById('btn-wiese');
         if (!wiese) return;
+    window.wieseUmschalten=wieseUmschalten;
+
 
         // Sanftes Ein- und Ausblenden vorbereiten
         wiese.style.transition = 'opacity 0.4s ease';

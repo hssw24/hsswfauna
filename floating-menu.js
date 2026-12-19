@@ -24,7 +24,9 @@
   };
 
   const DEFAULT_ITEMS = [
-    { icon: '🐾', name: 'Zufallstier starten', type: 'fn', target: 'zufallsTierStarten' },
+    { icon: '🎲', name: 'Zufallstier starten', type: 'fn', target: 'zufallsTierStarten' },
+    { icon: '🧹', name: 'Bühne aufräumen', type: 'fn', target: 'alleAufraeumen' },
+    { icon: '🌱', name: 'Wiese umschalten', type: 'fn', target: 'wieseUmschalten' },
     { icon: '⬆️', name: 'Nach oben', type: 'top', target: '' },
     { icon: '🌓', name: 'Dark Mode', type: 'dark', target: '' },
     { icon: '📝', name: 'Kurze Notizen', type: 'notes', target: '' },
