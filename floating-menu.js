@@ -3,7 +3,7 @@
   // 1. KONFIGURATION & ADMIN-SCHALTER (Block-Definition)
   // =========================================================================
   const ADMIN_CONFIG = {
-    enabled: false,               // Master-alleAufraeumen für Admin-Ansicht (Einstellungen/Reset)
+    enabled: true,               // Master-alleAufraeumen für Admin-Ansicht (Einstellungen/Reset)
     allowMenuEdit: true,         // Menü-Einträge hinzufügen, sortieren, löschen
     allowUserColorChange: true   // Farbänderung auch für normale Nutzer erlauben
   };
@@ -25,9 +25,13 @@
 
   const DEFAULT_ITEMS = [
     { icon: '🎲', name: 'Überraschungstier', type: 'fn', target: 'zufallsTierStarten' },
+    { icon: '🎪', name: 'Zoo-Parade (Alle!)', type: 'fn', target: 'zooParadeStarten' },
     { icon: '🧹', name: 'Bühne aufräumen', type: 'fn', target: 'alleAufraeumen' },
     { icon: '🌱', name: 'Wiese umschalten', type: 'fn', target: 'wieseUmschalten' },
+    { icon: '🌙', name: 'Nachtmodus umschalten', type: 'fn', target: 'nachtModusUmschalten' },
+    { icon: '❄️', name: 'Schnee umschalten', type: 'fn', target: 'schneeUmschalten' },
     { icon: '⬆️', name: 'Nach oben', type: 'top', target: '' },
+    { icon: '⬇️️', name: 'Nach unten', type: 'bottom', target: '' },
     { icon: '🌓', name: 'Dark Mode', type: 'dark', target: '' },
     { icon: '📝', name: 'Kurze Notizen', type: 'notes', target: '' },
     { icon: '📲', name: 'Verknüpfung & Teilen', type: 'shortcut', target: '' }
@@ -325,6 +329,10 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
         setOpen(false);
         break;
+      case 'bottom':
+        window.scrollTo({top: document.documentElement.scrollHeight,behavior: 'smooth'  });
+        setOpen(false);
+        break;
       case 'dark':
         settings.darkMode = !settings.darkMode;
         saveAll();
@@ -459,6 +467,7 @@
         <option value="url">Link / URL öffnen</option>
         <option value="fn">Funktion starten</option>
         <option value="top">Nach oben scrollen</option>
+        <option value="bottom">Nach unten scrollen</option>
         <option value="dark">Dark Mode umschalten</option>
         <option value="notes">Kurze Notizen öffnen</option>
         <option value="shortcut">Verknüpfung & Teilen</option>
