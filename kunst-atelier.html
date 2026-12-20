@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atelier Randomia – Generatives Kunstwerk</title>
+  <style>
+    :root {
+      --bg: #111318;
+      --panel: #1b1f27;
+      --text: #e8ecf2;
+      --muted: #9aa4b2;
+      --accent: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      gap: 16px;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    /* Steuerleiste */
+    .controls {
+      width: 100%;
+      max-width: 960px;
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 140px;
+    }
+
+    label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    select, input[type="range"] {
+      background: #10131a;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.9rem;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      background: #283040;
+      color: var(--text);
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    button:hover {
+      background: #364156;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #09111a;
+      font-weight: 600;
+    }
+
+    button.primary:hover {
+      background: #7dd3fc;
+    }
+
+    /* Leinwand-Container */
+    .canvas-wrapper {
+      width: 100%;
+      max-width: 960px;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      position: relative;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Fortschrittsleiste unten */
+    .status-bar {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #f472b6, #facc15);
+      transition: width 0.2s linear;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Atelier Randomia</h1>
+
+  <div class="controls">
+    <div class="control-group">
+      <label for="styleSelect">Kunststil</label>
+      <select id="styleSelect">
+        <option value="molekuel">Pop-Molekül (Licht & Knoten)</option>
+        <option value="vangogh">Van Gogh (Wirbelnde Striche)</option>
+        <option value="monet">Monet (Licht-Tupfer)</option>
+        <option value="klimt">Klimt (Gold & Geometrie)</option>
+        <option value="hundertwasser">Hundertwasser (Organische Bögen)</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="durationRange">Dauer: <span id="durationLabel">3</span> Min.</label>
+      <input type="range" id="durationRange" min="1" max="10" value="3" />
+    </div>
+
+    <div class="control-group">
+      <label for="speedSelect">Zeitraffer</label>
+      <select id="speedSelect">
+        <option value="1">1x (Echtzeit)</option>
+        <option value="5">5x (Schnell)</option>
+        <option value="20">20x (Turbo)</option>
+      </select>
+    </div>
+
+    <div class="buttons">
+      <button id="startBtn" class="primary">Neues Werk starten</button>
+      <button id="pauseBtn">Pause</button>
+      <button id="saveBtn">Als PNG speichern</button>
+    </div>
+  </div>
+
+  <div class="canvas-wrapper">
+    <canvas id="artCanvas" width="1280" height="720"></canvas>
+  </div>
+
+  <div class="status-bar">
+    <span id="statusText">Bereit – wähle einen Stil und starte.</span>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <span id="percentText">0 %</span>
+  </div>
+
+  <script>
+    // =====================================================
+    // 1. ZENTRALER VARIABLEN-BLOCK
+    // =====================================================
+    const canvas = document.getElementById('artCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const styleSelect = document.getElementById('styleSelect');
+    const durationRange = document.getElementById('durationRange');
+    const durationLabel = document.getElementById('durationLabel');
+    const speedSelect = document.getElementById('speedSelect');
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const saveBtn = document.getElementById('saveBtn');
+
+    const statusText = document.getElementById('statusText');
+    const progressFill = document.getElementById('progressFill');
+    const percentText = document.getElementById('percentText');
+
+    // Laufzeit-Zustand
+    let isRunning = false;
+    let isPaused = false;
+    let animationId = null;
+    let currentStyle = 'molekuel';
+    let currentPalette = [];
+    let totalSteps = 1000;
+    let currentStep = 0;
+    let elapsedMs = 0;
+    let lastTimestamp = 0;
+    let targetDurationMs = 3 * 60 * 1000; // Standard: 3 Minuten
+    let stepAccumulator = 0;
+
+    // Hilfsspeicher für das Molekül-Netzwerk
+    let nodes = [];
+
+    // Farbpaletten passend zu den Kunststilen
+    const PALETTES = {
+      molekuel: ['#ff2a85', '#ff6b35', '#00f5d4', '#00bbf9', '#fee440', '#9b5de5', '#22c55e'],
+      vangogh: ['#1d3557', '#264653', '#457b9d', '#f4a261', '#e9c46a', '#f1faee', '#e76f51'],
+      monet: ['#a8dadc', '#457b9d', '#f1faee', '#e5989b', '#b5838d', '#84a98c', '#f4e4ba'],
+      klimt: ['#d4af37', '#f5d061', '#8a5a00', '#1c1917', '#b91c1c', '#0f766e', '#fef08a'],
+      hundertwasser: ['#2a9d8f', '#e76f51', '#e9c46a', '#264653', '#d62828', '#3a86ff', '#8338ec']
+    };
+
+    // =====================================================
+    // 2. HILFSFUNKTIONEN
+    // =====================================================
+    function randomRange(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function randomColor(alpha = 1) {
+      const hex = currentPalette[Math.floor(Math.random() * currentPalette.length)];
+      if (alpha >= 1) return hex;
+      // HEX in RGBA umwandeln
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    // Leinwand für den gewählten Stil vorbereiten
+    function setupCanvas() {
+      currentStyle = styleSelect.value;
+      currentPalette = PALETTES[currentStyle];
+      targetDurationMs = parseInt(durationRange.value, 10) * 60 * 1000;
+      totalSteps = currentStyle === 'vangogh' ? 2800 : currentStyle === 'monet' ? 3500 : 1200;
+
+      currentStep = 0;
+      elapsedMs = 0;
+      stepAccumulator = 0;
+      nodes = [];
+
+      // Hintergrundfarbe je nach Stil setzen
+      ctx.globalCompositeOperation = 'source-over';
+      if (currentStyle === 'molekuel') {
+        const bgGrad = ctx.createRadialGradient(
+          canvas.width * 0.5, canvas.height * 0.5, 50,
+          canvas.width * 0.5, canvas.height * 0.5, canvas.width * 0.7
+        );
+        bgGrad.addColorStop(0, '#2b0938');
+        bgGrad.addColorStop(1, '#090b12');
+        ctx.fillStyle = bgGrad;
+      } else if (currentStyle === 'klimt') {
+        ctx.fillStyle = '#1b1610';
+      } else if (currentStyle === 'hundertwasser') {
+        ctx.fillStyle = '#f4f1ea';
+      } else if (currentStyle === 'vangogh') {
+        ctx.fillStyle = '#0d1b2a';
+      } else {
+        ctx.fillStyle = '#e8eef2';
+      }
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    // =====================================================
+    // 3. MAL-ALGORITHMEN (PRO SCHRITT)
+    // =====================================================
+    function drawStep() {
+      if (currentStyle === 'molekuel') {
+        // Überblendung wie bei leuchtenden Licht-Molekülen
+        ctx.globalCompositeOperation = Math.random() > 0.25 ? 'screen' : 'lighter';
+
+        const x = randomRange(40, canvas.width - 40);
+        const y = randomRange(40, canvas.height - 40);
+        const radius = randomRange(10, 48);
+
+        // Verbindung zu nahen Knoten zeichnen
+        for (let i = nodes.length - 1; i >= Math.max(0, nodes.length - 18); i--) {
+          const other = nodes[i];
+          const dist = Math.hypot(x - other.x, y - other.y);
+          if (dist < 240 && Math.random() > 0.35) {
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(other.x, other.y);
+            ctx.strokeStyle = randomColor(randomRange(0.25, 0.7));
+            ctx.lineWidth = randomRange(4, 18);
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          }
+        }
+
+        // Leuchtenden Knoten malen
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = randomColor(randomRange(0.35, 0.85));
+        ctx.fill();
+
+        // Zarte Lichtfäden im Hintergrund
+        if (Math.random() > 0.65) {
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.quadraticCurveTo(
+            randomRange(0, canvas.width),
+            randomRange(0, canvas.height),
+            randomRange(0, canvas.width),
+            randomRange(0, canvas.height)
+          );
+          ctx.strokeStyle = randomColor(0.22);
+          ctx.lineWidth = randomRange(1, 3);
+          ctx.stroke();
+        }
+
+        nodes.push({ x, y });
+        if (nodes.length > 180) nodes.shift();
+      }
+
+      else if (currentStyle === 'vangogh') {
+        ctx.globalCompositeOperation = 'source-over';
+        const x = randomRange(0, canvas.width);
+        const y = randomRange(0, canvas.height);
+        // Einfaches Flow-Field aus Sinus/Cosinus
+        const angle = (Math.sin(x * 0.005) + Math.cos(y * 0.005)) * Math.PI;
+        const len = randomRange(18, 52);
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.strokeStyle = randomColor(randomRange(0.45, 0.9));
+        ctx.lineWidth = randomRange(3, 10);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-len / 2, 0);
+        ctx.quadraticCurveTo(0, randomRange(-8, 8), len / 2, 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      else if (currentStyle === 'monet') {
+        ctx.globalCompositeOperation = 'source-over';
+        const x = randomRange(0, canvas.width);
+        const y = randomRange(0, canvas.height);
+        const rx = randomRange(6, 28);
+        const ry = randomRange(4, 14);
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(randomRange(-0.4, 0.4));
+        ctx.fillStyle = randomColor(randomRange(0.18, 0.55));
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      else if (currentStyle === 'klimt') {
+        ctx.globalCompositeOperation = 'source-over';
+        const x = randomRange(0, canvas.width);
+        const y = randomRange(0, canvas.height);
+        const w = randomRange(14, 70);
+        const h = randomRange(14, 70);
+
+        ctx.fillStyle = randomColor(randomRange(0.4, 0.95));
+        if (Math.random() > 0.45) {
+          ctx.fillRect(x, y, w, h);
+          ctx.strokeStyle = '#f5d061';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(x + 3, y + 3, w - 6, h - 6);
+        } else {
+          ctx.beginPath();
+          ctx.arc(x, y, w / 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#1c1917';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      }
+
+      else if (currentStyle === 'hundertwasser') {
+        ctx.globalCompositeOperation = 'source-over';
+        const x = randomRange(0, canvas.width);
+        const y = randomRange(0, canvas.height);
+        const radius = randomRange(16, 90);
+        const rings = Math.floor(randomRange(2, 5));
+
+        for (let r = rings; r > 0; r--) {
+          ctx.beginPath();
+          ctx.ellipse(
+            x + randomRange(-3, 3),
+            y + randomRange(-3, 3),
+            (radius / rings) * r,
+            (radius / rings) * r * randomRange(0.75, 1.15),
+            randomRange(0, Math.PI),
+            0,
+            Math.PI * 2
+          );
+          ctx.fillStyle = randomColor(0.85);
+          ctx.fill();
+          ctx.strokeStyle = '#1d1e22';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      }
+    }
+
+    // =====================================================
+    // 4. ANIMATIONS-SCHLEIFE & ZEITRAFFER
+    // =====================================================
+    function loop(timestamp) {
+      if (!isRunning || isPaused) return;
+
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const delta = timestamp - lastTimestamp;
+      lastTimestamp = timestamp;
+
+      const speed = parseInt(speedSelect.value, 10);
+      const effectiveDelta = delta * speed;
+      elapsedMs += effectiveDelta;
+
+      // Berechnen, wie viele Schritte in diesem Frame gemalt werden müssen
+      const msPerStep = targetDurationMs / totalSteps;
+      stepAccumulator += effectiveDelta / msPerStep;
+
+      const stepsToDraw = Math.floor(stepAccumulator);
+      stepAccumulator -= stepsToDraw;
+
+      for (let i = 0; i < stepsToDraw && currentStep < totalSteps; i++) {
+        drawStep();
+        currentStep++;
+      }
+
+      // UI aktualisieren
+      const progress = Math.min(100, (currentStep / totalSteps) * 100);
+      progressFill.style.width = `${progress.toFixed(1)}%`;
+      percentText.textContent = `${Math.round(progress)} %`;
+
+      if (currentStep >= totalSteps) {
+        isRunning = false;
+        statusText.textContent = 'Fertig! Ein echtes Unikat.';
+        return;
+      }
+
+      statusText.textContent = `Malt... (${currentStep} / ${totalSteps} Pinselstriche)`;
+      animationId = requestAnimationFrame(loop);
+    }
+
+    // =====================================================
+    // 5. BUTTON-EVENTS
+    // =====================================================
+    durationRange.addEventListener('input', () => {
+      durationLabel.textContent = durationRange.value;
+    });
+
+    startBtn.addEventListener('click', () => {
+      if (animationId) cancelAnimationFrame(animationId);
+      setupCanvas();
+      isRunning = true;
+      isPaused = false;
+      pauseBtn.textContent = 'Pause';
+      lastTimestamp = 0;
+      animationId = requestAnimationFrame(loop);
+    });
+
+    pauseBtn.addEventListener('click', () => {
+      if (!isRunning) return;
+      isPaused = !isPaused;
+      pauseBtn.textContent = isPaused ? 'Weiter' : 'Pause';
+      if (!isPaused) {
+        lastTimestamp = 0;
+        statusText.textContent = 'Malt weiter...';
+        animationId = requestAnimationFrame(loop);
+      } else {
+        statusText.textContent = 'Pausiert.';
+      }
+    });
+
+    saveBtn.addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.download = `atelier-${currentStyle}-${Date.now()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+  </script>
+</body>
+</html>
+
