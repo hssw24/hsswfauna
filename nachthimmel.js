@@ -1,21 +1,20 @@
 (function() {
     // ==========================================
-    // NACHTHIMMEL-EINSTELLUNGEN
+    // NACHTHIMMEL- & SONNENSYSTEM-EINSTELLUNGEN
     // ==========================================
     const HIMMEL_CONFIG = {
-        anzahlSterne: 95,         // Wie viele Sterne sollen funkeln?
-        kometIntervallSek: 9,     // Alle wie viele Sekunden flitzt ein Komet/Sternschnuppe?
-        issIntervallSek: 24,      // Alle wie viele Sekunden zieht die ISS vorbei?
-        planetenTempoSek: 140     // Wie gemütlich wandern Saturn & Mars über den Himmel?
+        anzahlSterne: 105,        // Wie viele Sterne sollen funkeln?
+        kometIntervallSek: 8,     // Alle wie viele Sekunden flitzt ein Komet/Sternschnuppe?
+        issIntervallSek: 22,      // Alle wie viele Sekunden zieht die ISS vorbei?
+        basisUmlaufSek: 130       // Grundgeschwindigkeit der Planeten (innere schneller, äußere langsamer!)
     };
     // ==========================================
 
     function baueNachthimmel() {
-        // Alten statischen Himmel entfernen, falls vorhanden
         const alterHimmel = document.getElementById('nacht-himmel');
         if (alterHimmel) alterHimmel.remove();
 
-        // 1. CSS-Styles für Planeten, Kometen, ISS und Sterne
+        // 1. CSS-Styles für sanfte Planetenbahnen, Kometen, ISS und Sterne
         const style = document.createElement('style');
         style.textContent = [
             '#nacht-himmel {',
@@ -25,32 +24,32 @@
             '}',
             'body.nachtmodus #nacht-himmel { opacity: 1; }',
 
-            /* Vollmond mit Kratern */
             '.himmel-mond {',
-            '    position: absolute; top: 34px; right: 7%; width: 68px; height: 68px;',
+            '    position: absolute; top: 34px; right: 6%; width: 66px; height: 66px;',
             '    border-radius: 50%;',
             '    background: radial-gradient(circle at 35% 35%, #fef9c3, #fde047 65%, #ca8a04 100%);',
-            '    box-shadow: 0 0 40px 12px rgba(253, 224, 71, 0.32);',
+            '    box-shadow: 0 0 40px 12px rgba(253, 224, 71, 0.3);',
             '}',
 
-            /* Funkelnde Sterne */
             '.himmel-stern {',
             '    position: absolute; background: #ffffff; border-radius: 50%;',
             '    animation: sternGlitzern 2.6s infinite alternate ease-in-out;',
             '}',
             '@keyframes sternGlitzern { from { opacity: 0.2; transform: scale(0.75); } to { opacity: 1; transform: scale(1.25); } }',
 
-            /* Gemütlich wandernde Planeten (Saturn & Mars) */
+            /* Ruckelfreie Planetenbahn weit über beide Bildschirmränder hinaus */
             '.himmel-planet {',
-            '    position: absolute; left: -90px; pointer-events: none;',
-            '    animation: planetBahn linear infinite;',
+            '    position: absolute; left: -120px; pointer-events: none;',
+            '    animation: planetBahnSanft linear infinite;',
             '}',
-            '@keyframes planetBahn {',
-            '    from { transform: translateX(0vw) translateY(0px); }',
-            '    to   { transform: translateX(115vw) translateY(-25px); }',
+            '@keyframes planetBahnSanft {',
+            '    0%   { opacity: 0; transform: translateX(0px) translateY(0px); }',
+            '    3%   { opacity: 1; }',
+            '    97%  { opacity: 1; }',
+            '    100% { opacity: 0; transform: translateX(calc(100vw + 260px)) translateY(-28px); }',
             '}',
 
-            /* Komet / Sternschnuppe mit leuchtendem Schweif */
+            /* Komet / Sternschnuppe */
             '.himmel-komet {',
             '    position: absolute; width: 140px; height: 3px; pointer-events: none;',
             '    background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(186,230,253,0.6) 60%, #ffffff 100%);',
@@ -71,23 +70,23 @@
 
             /* Raumstation ISS */
             '.himmel-iss {',
-            '    position: absolute; top: 18%; left: -80px; width: 54px; height: 28px;',
+            '    position: absolute; top: 18%; left: -90px; width: 54px; height: 28px;',
             '    pointer-events: none; filter: drop-shadow(0 0 6px rgba(253, 224, 71, 0.8));',
             '    animation: issUmlaufbahn 16s linear forwards;',
             '}',
             '@keyframes issUmlaufbahn {',
             '    0%   { transform: translate(0, 20px) rotate(-8deg); opacity: 0; }',
-            '    8%   { opacity: 1; }',
-            '    92%  { opacity: 1; }',
-            '    100% { transform: translate(112vw, -45px) rotate(-8deg); opacity: 0; }',
+            '    6%   { opacity: 1; }',
+            '    94%  { opacity: 1; }',
+            '    100% { transform: translate(calc(100vw + 200px), -45px) rotate(-8deg); opacity: 0; }',
             '}'
         ].join('\n');
         document.head.appendChild(style);
 
-        // 2. Himmels-Container + Mond + Sterne erzeugen
         const himmel = document.createElement('div');
         himmel.id = 'nacht-himmel';
 
+        // Vollmond
         const mond = document.createElement('div');
         mond.className = 'himmel-mond';
         mond.innerHTML = [
@@ -99,6 +98,7 @@
         ].join('');
         himmel.appendChild(mond);
 
+        // Sterne
         for (let i = 0; i < HIMMEL_CONFIG.anzahlSterne; i++) {
             const stern = document.createElement('div');
             stern.className = 'himmel-stern';
@@ -111,42 +111,58 @@
             himmel.appendChild(stern);
         }
 
-        // 3. Planeten (Saturn mit Ringen & roter Mars) auf Umlaufbahn schicken
-        const saturn = document.createElement('div');
-        saturn.className = 'himmel-planet';
-        saturn.style.top = '14%';
-        saturn.style.width = '56px';
-        saturn.style.height = '36px';
-        saturn.style.animationDuration = HIMMEL_CONFIG.planetenTempoSek + 's';
-        saturn.style.animationDelay = '-35s'; // Startet bereits sichtbar im ersten Drittel
-        saturn.innerHTML = [
-            '<svg viewBox="0 0 100 65" width="100%" height="100%">',
-            '  <ellipse cx="50" cy="32" rx="44" ry="11" transform="rotate(-18 50 32)" fill="none" stroke="#fde68a" stroke-width="4.5" opacity="0.75" />',
-            '  <circle cx="50" cy="32" r="16" fill="url(#saturnGrad)" />',
-            '  <path d="M 10 42 Q 50 54, 90 22" fill="none" stroke="#fef08a" stroke-width="3.5" opacity="0.9" />',
-            '  <defs><radialGradient id="saturnGrad" cx="35%" cy="35%"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#b45309"/></radialGradient></defs>',
-            '</svg>'
-        ].join('');
-        himmel.appendChild(saturn);
+        // 2. ALLE 8 PLANETEN (Kepler-inspiriert: innere Planeten ziehen schneller als äußere!)
+        const planeten = [
+            {
+                name: 'Merkur', top: '8%', w: 15, h: 15, faktor: 0.55, versatz: -12,
+                svg: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#9ca3af"/><circle cx="15" cy="15" r="3" fill="#6b7280"/><circle cx="24" cy="24" r="4" fill="#6b7280"/></svg>'
+            },
+            {
+                name: 'Venus', top: '15%', w: 22, h: 22, faktor: 0.68, versatz: -45,
+                svg: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#fde68a"/><path d="M 6 16 Q 20 12, 34 16 M 5 24 Q 20 28, 35 24" stroke="#f59e0b" stroke-width="2.5" fill="none" opacity="0.6"/></svg>'
+            },
+            {
+                name: 'Erde', top: '23%', w: 24, h: 24, faktor: 0.80, versatz: -82,
+                svg: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#2563eb"/><path d="M 12 10 Q 18 14, 15 22 Q 10 24, 10 15 Z M 22 14 Q 30 16, 28 26 Q 21 28, 22 14 Z" fill="#22c55e"/><path d="M 8 18 Q 20 15, 32 19" stroke="#ffffff" stroke-width="2" fill="none" opacity="0.7"/></svg>'
+            },
+            {
+                name: 'Mars', top: '31%', w: 20, h: 20, faktor: 0.92, versatz: -25,
+                svg: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#ea580c"/><ellipse cx="20" cy="6" rx="6" ry="2" fill="#ffffff" opacity="0.8"/><circle cx="16" cy="22" r="5" fill="#9a3412" opacity="0.6"/></svg>'
+            },
+            {
+                name: 'Jupiter', top: '12%', w: 46, h: 46, faktor: 1.15, versatz: -68,
+                svg: '<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#fed7aa"/><rect x="6" y="18" width="48" height="4" rx="2" fill="#c2410c" opacity="0.75"/><rect x="4" y="28" width="52" height="5" rx="2" fill="#9a3412" opacity="0.8"/><rect x="7" y="38" width="46" height="4" rx="2" fill="#d97706" opacity="0.7"/><ellipse cx="38" cy="36" rx="5.5" ry="3.5" fill="#dc2626"/></svg>'
+            },
+            {
+                name: 'Saturn', top: '26%', w: 62, h: 40, faktor: 1.32, versatz: -105,
+                svg: '<svg viewBox="0 0 100 65"><ellipse cx="50" cy="32" rx="44" ry="11" transform="rotate(-18 50 32)" fill="none" stroke="#fde68a" stroke-width="4.5" opacity="0.75"/><circle cx="50" cy="32" r="16" fill="#f59e0b"/><path d="M 10 42 Q 50 54, 90 22" fill="none" stroke="#fef08a" stroke-width="3.5" opacity="0.9"/></svg>'
+            },
+            {
+                name: 'Uranus', top: '39%', w: 34, h: 34, faktor: 1.50, versatz: -50,
+                svg: '<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="16" fill="#67e8f9"/><ellipse cx="30" cy="30" rx="8" ry="26" transform="rotate(15 30 30)" fill="none" stroke="#cffafe" stroke-width="2" opacity="0.75"/></svg>'
+            },
+            {
+                name: 'Neptun', top: '45%', w: 28, h: 28, faktor: 1.70, versatz: -135,
+                svg: '<svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="20" fill="#1d4ed8"/><path d="M 8 20 Q 25 16, 42 20 M 10 31 Q 25 35, 40 31" stroke="#60a5fa" stroke-width="2.5" fill="none" opacity="0.75"/></svg>'
+            }
+        ];
 
-        const mars = document.createElement('div');
-        mars.className = 'himmel-planet';
-        mars.style.top = '34%';
-        mars.style.width = '24px';
-        mars.style.height = '24px';
-        mars.style.animationDuration = (HIMMEL_CONFIG.planetenTempoSek * 0.78) + 's';
-        mars.style.animationDelay = '-75s';
-        mars.innerHTML = [
-            '<svg viewBox="0 0 50 50" width="100%" height="100%">',
-            '  <circle cx="25" cy="25" r="20" fill="url(#marsGrad)" />',
-            '  <defs><radialGradient id="marsGrad" cx="35%" cy="35%"><stop offset="0%" stop-color="#fb923c"/><stop offset="100%" stop-color="#9a3412"/></radialGradient></defs>',
-            '</svg>'
-        ].join('');
-        himmel.appendChild(mars);
+        planeten.forEach(function(p) {
+            const el = document.createElement('div');
+            el.className = 'himmel-planet';
+            el.title = p.name;
+            el.style.top = p.top;
+            el.style.width = p.w + 'px';
+            el.style.height = p.h + 'px';
+            el.style.animationDuration = Math.round(HIMMEL_CONFIG.basisUmlaufSek * p.faktor) + 's';
+            el.style.animationDelay = p.versatz + 's';
+            el.innerHTML = p.svg;
+            himmel.appendChild(el);
+        });
 
         document.body.insertBefore(himmel, document.body.firstChild);
 
-        // 4. Regelmäßige Kometen / Sternschnuppen (nur wenn Nachtmodus aktiv ist)
+        // 3. Regelmäßige Kometen / Sternschnuppen
         setInterval(function() {
             if (!document.body.classList.contains('nachtmodus')) return;
             const komet = document.createElement('div');
@@ -157,7 +173,7 @@
             setTimeout(function() { komet.remove(); }, 1650);
         }, HIMMEL_CONFIG.kometIntervallSek * 1000);
 
-        // 5. Regelmäßiger Überflug der Raumstation ISS
+        // 4. Regelmäßiger Überflug der Raumstation ISS
         function starteIssUeberflug() {
             if (!document.body.classList.contains('nachtmodus')) return;
             const iss = document.createElement('div');
@@ -165,12 +181,9 @@
             iss.style.top = (10 + Math.random() * 28) + '%';
             iss.innerHTML = [
                 '<svg viewBox="0 0 100 50" width="100%" height="100%">',
-                '  <!-- Zentraler Gittermast -->',
                 '  <line x1="12" y1="25" x2="88" y2="25" stroke="#e2e8f0" stroke-width="2.5" />',
-                '  <!-- Wohnmodule in der Mitte -->',
                 '  <rect x="42" y="16" width="16" height="18" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" />',
                 '  <circle cx="50" cy="25" r="3.5" fill="#fde047" />',
-                '  <!-- 4 große gold-blaue Solarflügel -->',
                 '  <rect x="14" y="6" width="10" height="15" fill="#d97706" stroke="#fef08a" stroke-width="0.8" />',
                 '  <rect x="14" y="29" width="10" height="15" fill="#d97706" stroke="#fef08a" stroke-width="0.8" />',
                 '  <rect x="76" y="6" width="10" height="15" fill="#d97706" stroke="#fef08a" stroke-width="0.8" />',
@@ -183,7 +196,6 @@
 
         setInterval(starteIssUeberflug, HIMMEL_CONFIG.issIntervallSek * 1000);
 
-        // Beim Einschalten des Nachtmodus sofort nach 2 Sekunden die erste ISS + Sternschnuppe zeigen
         const btnNacht = document.getElementById('btn-nacht');
         if (btnNacht) {
             btnNacht.addEventListener('click', function() {
