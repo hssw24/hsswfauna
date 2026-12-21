@@ -1,0 +1,201 @@
+(function () {
+  const { registerStyle } = window.AtelierCore;
+
+  registerStyle('molekuel', {
+    label: 'Pop-Molekül (Licht & Knoten)',
+    palette: ['#ff2a85', '#ff6b35', '#00f5d4', '#00bbf9', '#fee440', '#9b5de5', '#22c55e'],
+    defaultBg: '#12091f',
+    baseSteps: 1200,
+    step(ctx, canvas, recipe, state, progress, h) {
+      const x = h.randomRange(40, canvas.width - 40);
+      const y = h.randomRange(40, canvas.height - 40);
+      const zone = h.getZoneAt(x, y);
+
+      if (recipe.engine === 'v1') {
+        ctx.globalCompositeOperation = h.rng() > 0.25 ? 'screen' : 'lighter';
+        const r = h.randomRange(10, 48);
+        for (let i = state.nodes.length - 1; i >= Math.max(0, state.nodes.length - 18); i--) {
+          const o = state.nodes[i];
+          if (Math.hypot(x - o.x, y - o.y) < 240 && h.rng() > 0.35) {
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(o.x, o.y);
+            ctx.strokeStyle = h.randomColor(h.randomRange(0.25, 0.7));
+            ctx.lineWidth = h.randomRange(4, 18);
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          }
+        }
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = h.randomColor(h.randomRange(0.35, 0.85));
+        ctx.fill();
+        state.nodes.push({ x, y });
+        if (state.nodes.length > 180) state.nodes.shift();
+        return;
+      }
+
+      const r = (zone === 'sun' || zone === 'crown' || zone === 'glow') ? h.randomRange(18, 46) : h.randomRange(10, 38);
+      ctx.globalCompositeOperation = progress < 0.65 ? (h.rng() > 0.55 ? 'screen' : 'source-over') : (h.rng() > 0.3 ? 'source-over' : 'multiply');
+      if (progress > 0.55 && state.currentStep % 45 === 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = 'rgba(14, 12, 28, 0.06)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.restore();
+      }
+      for (let i = state.nodes.length - 1; i >= Math.max(0, state.nodes.length - 6); i--) {
+        const o = state.nodes[i];
+        if (Math.hypot(x - o.x, y - o.y) < 190 && h.rng() > 0.5) {
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(o.x, o.y);
+          ctx.strokeStyle = h.randomColor(progress < 0.7 ? 0.22 : 0.35, zone);
+          ctx.lineWidth = h.randomRange(2, 7);
+          ctx.lineCap = 'round';
+          ctx.stroke();
+        }
+      }
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = h.randomColor(progress < 0.75 ? h.randomRange(0.18, 0.45) : h.randomRange(0.25, 0.55), zone);
+      ctx.fill();
+      state.nodes.push({ x, y });
+      if (state.nodes.length > 140) state.nodes.shift();
+    }
+  });
+
+  registerStyle('vangogh', {
+    label: 'Van Gogh (Wirbelnde Striche)',
+    palette: ['#1d3557', '#264653', '#457b9d', '#f4a261', '#e9c46a', '#f1faee', '#e76f51'],
+    defaultBg: '#101d32',
+    baseSteps: 2800,
+    onSetup(recipe, state, randomRange) {
+      state.vortices = Array.from({ length: 5 }, () => ({
+        x: randomRange(190, 1090),
+        y: randomRange(110, 610),
+        strength: randomRange(0.6, 1.4) * (Math.random() > 0.5 ? 1 : -1),
+        radius: randomRange(180, 420)
+      }));
+    },
+    step(ctx, canvas, recipe, state, progress, h) {
+      const x = h.randomRange(0, canvas.width);
+      const y = h.randomRange(0, canvas.height);
+      const zone = h.getZoneAt(x, y);
+      let angle = (Math.sin(x * 0.005) + Math.cos(y * 0.005)) * Math.PI;
+      if (recipe.engine === 'v2') {
+        let vx = Math.cos(y * 0.004) * 0.4;
+        let vy = Math.sin(x * 0.004) * 0.4;
+        if (zone === 'farMountain' || zone === 'nearMountain') { vx += 0.35; vy -= 0.12; }
+        else if (zone === 'river' || zone === 'sea' || zone === 'moor') { vx += 0.12; vy += 0.45; }
+        else if (zone === 'birchBark' || zone === 'birchMark') { vx *= 0.15; vy = -1.2; }
+        for (const v of state.vortices) {
+          const dx = x - v.x;
+          const dy = y - v.y;
+          const dist = Math.hypot(dx, dy) + 1;
+          if (dist < v.radius) {
+            const f = 1 - dist / v.radius;
+            vx += (-dy / dist) * v.strength * f * 2.2;
+            vy += (dx / dist) * v.strength * f * 2.2;
+          }
+        }
+        angle = Math.atan2(vy, vx);
+      }
+      const isFinish = recipe.engine === 'v2' && progress > 0.82;
+      const len = isFinish ? h.randomRange(12, 26) : h.randomRange(24, 68);
+      const width = isFinish ? h.randomRange(2, 5) : h.randomRange(5, 13);
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.strokeStyle = h.randomColor(isFinish ? 0.72 : 0.45, zone);
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-len / 2, 0);
+      ctx.quadraticCurveTo(0, h.randomRange(-6, 6), len / 2, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+  });
+
+  registerStyle('picasso', {
+    label: 'Picasso (Kubistische Facetten)',
+    palette: ['#e63946', '#f4a261', '#1d3557', '#f1faee', '#2a9d8f', '#111827', '#e9c46a'],
+    defaultBg: '#e7dfd3',
+    baseSteps: 1200,
+    step(ctx, canvas, recipe, state, progress, h) {
+      const cx = h.randomRange(40, canvas.width - 40);
+      const cy = h.randomRange(40, canvas.height - 40);
+      const zone = h.getZoneAt(cx, cy);
+      const sides = h.rng() > 0.5 ? 3 : 4;
+      const size = h.randomRange(22, 85);
+      const baseAngle = h.randomRange(0, Math.PI * 2);
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.beginPath();
+      for (let i = 0; i < sides; i++) {
+        const a = baseAngle + (i / sides) * Math.PI * 2 + h.randomRange(-0.35, 0.35);
+        const r = size * h.randomRange(0.55, 1.15);
+        const px = cx + Math.cos(a) * r;
+        const py = cy + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = h.randomColor(progress > 0.7 ? 0.85 : 0.6, zone);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(17, 24, 39, 0.65)';
+      ctx.lineWidth = progress > 0.8 ? 2.6 : 1.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+  });
+
+  registerStyle('turner', {
+    label: 'Turner (Licht, Dunst & Glühen)',
+    palette: ['#e9c46a', '#e76f51', '#9b4d3a', '#4a5568', '#2d3748', '#1a202c', '#7c6f64'],
+    defaultBg: '#1e242b',
+    baseSteps: 3500,
+    step(ctx, canvas, recipe, state, progress, h) {
+      const x = h.randomRange(0, canvas.width);
+      const y = h.randomRange(0, canvas.height);
+      const zone = h.getZoneAt(x, y);
+      ctx.globalCompositeOperation = progress < 0.45 && zone === 'glow' ? 'screen' : 'source-over';
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(zone === 'sea' ? h.randomRange(-0.06, 0.06) : h.randomRange(-0.3, 0.3));
+      ctx.fillStyle = h.randomColor(zone === 'ship' ? h.randomRange(0.45, 0.85) : h.randomRange(0.06, 0.22), zone);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, zone === 'sea' ? h.randomRange(45, 135) : h.randomRange(35, 105), zone === 'sea' ? h.randomRange(5, 15) : h.randomRange(16, 52), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  });
+
+  registerStyle('worpswede', {
+    label: 'Worpswede / Modersohn-Becker',
+    palette: ['#4a3b2c', '#7f5539', '#b08968', '#586f5c', '#8a9a7b', '#d4a373', '#2f3e46'],
+    defaultBg: '#3b3229',
+    baseSteps: 1200,
+    step(ctx, canvas, recipe, state, progress, h) {
+      const x = h.randomRange(0, canvas.width);
+      const y = h.randomRange(0, canvas.height);
+      const zone = h.getZoneAt(x, y);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.save();
+      ctx.translate(x, y);
+      if (zone === 'birchBark' || zone === 'birchMark') {
+        ctx.fillStyle = h.randomColor(progress > 0.65 ? 0.92 : 0.7, zone);
+        ctx.fillRect(-h.randomRange(5, 13), -h.randomRange(12, 32), h.randomRange(10, 26), h.randomRange(24, 65));
+      } else {
+        ctx.rotate(h.randomRange(-0.22, 0.22));
+        ctx.fillStyle = h.randomColor(progress > 0.7 ? 0.75 : 0.45, zone);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, zone === 'moor' ? h.randomRange(35, 110) : h.randomRange(24, 78), zone === 'moor' ? h.randomRange(8, 22) : h.randomRange(16, 46), 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  });
+})();
+
