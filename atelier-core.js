@@ -541,14 +541,27 @@ function renderGallery() {
     img.alt = `${styleLabel} – Seed ${r.seed}`;
     card.appendChild(img);
 
+    const engineLabel = (r.engine || 'v2').toUpperCase();
+    const motifName = r.motif && r.motif !== 'none'
+      ? ((window.ATELIER_MOTIFS[r.motif] && window.ATELIER_MOTIFS[r.motif].label) || r.motif)
+      : 'Ohne Motiv';
+    const bgLabel = r.bgMode || 'auto';
+    const durationVal = Number(r.duration ?? 3);
+    const weightVal = Number(r.motifWeight ?? 0.9).toFixed(2);
+    const densityVal = Number(r.density ?? 1).toFixed(1);
+    const contrastVal = Number(r.contrast ?? 1).toFixed(1);
+    const seedVal = r.seed ?? '–';
+
     const meta = document.createElement('div');
     meta.className = 'gallery-meta';
     meta.innerHTML = `
       <strong>${styleLabel}</strong>
-      <span>${(r.engine || 'v2').toUpperCase()} · Motiv: ${r.motif || 'none'}</span>
-      <span>Seed ${r.seed} · Gewicht ${Number(r.motifWeight ?? 0.9).toFixed(2)}</span>
+      <span>${engineLabel} · ${motifName} · BG: ${bgLabel}</span>
+      <span>Dauer: ${durationVal} Min. · Gewicht: ${weightVal}</span>
+      <span>Dichte: ${densityVal}x · Kontrast: ${contrastVal}x</span>
+      <span>Seed: ${seedVal}</span>
     `;
-    card.appendChild(meta);
+
 
     const actions = document.createElement('div');
     actions.className = 'gallery-card-actions';
