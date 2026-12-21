@@ -28,6 +28,8 @@ const ui = {
   startBtn: document.getElementById('startBtn'),
   pauseBtn: document.getElementById('pauseBtn'),
   saveBtn: document.getElementById('saveBtn'),
+  shareLinkBtn: document.getElementById('shareLinkBtn'),
+  sharePngBtn: document.getElementById('sharePngBtn'),
   status: document.getElementById('statusText'),
   progressFill: document.getElementById('progressFill'),
   percentText: document.getElementById('percentText')
@@ -41,6 +43,7 @@ let activeRecipe = {
   style: 'molekuel',
   motif: 'none',
   bgMode: 'auto',
+  duration: 3,
   motifWeight: 0.9,
   density: 1.0,
   contrast: 1.0,
@@ -102,7 +105,7 @@ function getZoneAt(x, y) {
   const px = Math.max(0, Math.min(maskCanvas.width - 1, Math.floor(x)));
   const py = Math.max(0, Math.min(maskCanvas.height - 1, Math.floor(y)));
   const d = maskCtx.getImageData(px, py, 1, 1).data;
-  return motif.getZone(d);
+  return motif.getZone(d, rng);
 }
 
 function randomColor(alpha = 1, zone = null) {
@@ -148,8 +151,112 @@ window.AtelierCore = {
 };
 
 // =====================================================
-// 3. AUFBAU, LOOP & EVENTS
+// 3. AUFBAU, LOOP & TEILEN
 // =====================================================
+function readCurrentUiRecipe() {
+  return {
+    engine: ui.engine.value,
+    style: ui.style.value,
+    motif: ui.motif.value,
+    bgMode: ui.bgMode.value,
+    duration: parseInt(ui.duration.value, 10) || 3,
+    motifWeight: parseFloat(ui.motifWeight.value),
+    density: parseFloat(ui.density.value),
+    contrast: parseFloat(ui.contrast.value),
+    seed: parseInt(ui.seed.value, 10) || 1
+  };
+}
+
+function buildShareUrl() {
+  // Teilt den aktiven Lauf (falls bereits gestartet), sonst die aktuelle UI-Auswahl
+  const r = currentStep > 0 ? activeRecipe : readCurrentUiRecipe();
+  const url = new URL(window.location.href);
+  url.searchParams.set('engine', r.engine);
+  url.searchParams.set('style', r.style);
+  url.searchParams.set('motif', r.motif);
+  url.searchParams.set('bg', r.bgMode);
+  url.searchParams.set('duration', String(r.duration));
+  url.searchParams.set('weight', String(r.motifWeight));
+  url.searchParams.set('density', String(r.density));
+  url.searchParams.set('contrast', String(r.contrast));
+  url.searchParams.set('seed', String(r.seed));
+  return url.toString();
+}
+
+async function copyFallback(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    await navigator.clipboard.writeText(text);
+    return true;
+  }
+  const helper = document.createElement('textarea');
+  helper.value = text;
+  document.body.appendChild(helper);
+  helper.select();
+  const ok = document.execCommand('copy');
+  document.body.removeChild(helper);
+  return ok;
+}
+
+async function shareRecipeLink() {
+  const shareUrl = buildShareUrl();
+  const r = currentStep > 0 ? activeRecipe : readCurrentUiRecipe();
+  const title = `Atelier Randomia – ${r.style} (Seed ${r.seed})`;
+
+  try {
+    if (navigator.share) {
+      await navigator.share({ title, text: 'Rezept & Seed für Atelier Randomia:', url: shareUrl });
+      ui.status.textContent = 'Link mit Seed & Parametern geteilt.';
+      return;
+    }
+    const copied = await copyFallback(shareUrl);
+    ui.status.textContent = copied
+      ? 'Link mit Seed & Parametern kopiert.'
+      : `Link: ${shareUrl}`;
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    const copied = await copyFallback(shareUrl).catch(() => false);
+    ui.status.textContent = copied ? 'Link in Zwischenablage kopiert.' : 'Teilen nicht möglich.';
+  }
+}
+
+function downloadPngFallback(filename) {
+  const link = document.createElement('a');
+  link.download = filename;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+async function shareCurrentPng() {
+  const r = currentStep > 0 ? activeRecipe : readCurrentUiRecipe();
+  const filename = `atelier-${r.engine}-${r.style}-${r.seed}.png`;
+
+  canvas.toBlob(async (blob) => {
+    if (!blob) {
+      ui.status.textContent = 'PNG konnte nicht erzeugt werden.';
+      return;
+    }
+    const file = new File([blob], filename, { type: 'image/png' });
+
+    try {
+      if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+        await navigator.share({
+          title: `Atelier Randomia – ${r.style}`,
+          text: `Seed ${r.seed} (${r.engine}, Motiv: ${r.motif})`,
+          files: [file]
+        });
+        ui.status.textContent = 'PNG geteilt.';
+        return;
+      }
+      downloadPngFallback(filename);
+      ui.status.textContent = 'PNG-Teilen nicht unterstützt – Datei heruntergeladen.';
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      downloadPngFallback(filename);
+      ui.status.textContent = 'Teilen abgebrochen/fehlgeschlagen – PNG heruntergeladen.';
+    }
+  }, 'image/png');
+}
+
 function paintBackground() {
   let chosen = activeRecipe.bgMode;
   if (chosen === 'random') {
@@ -176,19 +283,9 @@ function paintBackground() {
 }
 
 function setupCanvas() {
-  activeRecipe = {
-    engine: ui.engine.value,
-    style: ui.style.value,
-    motif: ui.motif.value,
-    bgMode: ui.bgMode.value,
-    motifWeight: parseFloat(ui.motifWeight.value),
-    density: parseFloat(ui.density.value),
-    contrast: parseFloat(ui.contrast.value),
-    seed: parseInt(ui.seed.value, 10) || 1
-  };
-
+  activeRecipe = readCurrentUiRecipe();
   rng = createMulberry32(activeRecipe.seed);
-  targetDurationMs = parseInt(ui.duration.value, 10) * 60 * 1000;
+  targetDurationMs = activeRecipe.duration * 60 * 1000;
 
   const styleDef = window.ATELIER_STYLES[activeRecipe.style] || {};
   const baseSteps = styleDef.baseSteps || 1200;
@@ -265,19 +362,31 @@ function loop(timestamp) {
   animationId = requestAnimationFrame(loop);
 }
 
-// URL-Parameter beim Laden optional uebernehmen (praktisch fuer Vercel-Tester-Links)
+function syncLabelsFromUi() {
+  ui.durationLabel.textContent = ui.duration.value;
+  ui.motifWeightLabel.textContent = Number(ui.motifWeight.value).toFixed(2);
+  ui.densityLabel.textContent = `${Number(ui.density.value).toFixed(1)}x`;
+  ui.contrastLabel.textContent = `${Number(ui.contrast.value).toFixed(1)}x`;
+}
+
 function applyUrlParams() {
   const p = new URLSearchParams(window.location.search);
   if (p.get('engine')) ui.engine.value = p.get('engine');
   if (p.get('style') && window.ATELIER_STYLES[p.get('style')]) ui.style.value = p.get('style');
   if (p.get('motif') && window.ATELIER_MOTIFS[p.get('motif')]) ui.motif.value = p.get('motif');
+  if (p.get('bg')) ui.bgMode.value = p.get('bg');
+  if (p.get('duration')) ui.duration.value = p.get('duration');
+  if (p.get('weight')) ui.motifWeight.value = p.get('weight');
+  if (p.get('density')) ui.density.value = p.get('density');
+  if (p.get('contrast')) ui.contrast.value = p.get('contrast');
   if (p.get('seed')) ui.seed.value = p.get('seed');
+  syncLabelsFromUi();
 }
 
-ui.duration.addEventListener('input', () => { ui.durationLabel.textContent = ui.duration.value; });
-ui.motifWeight.addEventListener('input', () => { ui.motifWeightLabel.textContent = Number(ui.motifWeight.value).toFixed(2); });
-ui.density.addEventListener('input', () => { ui.densityLabel.textContent = `${Number(ui.density.value).toFixed(1)}x`; });
-ui.contrast.addEventListener('input', () => { ui.contrastLabel.textContent = `${Number(ui.contrast.value).toFixed(1)}x`; });
+ui.duration.addEventListener('input', syncLabelsFromUi);
+ui.motifWeight.addEventListener('input', syncLabelsFromUi);
+ui.density.addEventListener('input', syncLabelsFromUi);
+ui.contrast.addEventListener('input', syncLabelsFromUi);
 ui.randomSeedBtn.addEventListener('click', () => { ui.seed.value = Math.floor(Math.random() * 90000000) + 10000000; });
 
 ui.startBtn.addEventListener('click', () => {
@@ -303,11 +412,12 @@ ui.pauseBtn.addEventListener('click', () => {
 });
 
 ui.saveBtn.addEventListener('click', () => {
-  const link = document.createElement('a');
-  link.download = `atelier-${activeRecipe.engine}-${activeRecipe.style}-${activeRecipe.seed}.png`;
-  link.href = canvas.toDataURL('image/png');
-  link.click();
+  const r = currentStep > 0 ? activeRecipe : readCurrentUiRecipe();
+  downloadPngFallback(`atelier-${r.engine}-${r.style}-${r.seed}.png`);
 });
+
+ui.shareLinkBtn.addEventListener('click', shareRecipeLink);
+ui.sharePngBtn.addEventListener('click', shareCurrentPng);
 
 window.addEventListener('DOMContentLoaded', applyUrlParams);
 

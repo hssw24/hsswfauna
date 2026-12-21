@@ -72,6 +72,79 @@
     }
   });
 
+  registerMotif('tree_river', {
+    label: 'Baum am Fluss',
+    zones: {
+      sky: ['#cfe8f3', '#9bc4dd', '#f6e7cb', '#e8c097'],
+      river: ['#2b7a9b', '#4ea8de', '#72efdd', '#1d4e6b'],
+      meadow: ['#4d7c4c', '#6b9e56', '#8ab85c', '#355c37'],
+      trunk: ['#5c3a21', '#3d2514', '#7a4e2d'],
+      crown: ['#2d6a4f', '#40916c', '#74c69d', '#95d5b2', '#52b788']
+    },
+    buildMask(maskCtx, canvas, state, randomRange) {
+      const hY = canvas.height * randomRange(0.45, 0.54);
+      const riverCenterX = canvas.width * randomRange(0.58, 0.76);
+      const riverWidth = randomRange(140, 230);
+      const treeX = canvas.width * randomRange(0.22, 0.36);
+      const baseY = hY + randomRange(120, 175);
+      const trunkW = randomRange(32, 46);
+      const crownR = randomRange(125, 175);
+      state.ridgeContours = [];
+
+      maskCtx.globalCompositeOperation = 'source-over';
+      maskCtx.fillStyle = '#000';
+      maskCtx.fillRect(0, 0, canvas.width, canvas.height);
+
+      maskCtx.fillStyle = '#0f0'; // meadow
+      maskCtx.fillRect(0, hY, canvas.width, canvas.height - hY);
+
+      maskCtx.strokeStyle = '#f00'; // river
+      maskCtx.lineCap = 'round';
+      maskCtx.beginPath();
+      maskCtx.moveTo(riverCenterX, hY);
+      maskCtx.bezierCurveTo(
+        riverCenterX - riverWidth * 0.6, hY + 120,
+        riverCenterX + riverWidth * 0.7, hY + 210,
+        riverCenterX - riverWidth * 0.25, canvas.height
+      );
+      maskCtx.lineWidth = riverWidth;
+      maskCtx.stroke();
+
+      maskCtx.strokeStyle = '#00f'; // trunk
+      maskCtx.lineWidth = trunkW;
+      maskCtx.beginPath();
+      maskCtx.moveTo(treeX, baseY);
+      maskCtx.quadraticCurveTo(treeX - 14, baseY - 105, treeX + 6, baseY - 210);
+      maskCtx.stroke();
+
+      maskCtx.fillStyle = '#0ff'; // crown
+      const puffs = [
+        { dx: 0, dy: -245, r: crownR * 0.75 },
+        { dx: -crownR * 0.52, dy: -205, r: crownR * 0.58 },
+        { dx: crownR * 0.55, dy: -200, r: crownR * 0.6 },
+        { dx: -crownR * 0.2, dy: -295, r: crownR * 0.52 }
+      ];
+      for (const p of puffs) {
+        maskCtx.beginPath();
+        maskCtx.arc(treeX + p.dx, baseY + p.dy, p.r, 0, Math.PI * 2);
+        maskCtx.fill();
+      }
+    },
+    getZone(d) {
+      if (d[1] > 128 && d[2] > 128) return 'crown';
+      if (d[2] > 128) return 'trunk';
+      if (d[0] > 128) return 'river';
+      if (d[1] > 128) return 'meadow';
+      return 'sky';
+    },
+    paintBg(ctx, canvas) {
+      const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      g.addColorStop(0, '#9bc4dd'); g.addColorStop(0.5, '#f6e7cb'); g.addColorStop(1, '#2d6a4f');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+  });
+
   registerMotif('ship_mist', {
     label: 'Segelschiff im Nebel (dunkel)',
     zones: {
@@ -147,8 +220,8 @@
         maskCtx.stroke();
       }
     },
-    getZone(d) {
-      if (d[0] > 128) return Math.random() > 0.25 ? 'birchBark' : 'birchMark';
+    getZone(d, rng) {
+      if (d[0] > 128) return rng() > 0.25 ? 'birchBark' : 'birchMark';
       if (d[1] > 128 && d[2] > 128) return 'foliage';
       if (d[1] > 128) return 'moor';
       return 'sky';

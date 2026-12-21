@@ -119,6 +119,87 @@
     }
   });
 
+  registerStyle('monet', {
+    label: 'Monet (Licht-Tupfer)',
+    palette: ['#a8dadc', '#457b9d', '#f1faee', '#e5989b', '#b5838d', '#84a98c', '#f4e4ba'],
+    defaultBg: '#e8eef2',
+    baseSteps: 3500,
+    step(ctx, canvas, recipe, state, progress, h) {
+      const x = h.randomRange(0, canvas.width);
+      const y = h.randomRange(0, canvas.height);
+      const zone = h.getZoneAt(x, y);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(h.randomRange(-0.4, 0.4));
+      ctx.fillStyle = h.randomColor(h.randomRange(0.18, 0.55), zone);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, h.randomRange(6, 28), h.randomRange(4, 14), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  });
+
+  registerStyle('klimt', {
+    label: 'Klimt (Gold & Geometrie)',
+    palette: ['#d4af37', '#f5d061', '#8a5a00', '#1c1917', '#b91c1c', '#0f766e', '#fef08a'],
+    defaultBg: '#1b1610',
+    baseSteps: 1200,
+    step(ctx, canvas, recipe, state, progress, h) {
+      const x = h.randomRange(0, canvas.width);
+      const y = h.randomRange(0, canvas.height);
+      const zone = h.getZoneAt(x, y);
+      const size = h.randomRange(14, 70);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = h.randomColor(h.randomRange(0.4, 0.95), zone);
+      if (h.rng() > 0.45) {
+        ctx.fillRect(x, y, size, size);
+        ctx.strokeStyle = '#f5d061';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x + 3, y + 3, size - 6, size - 6);
+      } else {
+        ctx.beginPath();
+        ctx.arc(x, y, size / 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#1c1917';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+  });
+
+  registerStyle('hundertwasser', {
+    label: 'Hundertwasser (Organische Bögen)',
+    palette: ['#2a9d8f', '#e76f51', '#e9c46a', '#264653', '#d62828', '#3a86ff', '#8338ec'],
+    defaultBg: '#f4f1ea',
+    baseSteps: 1200,
+    step(ctx, canvas, recipe, state, progress, h) {
+      const x = h.randomRange(0, canvas.width);
+      const y = h.randomRange(0, canvas.height);
+      const zone = h.getZoneAt(x, y);
+      const radius = h.randomRange(16, 90);
+      const rings = Math.floor(h.randomRange(2, 5));
+      ctx.globalCompositeOperation = 'source-over';
+      for (let r = rings; r > 0; r--) {
+        ctx.beginPath();
+        ctx.ellipse(
+          x + h.randomRange(-3, 3),
+          y + h.randomRange(-3, 3),
+          (radius / rings) * r,
+          (radius / rings) * r * h.randomRange(0.75, 1.15),
+          h.randomRange(0, Math.PI),
+          0,
+          Math.PI * 2
+        );
+        ctx.fillStyle = h.randomColor(0.85, zone);
+        ctx.fill();
+        ctx.strokeStyle = '#1d1e22';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+  });
+
   registerStyle('picasso', {
     label: 'Picasso (Kubistische Facetten)',
     palette: ['#e63946', '#f4a261', '#1d3557', '#f1faee', '#2a9d8f', '#111827', '#e9c46a'],
