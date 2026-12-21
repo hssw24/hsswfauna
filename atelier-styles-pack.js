@@ -278,5 +278,159 @@
       ctx.restore();
     }
   });
+  
+registerStyle('banksy', {
+  label: 'Banksy-Vibe (Beton, Spray & Tropfen)',
+  palette: ['#111318', '#e5e7eb', '#dc2626', '#4b5563', '#f59e0b'],
+  defaultBg: '#6b7280',
+  baseSteps: 1800,
+  step(ctx, canvas, recipe, state, progress, h) {
+    const x = h.randomRange(0, canvas.width);
+    const y = h.randomRange(0, canvas.height);
+    const zone = h.getZoneAt(x, y);
+
+    ctx.globalCompositeOperation = 'source-over';
+
+    // 1. Sprühnebel-Wolke
+    const dots = recipe.engine === 'v1' ? 28 : 18;
+    const spread = h.randomRange(14, 42);
+    const color = h.randomColor(progress > 0.7 ? 0.35 : 0.16, zone);
+
+    for (let i = 0; i < dots; i++) {
+      const angle = h.rng() * Math.PI * 2;
+      const dist = Math.sqrt(h.rng()) * spread;
+      const px = x + Math.cos(angle) * dist;
+      const py = y + Math.sin(angle) * dist;
+      ctx.fillStyle = color;
+      ctx.fillRect(px, py, 2.2, 2.2);
+    }
+
+    // 2. Gelegentlicher Farbläufer (Drip) im v2-Modus
+    if (recipe.engine === 'v2' && progress > 0.35 && h.rng() < 0.03) {
+      const dropLen = h.randomRange(35, 130);
+      ctx.strokeStyle = h.randomColor(0.55, zone);
+      ctx.lineWidth = h.randomRange(1.5, 4);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + h.randomRange(-2, 2), y + dropLen);
+      ctx.stroke();
+    }
+  }
+});
+
+  registerStyle('banksy2', {
+    label: 'Banksy-Vibe 2 (Mauer, Stencil & Drips)',
+    palette: ['#0d1015', '#f3f4f6', '#dc2626', '#374151', '#f59e0b'],
+    defaultBg: '#4b5563',
+    baseSteps: 2200,
+    onSetup(recipe, state, randomRange) {
+      // Grobe Beton-Risse & Stencil-Anker fuer diesen Seed vorbereiten
+      state.wallCracks = Array.from({ length: 9 }, () => ({
+        x: randomRange(80, 1200),
+        y: randomRange(60, 660),
+        len: randomRange(110, 340),
+        angle: randomRange(-0.6, 0.6)
+      }));
+      state.stencilBlocks = Array.from({ length: 7 }, () => ({
+        x: randomRange(140, 1140),
+        y: randomRange(110, 610),
+        w: randomRange(110, 290),
+        h: randomRange(70, 210),
+        rot: randomRange(-0.22, 0.22)
+      }));
+    },
+    step(ctx, canvas, recipe, state, progress, h) {
+      ctx.globalCompositeOperation = 'source-over';
+
+      // Phase 1: Beton-Korn & Risse (0 - 22 %)
+      if (progress < 0.22) {
+        const x = h.randomRange(0, canvas.width);
+        const y = h.randomRange(0, canvas.height);
+        ctx.fillStyle = h.rng() > 0.5 ? 'rgba(229,231,235,0.08)' : 'rgba(17,24,39,0.11)';
+        ctx.fillRect(x, y, h.randomRange(20, 95), h.randomRange(12, 55));
+
+        if (state.currentStep % 18 === 0 && state.wallCracks.length) {
+          const c = state.wallCracks[state.currentStep % state.wallCracks.length];
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(c.x, c.y);
+          ctx.lineTo(c.x + Math.cos(c.angle) * c.len * 0.5, c.y + Math.sin(c.angle) * c.len * 0.5 + h.randomRange(-14, 14));
+          ctx.lineTo(c.x + Math.cos(c.angle) * c.len, c.y + Math.sin(c.angle) * c.len);
+          ctx.stroke();
+        }
+        return;
+      }
+
+      // Phase 2: Mehrlagige Stencil-Bloecke (22 - 58 %)
+      if (progress < 0.58) {
+        const b = state.stencilBlocks[Math.floor(h.rng() * state.stencilBlocks.length)];
+        const zone = h.getZoneAt(b.x, b.y);
+        const shiftX = recipe.engine === 'v1' ? h.randomRange(-28, 28) : h.randomRange(-10, 10);
+        const shiftY = recipe.engine === 'v1' ? h.randomRange(-28, 28) : h.randomRange(-10, 10);
+
+        ctx.save();
+        ctx.translate(b.x + shiftX, b.y + shiftY);
+        ctx.rotate(b.rot);
+        ctx.fillStyle = h.randomColor(0.24, zone);
+        ctx.beginPath();
+        ctx.moveTo(-b.w * 0.5, -b.h * 0.35);
+        ctx.lineTo(b.w * 0.45, -b.h * 0.5);
+        ctx.lineTo(b.w * 0.5, b.h * 0.45);
+        ctx.lineTo(-b.w * 0.4, b.h * 0.35);
+        ctx.closePath();
+        ctx.fill();
+
+        // Harte Schablonen-Kante
+        ctx.strokeStyle = 'rgba(13, 16, 21, 0.55)';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
+
+      // Phase 3: Spray-Wolken + kraeftige Kontraste + Drips (58 - 88 %)
+      const x = h.randomRange(0, canvas.width);
+      const y = h.randomRange(0, canvas.height);
+      const zone = h.getZoneAt(x, y);
+      const isAccent = h.rng() < 0.28;
+      const sprayColor = isAccent
+        ? (h.rng() > 0.35 ? 'rgba(220, 38, 38, 0.42)' : 'rgba(13, 16, 21, 0.55)')
+        : h.randomColor(0.28, zone);
+
+      const dots = recipe.engine === 'v1' ? 42 : 30;
+      const spread = h.randomRange(16, 54);
+      for (let i = 0; i < dots; i++) {
+        const a = h.rng() * Math.PI * 2;
+        const d = Math.sqrt(h.rng()) * spread;
+        ctx.fillStyle = sprayColor;
+        ctx.fillRect(x + Math.cos(a) * d, y + Math.sin(a) * d, 3.2, 3.2);
+      }
+
+      if (h.rng() < 0.065) {
+        const dropLen = h.randomRange(65, 220);
+        ctx.strokeStyle = isAccent ? 'rgba(220, 38, 38, 0.72)' : 'rgba(13, 16, 21, 0.68)';
+        ctx.lineWidth = h.randomRange(2, 6);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.quadraticCurveTo(x + h.randomRange(-5, 5), y + dropLen * 0.5, x + h.randomRange(-3, 3), y + dropLen);
+        ctx.stroke();
+      }
+
+      // Phase 4: Overspray & Rahmen-Finish (ab 88 %)
+      if (progress >= 0.88 && state.currentStep % 12 === 0) {
+        const grad = ctx.createRadialGradient(
+          canvas.width * 0.5, canvas.height * 0.5, canvas.width * 0.28,
+          canvas.width * 0.5, canvas.height * 0.5, canvas.width * 0.65
+        );
+        grad.addColorStop(0, 'rgba(0,0,0,0)');
+        grad.addColorStop(1, 'rgba(10,12,16,0.14)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+  });
+
 })();
 
