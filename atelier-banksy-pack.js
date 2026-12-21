@@ -35,7 +35,12 @@
       ctx.save();
       ctx.translate(b.x, b.y);
       ctx.rotate(b.rot);
-      ctx.fillStyle = progress < 0.65 ? h.randomColor(0.24, zone) : 'rgba(220, 38, 38, 0.28)';
+      const isRedAccent = progress >= 0.65 && h.rng() < 0.55;
+ctx.fillStyle = isRedAccent
+  ? 'rgba(220, 38, 38, 0.28)'
+  : h.randomColor(progress < 0.65 ? 0.24 : 0.2, zone);
+
+//      ctx.fillStyle = progress < 0.65 ? h.randomColor(0.24, zone) : 'rgba(220, 38, 38, 0.28)';
       ctx.fillRect(-b.w * 0.5, -b.h * 0.5, b.w, b.h);
       ctx.strokeStyle = 'rgba(17, 19, 24, 0.65)';
       ctx.lineWidth = 2.2;
