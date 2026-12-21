@@ -1,6 +1,9 @@
 // =====================================================
 // 1. ZENTRALER VARIABLEN-BLOCK
 // =====================================================
+const GALLERY_STORAGE_KEY = 'atelier_gallery_v1';
+const GALLERY_MAX_ITEMS = 24;
+
 const canvas = document.getElementById('artCanvas');
 const ctx = canvas.getContext('2d');
 
@@ -10,6 +13,14 @@ maskCanvas.height = canvas.height;
 const maskCtx = maskCanvas.getContext('2d', { willReadFrequently: true });
 
 const ui = {
+  favoriteBtn: document.getElementById('favoriteBtn'),
+  exportGalleryBtn: document.getElementById('exportGalleryBtn'),
+  importGalleryBtn: document.getElementById('importGalleryBtn'),
+  importGalleryFile: document.getElementById('importGalleryFile'),
+  clearGalleryBtn: document.getElementById('clearGalleryBtn'),
+  galleryGrid: document.getElementById('galleryGrid'),
+  galleryCount: document.getElementById('galleryCount'),
+
   engine: document.getElementById('engineSelect'),
   style: document.getElementById('styleSelect'),
   motif: document.getElementById('motifSelect'),
@@ -420,4 +431,224 @@ ui.shareLinkBtn.addEventListener('click', shareRecipeLink);
 ui.sharePngBtn.addEventListener('click', shareCurrentPng);
 
 window.addEventListener('DOMContentLoaded', applyUrlParams);
+
+ui.favoriteBtn.addEventListener('click', addCurrentToGallery);
+ui.exportGalleryBtn.addEventListener('click', exportGalleryJson);
+ui.importGalleryBtn.addEventListener('click', () => ui.importGalleryFile.click());
+ui.importGalleryFile.addEventListener('change', (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (file) importGalleryJsonFile(file);
+  e.target.value = '';
+});
+ui.clearGalleryBtn.addEventListener('click', () => {
+  galleryItems = [];
+  saveGallery();
+  renderGallery();
+  ui.status.textContent = 'Galerie geleert.';
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  applyUrlParams();
+  galleryItems = loadGallery();
+  renderGallery();
+});
+
+
+let galleryItems = [];
+
+function loadGallery() {
+  try {
+    const raw = localStorage.getItem(GALLERY_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (err) {
+    console.warn('Galerie konnte nicht geladen werden:', err);
+    return [];
+  }
+}
+
+function saveGallery() {
+  try {
+    localStorage.setItem(GALLERY_STORAGE_KEY, JSON.stringify(galleryItems));
+    return true;
+  } catch (err) {
+    // Bei Quota-Limit ältestes Thumbnail entfernen und erneut versuchen
+    try {
+      galleryItems = galleryItems.slice(0, Math.max(1, galleryItems.length - 1));
+      localStorage.setItem(GALLERY_STORAGE_KEY, JSON.stringify(galleryItems));
+      return true;
+    } catch (retryErr) {
+      console.warn('Galerie-Speicher voll:', retryErr);
+      return false;
+    }
+  }
+}
+
+function createThumbnailDataUrl() {
+  const thumbCanvas = document.createElement('canvas');
+  thumbCanvas.width = 320;
+  thumbCanvas.height = 180;
+  const tctx = thumbCanvas.getContext('2d');
+  tctx.drawImage(canvas, 0, 0, thumbCanvas.width, thumbCanvas.height);
+  return thumbCanvas.toDataURL('image/jpeg', 0.55);
+}
+
+function applyRecipeToUi(recipe) {
+  if (recipe.engine) ui.engine.value = recipe.engine;
+  if (recipe.style && window.ATELIER_STYLES[recipe.style]) ui.style.value = recipe.style;
+  if (recipe.motif && window.ATELIER_MOTIFS[recipe.motif]) ui.motif.value = recipe.motif;
+  if (recipe.bgMode) ui.bgMode.value = recipe.bgMode;
+  if (recipe.duration) ui.duration.value = String(recipe.duration);
+  if (typeof recipe.motifWeight === 'number') ui.motifWeight.value = String(recipe.motifWeight);
+  if (typeof recipe.density === 'number') ui.density.value = String(recipe.density);
+  if (typeof recipe.contrast === 'number') ui.contrast.value = String(recipe.contrast);
+  if (recipe.seed) ui.seed.value = String(recipe.seed);
+  syncLabelsFromUi();
+}
+
+function buildShareUrlForRecipe(recipe) {
+  const url = new URL(window.location.href);
+  url.searchParams.set('engine', recipe.engine);
+  url.searchParams.set('style', recipe.style);
+  url.searchParams.set('motif', recipe.motif);
+  url.searchParams.set('bg', recipe.bgMode);
+  url.searchParams.set('duration', String(recipe.duration));
+  url.searchParams.set('weight', String(recipe.motifWeight));
+  url.searchParams.set('density', String(recipe.density));
+  url.searchParams.set('contrast', String(recipe.contrast));
+  url.searchParams.set('seed', String(recipe.seed));
+  return url.toString();
+}
+
+function renderGallery() {
+  ui.galleryCount.textContent = `(${galleryItems.length})`;
+  ui.galleryGrid.innerHTML = '';
+
+  if (galleryItems.length === 0) {
+    ui.galleryGrid.innerHTML = '<p style="color: var(--muted); font-size: 0.85rem;">Noch keine Favoriten gespeichert. Starte ein Werk und klicke auf „In Galerie merken“.</p>';
+    return;
+  }
+
+  for (const item of galleryItems) {
+    const r = item.recipe || {};
+    const styleLabel = (window.ATELIER_STYLES[r.style] && window.ATELIER_STYLES[r.style].label) || r.style;
+    const card = document.createElement('article');
+    card.className = 'gallery-card';
+
+    const img = document.createElement('img');
+    img.src = item.thumb || '';
+    img.alt = `${styleLabel} – Seed ${r.seed}`;
+    card.appendChild(img);
+
+    const meta = document.createElement('div');
+    meta.className = 'gallery-meta';
+    meta.innerHTML = `
+      <strong>${styleLabel}</strong>
+      <span>${(r.engine || 'v2').toUpperCase()} · Motiv: ${r.motif || 'none'}</span>
+      <span>Seed ${r.seed} · Gewicht ${Number(r.motifWeight ?? 0.9).toFixed(2)}</span>
+    `;
+    card.appendChild(meta);
+
+    const actions = document.createElement('div');
+    actions.className = 'gallery-card-actions';
+
+    const loadBtn = document.createElement('button');
+    loadBtn.type = 'button';
+    loadBtn.textContent = 'Laden';
+    loadBtn.addEventListener('click', () => {
+      applyRecipeToUi(r);
+      ui.status.textContent = `Rezept geladen (Seed ${r.seed}).`;
+    });
+
+    const replayBtn = document.createElement('button');
+    replayBtn.type = 'button';
+    replayBtn.textContent = 'Neu malen';
+    replayBtn.addEventListener('click', () => {
+      applyRecipeToUi(r);
+      ui.startBtn.click();
+    });
+
+    const linkBtn = document.createElement('button');
+    linkBtn.type = 'button';
+    linkBtn.textContent = 'Link';
+    linkBtn.addEventListener('click', async () => {
+      const shareUrl = buildShareUrlForRecipe(r);
+      const copied = await copyFallback(shareUrl).catch(() => false);
+      ui.status.textContent = copied ? `Link zu Seed ${r.seed} kopiert.` : shareUrl;
+    });
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.textContent = 'Löschen';
+    delBtn.addEventListener('click', () => {
+      galleryItems = galleryItems.filter((x) => x.id !== item.id);
+      saveGallery();
+      renderGallery();
+    });
+
+    actions.append(loadBtn, replayBtn, linkBtn, delBtn);
+    card.appendChild(actions);
+    ui.galleryGrid.appendChild(card);
+  }
+}
+
+function addCurrentToGallery() {
+  const recipe = currentStep > 0 ? { ...activeRecipe } : readCurrentUiRecipe();
+  const entry = {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    savedAt: new Date().toISOString(),
+    thumb: currentStep > 0 ? createThumbnailDataUrl() : '',
+    recipe
+  };
+  galleryItems.unshift(entry);
+  if (galleryItems.length > GALLERY_MAX_ITEMS) {
+    galleryItems = galleryItems.slice(0, GALLERY_MAX_ITEMS);
+  }
+  const ok = saveGallery();
+  renderGallery();
+  ui.status.textContent = ok
+    ? `In Galerie gemerkt (Seed ${recipe.seed}).`
+    : 'Speicher voll – Eintrag nur temporär angezeigt.';
+}
+
+function exportGalleryJson() {
+  const payload = JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), items: galleryItems }, null, 2);
+  const blob = new Blob([payload], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `atelier-galerie-${Date.now()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importGalleryJsonFile(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(String(reader.result || '{}'));
+      const incoming = Array.isArray(data.items) ? data.items : Array.isArray(data) ? data : [];
+      const valid = incoming.filter((x) => x && x.recipe && x.recipe.style);
+      if (valid.length === 0) {
+        ui.status.textContent = 'Keine gültigen Galerie-Einträge in der JSON-Datei gefunden.';
+        return;
+      }
+      const existingIds = new Set(galleryItems.map((x) => x.id));
+      const merged = valid.map((x) => ({
+        id: existingIds.has(x.id) ? `${Date.now()}-${Math.random().toString(36).slice(2, 7)}` : (x.id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`),
+        savedAt: x.savedAt || new Date().toISOString(),
+        thumb: typeof x.thumb === 'string' ? x.thumb : '',
+        recipe: x.recipe
+      }));
+      galleryItems = [...merged, ...galleryItems].slice(0, GALLERY_MAX_ITEMS);
+      saveGallery();
+      renderGallery();
+      ui.status.textContent = `${merged.length} Favoriten importiert.`;
+    } catch (err) {
+      ui.status.textContent = 'JSON-Import fehlgeschlagen (ungültiges Format).';
+    }
+  };
+  reader.readAsText(file);
+}
 

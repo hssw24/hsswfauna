@@ -142,6 +142,87 @@
       background: linear-gradient(90deg, #38bdf8, #f472b6, #facc15);
       transition: width 0.2s linear;
     }
+    
+    .gallery-section {
+      width: 100%;
+      max-width: 1040px;
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .gallery-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .gallery-header h2 {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .gallery-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .gallery-card {
+      background: #12161e;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .gallery-card img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+      background: #000;
+    }
+
+    .gallery-meta {
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .gallery-meta strong {
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+
+    .gallery-card-actions {
+      padding: 0 10px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .gallery-card-actions button {
+      padding: 5px 8px;
+      font-size: 0.76rem;
+    }
+
   </style>
 </head>
 <body>
@@ -232,6 +313,7 @@
       <div class="progress-fill" id="progressFill"></div>
     </div>
     <span id="percentText">0 %</span>
+
   </div>
 
     <div class="buttons">
@@ -240,7 +322,20 @@
       <button id="saveBtn">Als PNG speichern</button>
       <button id="shareLinkBtn" type="button">Link teilen</button>
       <button id="sharePngBtn" type="button">PNG teilen</button>
+      <button id="favoriteBtn" type="button">In Galerie merken</button>
     </div>
+      <section class="gallery-section" aria-label="Favoritengalerie">
+    <div class="gallery-header">
+      <h2>Favoritengalerie <span id="galleryCount">(0)</span></h2>
+      <div class="gallery-actions">
+        <button id="exportGalleryBtn" type="button">JSON Export</button>
+        <button id="importGalleryBtn" type="button">JSON Import</button>
+        <button id="clearGalleryBtn" type="button">Leeren</button>
+        <input id="importGalleryFile" type="file" accept="application/json" hidden />
+      </div>
+    </div>
+    <div id="galleryGrid" class="gallery-grid"></div>
+  </section>
 
 
   <!-- Reihenfolge wichtig: Core zuerst, dann Packs -->

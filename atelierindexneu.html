@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atelier Randomia – Modular</title>
+  <style>
+    :root {
+      --bg: #111318;
+      --panel: #1b1f27;
+      --text: #e8ecf2;
+      --muted: #9aa4b2;
+      --accent: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      gap: 14px;
+    }
+
+    h1 { font-size: 1.4rem; font-weight: 600; letter-spacing: 0.03em; }
+
+    .controls, .recipe-panel {
+      width: 100%;
+      max-width: 1040px;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .controls {
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .recipe-panel {
+      background: #161a22;
+      border: 1px dashed rgba(56, 189, 248, 0.35);
+    }
+
+    .recipe-title {
+      width: 100%;
+      font-size: 0.78rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 135px;
+      flex: 1 1 140px;
+    }
+
+    label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    select, input[type="range"], input[type="number"] {
+      background: #10131a;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.9rem;
+    }
+
+    .seed-row { display: flex; gap: 6px; }
+    .seed-row input { width: 100%; min-width: 90px; }
+
+    .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    button {
+      background: #283040;
+      color: var(--text);
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    button:hover { background: #364156; }
+    button.primary { background: var(--accent); color: #09111a; font-weight: 600; }
+    button.primary:hover { background: #7dd3fc; }
+
+    .canvas-wrapper {
+      width: 100%;
+      max-width: 1040px;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    canvas { display: block; width: 100%; height: auto; }
+
+    .status-bar {
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .progress-track {
+      flex: 1;
+      min-width: 180px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #f472b6, #facc15);
+      transition: width 0.2s linear;
+    }
+    
+    .gallery-section {
+      width: 100%;
+      max-width: 1040px;
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .gallery-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .gallery-header h2 {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .gallery-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .gallery-card {
+      background: #12161e;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .gallery-card img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+      background: #000;
+    }
+
+    .gallery-meta {
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .gallery-meta strong {
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+
+    .gallery-card-actions {
+      padding: 0 10px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .gallery-card-actions button {
+      padding: 5px 8px;
+      font-size: 0.76rem;
+    }
+
+  </style>
+</head>
+<body>
+
+  <h1>Atelier Randomia</h1>
+
+  <div class="controls">
+    <div class="control-group">
+      <label for="engineSelect">Engine-Version</label>
+      <select id="engineSelect">
+        <option value="v2" selected>v2: Atelier (Phasen & Masken)</option>
+        <option value="v1">v1: Roh & Licht-Rausch (Original)</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="styleSelect">Kunststil</label>
+      <select id="styleSelect"></select>
+    </div>
+
+    <div class="control-group">
+      <label for="motifSelect">Motiv</label>
+      <select id="motifSelect">
+        <option value="none">Frei (ohne Motiv)</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="bgModeSelect">Hintergrund</label>
+      <select id="bgModeSelect">
+        <option value="auto">Passend zum Stil</option>
+        <option value="dark">Tiefschwarz</option>
+        <option value="indigo">Indigo-Nacht</option>
+        <option value="burgundy">Weinrot</option>
+        <option value="paper">Warmes Pergament</option>
+        <option value="random">Zufall</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="durationRange">Dauer: <span id="durationLabel">3</span> Min.</label>
+      <input type="range" id="durationRange" min="1" max="10" value="3" />
+    </div>
+
+    <div class="control-group">
+      <label for="speedSelect">Zeitraffer</label>
+      <select id="speedSelect">
+        <option value="1">1x (Echtzeit)</option>
+        <option value="5">5x (Schnell)</option>
+        <option value="20">20x (Turbo)</option>
+      </select>
+    </div>
+
+  <div class="recipe-panel">
+    <div class="recipe-title">Rezept für die nächste Generierung (wirkt ab dem nächsten Start)</div>
+
+    <div class="control-group">
+      <label for="motifWeightRange">Motiv-Stärke: <span id="motifWeightLabel">0.90</span></label>
+      <input type="range" id="motifWeightRange" min="0" max="1" step="0.05" value="0.9" />
+    </div>
+
+    <div class="control-group">
+      <label for="densityRange">Pinsel-Dichte: <span id="densityLabel">1.0x</span></label>
+      <input type="range" id="densityRange" min="0.5" max="2" step="0.1" value="1" />
+    </div>
+
+    <div class="control-group">
+      <label for="contrastRange">Kontrast / Deckkraft: <span id="contrastLabel">1.0x</span></label>
+      <input type="range" id="contrastRange" min="0.6" max="1.6" step="0.1" value="1" />
+    </div>
+
+    <div class="control-group">
+      <label for="seedInput">Seed (Unikat-Code)</label>
+      <div class="seed-row">
+        <input type="number" id="seedInput" value="20261221" />
+        <button type="button" id="randomSeedBtn">Würfel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="canvas-wrapper">
+    <canvas id="artCanvas" width="1280" height="720"></canvas>
+  </div>
+
+  <div class="status-bar">
+    <span id="statusText">Bereit – wähle Engine, Stil, Motiv und starte.</span>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <span id="percentText">0 %</span>
+
+  </div>
+
+    <div class="buttons">
+      <button id="startBtn" class="primary">Neues Werk starten</button>
+      <button id="pauseBtn">Pause</button>
+      <button id="saveBtn">Als PNG speichern</button>
+      <button id="shareLinkBtn" type="button">Link teilen</button>
+      <button id="sharePngBtn" type="button">PNG teilen</button>
+      <button id="favoriteBtn" type="button">In Galerie merken</button>
+    </div>
+      <section class="gallery-section" aria-label="Favoritengalerie">
+    <div class="gallery-header">
+      <h2>Favoritengalerie <span id="galleryCount">(0)</span></h2>
+      <div class="gallery-actions">
+        <button id="exportGalleryBtn" type="button">JSON Export</button>
+        <button id="importGalleryBtn" type="button">JSON Import</button>
+        <button id="clearGalleryBtn" type="button">Leeren</button>
+        <input id="importGalleryFile" type="file" accept="application/json" hidden />
+      </div>
+    </div>
+    <div id="galleryGrid" class="gallery-grid"></div>
+  </section>
+
+
+  <!-- Reihenfolge wichtig: Core zuerst, dann Packs -->
+  <script src="./atelier-core.js"></script>
+  <script src="./atelier-styles-pack.js"></script>
+  <script src="./atelier-motifs-pack.js"></script>
+</body>
+</html>
+
