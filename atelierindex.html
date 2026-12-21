@@ -195,13 +195,6 @@
       </select>
     </div>
 
-    <div class="buttons">
-      <button id="startBtn" class="primary">Neues Werk starten</button>
-      <button id="pauseBtn">Pause</button>
-      <button id="saveBtn">Als PNG speichern</button>
-    </div>
-  </div>
-
   <div class="recipe-panel">
     <div class="recipe-title">Rezept für die nächste Generierung (wirkt ab dem nächsten Start)</div>
 
@@ -241,10 +234,19 @@
     <span id="percentText">0 %</span>
   </div>
 
+    <div class="buttons">
+      <button id="startBtn" class="primary">Neues Werk starten</button>
+      <button id="pauseBtn">Pause</button>
+      <button id="saveBtn">Als PNG speichern</button>
+      <button id="shareLinkBtn" type="button">Link teilen</button>
+      <button id="sharePngBtn" type="button">PNG teilen</button>
+    </div>
+
+
   <!-- Reihenfolge wichtig: Core zuerst, dann Packs -->
   <script src="./atelier-core.js"></script>
   <script src="./atelier-styles-pack.js"></script>
-  <script src="./atelier-motifs-pack.js"></script>
+  <script src="./ateliermotifs-pack.js"></script>
 </body>
 </html>
 
