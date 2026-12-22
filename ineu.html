@@ -209,13 +209,13 @@
         <button id="btn-urwald" class="btn-tool" onclick="urwaldUmschalten()">🌴 Urwald</button>
         <button class="btn-tool" onclick="alleAufraeumen()">🧹 Aufräumen</button>
     </div>
+  <div>
+  Aufrufe: <strong id="zaehler-anzeige">Lade...</strong>
+</div>
 
     <div id="zoo-grid" class="zoo-grid"></div>
 </div>
 
-  <div>
-  Aufrufe: <strong id="zaehler-anzeige">Lade...</strong>
-</div>
 
 <script>
   const anzeige = document.getElementById("zaehler-anzeige");
@@ -460,7 +460,7 @@
         document.getElementById('btn-nacht').textContent = '🌙 Nachtmodus';
         const aktiv = document.body.classList.toggle('urwaldmodus');
         document.getElementById('btn-urwald').textContent = aktiv ? '☀️ Sommerhimmel' : '🌴 Urwald';
-        if (aktiv) nachUntenScrollen();
+        //if (aktiv) nachUntenScrollen();
     }
 
     function gruppeUrwald() {
