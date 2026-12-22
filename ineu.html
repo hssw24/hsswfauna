@@ -209,8 +209,9 @@
         <button id="btn-urwald" class="btn-tool" onclick="urwaldUmschalten()">🌴 Urwald</button>
         <button class="btn-tool" onclick="alleAufraeumen()">🧹 Aufräumen</button>
     </div>
-  <div>
-  Aufrufe: <strong id="zaehler-anzeige">Lade...</strong>
+    
+<!-- Seitenzähler-->
+<div style="font-size: 6px; color: #333333;">Aufrufe: <strong id="zaehler-anzeige">Lade...</strong>
 </div>
 
     <div id="zoo-grid" class="zoo-grid"></div>
@@ -311,6 +312,7 @@
 <script src="tier-tarzan.js"></script>
 <script src="tier-jane.js"></script>
 <script src="tier-affe.js"></script>
+<script src="tier-cheeta.js"></script>
 
 <script src="floating-menu.js"></script>
 
@@ -318,6 +320,8 @@
 
 <script>
     const BESCHREIBUNGEN = {
+        'Cheeta': 'Hüpft in weiten Bögen durch die Baumkronen, klettert an Stämmen hoch und schwingt bei Berührung an einer Liane!',
+
         'Tarzan': 'Schwingt an einer langen Liane durch die Lüfte – tippe ihn an für seinen legendären Urwaldschrei!',
         'Jane': 'Spaziert im gelben Entdecker-Kleid über die Lichtung und lässt bei Berührung ihren Sonnenschirm wirbeln.',
         'Schimpanse': 'Hüpft munter durchs Unterholz – bei Fingertipp setzt er sich hin und futtert genüsslich eine Banane.',
@@ -460,14 +464,14 @@
         document.getElementById('btn-nacht').textContent = '🌙 Nachtmodus';
         const aktiv = document.body.classList.toggle('urwaldmodus');
         document.getElementById('btn-urwald').textContent = aktiv ? '☀️ Sommerhimmel' : '🌴 Urwald';
-        //if (aktiv) nachUntenScrollen();
+        if (aktiv) nachUntenScrollen();
     }
 
     function gruppeUrwald() {
         if (!document.body.classList.contains('urwaldmodus')) {
             urwaldUmschalten();
         }
-        starteGruppe(['Tarzan', 'Jane', 'Schimpanse', 'Gorilla', 'Löwe', 'Elefant', 'Giraffe'], false, false);
+        starteGruppe(['Tarzan', 'Jane', 'Schimpanse', 'Cheeta',  'Gorilla', 'Löwe', 'Elefant', 'Giraffe'], false, false);
     }
 
 
@@ -524,7 +528,7 @@
         document.querySelectorAll('#web-krabbler-stage').forEach(function(el) { el.remove(); });
     }
     
-    // xxx Weich ganz nach unten in den freien Bereich scrollen
+    // xxxx Weich ganz nach unten in den freien Bereich scrollen
     function nachUntenScrollen() {
         window.scrollTo({
             top: document.documentElement.scrollHeight,
