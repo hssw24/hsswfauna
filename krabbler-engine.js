@@ -81,6 +81,14 @@
                 const istPanik = options.istPanik || false;
                 const verlasseBildschirm = options.verlasseBildschirm || false;
 
+                // Position aus dem DOM übernehmen, falls sich das Tier selbst bewegt hat (z. B. Pinguin-Rutscher)
+                if (krabbler.dataset.syncPos === 'true') {
+                    const matrix = new DOMMatrixReadOnly(window.getComputedStyle(krabbler).transform);
+                    aktuelleX = matrix.m41;
+                    aktuelleY = matrix.m42;
+                    krabbler.dataset.syncPos = 'false';
+                }
+
                 let startX = aktuelleX;
                 let startY = aktuelleY;
                 let deltaX = zielX - startX;
@@ -97,6 +105,9 @@
 
                     function schritt(zeitstempel) {
                         if (krabbler.dataset.pausiert === 'true') {
+                            const matrix = new DOMMatrixReadOnly(window.getComputedStyle(krabbler).transform);
+                            aktuelleX = matrix.m41;
+                            aktuelleY = matrix.m42;
                             startZeit = null;
                             startX = aktuelleX;
                             startY = aktuelleY;
@@ -104,6 +115,11 @@
                             deltaY = zielY - startY;
                             const restDistanz = Math.hypot(deltaX, deltaY);
                             dauerMs = Math.max((restDistanz / geschwindigkeit) * 1000, 140);
+
+                            if (tier.nurBoden) {
+                                const flipWrap = krabbler.querySelector('.boden-flip-wrap, .panda-flip-wrap');
+                                if (flipWrap) flipWrap.style.transform = deltaX < 0 ? 'scaleX(-1)' : 'scaleX(1)';
+                            }
                             animFrameId = requestAnimationFrame(schritt);
                             return;
                         }
@@ -137,7 +153,6 @@
                     }
                     animFrameId = requestAnimationFrame(schritt);
                 };
-
                 if (tier.nurBoden) {
                     krabblerInner.style.transition = 'none';
                     krabblerInner.style.transform = 'rotate(0deg)';
@@ -159,13 +174,16 @@
             }
 
             function naechsterZug() {
-                if (sollGehen) {
-                    abgangStarten();
+                if (krabbler.dataset.pausiert === 'true') {
+                    const matrix = new DOMMatrixReadOnly(window.getComputedStyle(krabbler).transform);
+                    aktuelleX = matrix.m41;
+                    aktuelleY = matrix.m42;
+                    pausenTimer = setTimeout(naechsterZug, 400);
                     return;
                 }
 
-                if (krabbler.dataset.pausiert === 'true') {
-                    pausenTimer = setTimeout(naechsterZug, 500);
+                if (sollGehen) {
+                    abgangStarten();
                     return;
                 }
 
@@ -320,4 +338,3 @@
         starteEngine();
     }
 })();
-
