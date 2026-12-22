@@ -199,6 +199,7 @@
             <option value="weihnacht">🎄✨ Weihnachtsnacht-Team</option>
             <option value="haustiere">🐕🐈‍⬛ Haustier-Bande</option>
             <option value="krabbler">🕷️🐞 Krabbel-Alarm</option>
+            <option value="afrika">🦁🦒 Afrika-Safari</option>
         </select>
 
         <button id="btn-nacht" class="btn-tool" onclick="nachtModusUmschalten()">🌙 Nachtmodus</button>
@@ -273,6 +274,7 @@
 <script src="krabbler-engine.js"></script>
 <script src="hintergrund-gras.js"></script>
 <script src="nachthimmel.js"></script>
+<script src="taghimmel.js"></script>
 <script src="tier-kaefer.js"></script>
 <script src="tier-spinne.js"></script>
 <script src="tier-kugelspinne.js"></script>
@@ -288,6 +290,9 @@
 <script src="tier-frosch.js"></script>
 <script src="tier-maus.js"></script>
 <script src="tier-panda.js"></script>
+<script src="tier-giraffe.js"></script>
+<script src="tier-elefant.js"></script>
+<script src="tier-loewe.js"></script>
 <script src="tier-igel.js"></script>
 <script src="tier-banksy.js"></script>
 <script src="tier-bretone.js"></script>
@@ -307,6 +312,10 @@
 
 <script>
     const BESCHREIBUNGEN = {
+        'Giraffe': 'Schreitet hoch erhobenen Hauptes über die Wiese – tippe sie an, damit sie den langen Hals ins Gras beugt!',
+        'Elefant': 'Stampft gemütlich umher und sprüht bei Berührung eine erfrischende Wasserfontäne aus dem Rüssel!',
+        'Löwe': 'Der König der Savanne mit prächtiger Mähne – brüllt lautstark los, wenn man ihn antippt.',
+
         'Kaiserpinguin': 'Watschelt im Frack über die Wiese – tippe ihn an, damit er vergnügt auf dem Bauch vorwärts schlittert!',
         'Banksy-Mädchen': 'Das berühmte Street-Art-Motiv – bei Berührung lässt sie den roten Herzballon hoch in den Himmel steigen.',
         'Marienkäfer': 'Krabbelt gemütlich umher und flitzt bei Berührung mit schnellen Beinchen davon.',
@@ -431,6 +440,11 @@
     function gruppeKrabbler() {
         starteGruppe(['Spinne', 'Kugelspinne', 'Kreuzspinne', 'Vogelspinne', 'Kakerlake'], false, false);
     }
+    
+    function gruppeAfrika() {
+        starteGruppe(['Giraffe', 'Elefant', 'Löwe'], false, false);
+    }
+
 
 
 
@@ -481,7 +495,7 @@
         document.querySelectorAll('#web-krabbler-stage').forEach(function(el) { el.remove(); });
     }
     
-    // Weich ganz nach unten in den freien Bereich scrollen
+    // xxx Weich ganz nach unten in den freien Bereich scrollen
     function nachUntenScrollen() {
         window.scrollTo({
             top: document.documentElement.scrollHeight,
@@ -502,7 +516,10 @@
             gruppeHaustiere();
         } else if (wahl === 'krabbler') {
             gruppeKrabbler();
+        } else if (wahl === 'afrika') {
+            gruppeAfrika();
         }
+
 
         // Auswahlfeld zurücksetzen, damit derselbe Eintrag erneut gewählt werden kann
         selectEl.value = '';
