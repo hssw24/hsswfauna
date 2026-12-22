@@ -27,8 +27,11 @@ window.KrabblerTiere = window.KrabblerTiere || [];
     ].join('\n');
     document.head.appendChild(style);
 
+    
     const katzeSchwarzSvg = [
-        '<svg class="katze-s-svg-root" viewBox="0 0 100 100" width="100%" height="100%" style="overflow: visible; filter: drop-shadow(2px 4px 3px rgba(0,0,0,0.28));">',
+        '<svg class="katze-s-svg-root" viewBox="0 0 100 100" width="100%" height="100%" style="overflow: visible; filter: drop-shadow(0 0 3px rgba(255,255,255,0.55)) drop-shadow(2px 4px 3px rgba(0,0,0,0.4));">',
+
+        /*'<svg class="katze-s-svg-root" viewBox="0 0 100 100" width="100%" height="100%" style="overflow: visible; filter: drop-shadow(2px 4px 3px rgba(0,0,0,0.28));">',*/
         '  <g class="boden-flip-wrap">',
         '    <g class="katze-schwarz-body">',
         '      <!-- Geschwungener schwarzer Katzenschwanz -->',

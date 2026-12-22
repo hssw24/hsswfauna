@@ -121,6 +121,22 @@
         .btn-parade:hover { background-color: #7c3aed; }
         .btn-tool { background-color: rgba(226, 232, 240, 0.9); color: #1e293b; }
         .btn-tool:hover { background-color: #cbd5e1; }
+        .zoo-select {
+            border: none;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            font-family: inherit;
+            background-color: #8b5cf6;
+            color: white;
+            cursor: pointer;
+            outline: none;
+        }
+        .zoo-select:hover {
+            background-color: #7c3aed;
+        }
+
         body.nachtmodus .btn-tool { background-color: rgba(51, 65, 85, 0.85); color: #f8fafc; }
 
         /* TIER-KARTEN RASTER */
@@ -174,8 +190,17 @@
     </header>
 
     <div class="toolbar">
-        <button class="btn-random" onclick="zufallsTierStarten()">🎲 Überraschunstier</button>
-        <button class="btn-parade" onclick="zooParadeStarten()">🎪 Zoo-Parade (Alle!)</button>
+        <button class="btn-random" onclick="zufallsTierStarten()">🎲 Überraschungstier</button>
+
+        <!-- Kompaktes Auswahlfeld für Zoo-Parade & Themen-Gruppen -->
+        <select id="gruppen-auswahl" class="zoo-select" onchange="gruppeAuswaehlen(this)">
+            <option value="">🎪 Gruppen & Parade wählen ...</option>
+            <option value="parade">🎪 Zoo-Parade (Alle Tiere!)</option>
+            <option value="weihnacht">🎄✨ Weihnachtsnacht-Team</option>
+            <option value="haustiere">🐕🐈‍⬛ Haustier-Bande</option>
+            <option value="krabbler">🕷️🐞 Krabbel-Alarm</option>
+        </select>
+
         <button id="btn-nacht" class="btn-tool" onclick="nachtModusUmschalten()">🌙 Nachtmodus</button>
         <button id="btn-schnee" class="btn-tool" onclick="schneeUmschalten()">❄️ Schnee an</button>
         <button id="btn-wiese" class="btn-tool" onclick="wieseUmschalten()">🌱 Wiese ausblenden</button>
@@ -364,6 +389,50 @@
             }, index * 550); // Alle 0,55 Sekunden startet das nächste Tier
         });
     }
+    
+    // Hilfsfunktion: Startet beliebig viele Tiere anhand ihres Namens in kleinen Wellen
+    function starteGruppe(tierNamenListe, nachtAktivieren, schneeAktivieren) {
+        if (nachtAktivieren && !document.body.classList.contains('nachtmodus')) {
+            nachtModusUmschalten();
+        }
+        if (schneeAktivieren && !schneeTimer) {
+            schneeUmschalten();
+        }
+
+        const tiere = window.KrabblerTiere || [];
+        let verzoegerung = 0;
+
+        tierNamenListe.forEach(function(gesuchterName) {
+            const index = tiere.findIndex(function(t) { return t.name === gesuchterName; });
+            if (index !== -1) {
+                setTimeout(function() {
+                    starteTier(index);
+                }, verzoegerung);
+                verzoegerung += 650; // Alle 0,65 Sekunden das nächste Gruppenmitglied
+            }
+        });
+    }
+
+    // Gruppe 1: Euer Wunsch-Team im Nachtmodus (inkl. Schnee!)
+    function gruppeWeihnachtsnacht() {
+        starteGruppe(
+            ['Banksy-Mädchen', 'Weihnachtsmann', 'Bretone', 'Schwarze Katze', 'Weiße Glückskatze'],
+            true,  // Nachtmodus automatisch einschalten
+            true   // Schneefall automatisch einschalten
+        );
+    }
+
+    // Gruppe 2: Haustier-Bande auf der Wiese
+    function gruppeHaustiere() {
+        starteGruppe(['Bretone', 'Schwarze Katze', 'Weiße Glückskatze', 'Spitzmaus'], false, false);
+    }
+
+    // Gruppe 3: Klassischer Krabbel-Alarm
+    function gruppeKrabbler() {
+        starteGruppe(['Spinne', 'Kugelspinne', 'Kreuzspinne', 'Vogelspinne', 'Kakerlake'], false, false);
+    }
+
+
 
     function nachtModusUmschalten() {
         const aktiv = document.body.classList.toggle('nachtmodus');
@@ -411,6 +480,35 @@
     function alleAufraeumen() {
         document.querySelectorAll('#web-krabbler-stage').forEach(function(el) { el.remove(); });
     }
+    
+    // Weich ganz nach unten in den freien Bereich scrollen
+    function nachUntenScrollen() {
+        window.scrollTo({
+            top: document.documentElement.scrollHeight,
+            behavior: 'smooth'
+        });
+    }
+
+    // Reagiert auf die Auswahl im Gruppen-Dropdown
+    function gruppeAuswaehlen(selectEl) {
+        const wahl = selectEl.value;
+        if (!wahl) return;
+
+        if (wahl === 'parade') {
+            zooParadeStarten();
+        } else if (wahl === 'weihnacht') {
+            gruppeWeihnachtsnacht();
+        } else if (wahl === 'haustiere') {
+            gruppeHaustiere();
+        } else if (wahl === 'krabbler') {
+            gruppeKrabbler();
+        }
+
+        // Auswahlfeld zurücksetzen, damit derselbe Eintrag erneut gewählt werden kann
+        selectEl.value = '';
+        nachUntenScrollen();
+    }
+
 </script>
 </body>
 </html>
