@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interaktiver Bildschirm-Zoo</title>
+    <style>
+        :root {
+            --bg: #f4f7f6;
+            --card: rgba(255, 255, 255, 0.72);
+            --card-border: rgba(255, 255, 255, 0.85);
+            --text: #1e293b;
+            --muted: #64748b;
+            --accent: #10b981;
+            --accent-hover: #059669;
+        }
+        /* NACHTMODUS-FARBEN */
+        body.nachtmodus {
+            --bg: #0b132b;
+            --card: rgba(28, 37, 65, 0.75);
+            --card-border: rgba(111, 255, 233, 0.18);
+            --text: #f8fafc;
+            --muted: #94a3b8;
+        }
+        body {
+            margin: 0;
+            padding: 24px 16px 720px;// 170 unten
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            transition: background-color 0.6s ease, color 0.5s ease;
+        }
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        h1 { margin: 0 0 8px; font-size: 1.85rem; }
+        p.subtitle { margin: 0; color: var(--muted); font-size: 1rem; }
+
+        /* STERNENHIMMEL & VOLLMOND (nur im Nachtmodus sichtbar) */
+        #nacht-himmel {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+            overflow: hidden;
+        }
+        body.nachtmodus #nacht-himmel {
+            opacity: 1;
+        }
+        .vollmond {
+            position: absolute;
+            top: 32px;
+            right: 8%;
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fef9c3, #fde047 65%, #eab308 100%);
+            box-shadow: 0 0 35px 10px rgba(253, 224, 71, 0.35);
+        }
+        .stern-punkt {
+            position: absolute;
+            background: #ffffff;
+            border-radius: 50%;
+            animation: sternFunkeln 2.5s infinite alternate ease-in-out;
+        }
+        @keyframes sternFunkeln {
+            from { opacity: 0.25; transform: scale(0.8); }
+            to   { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* SCHNEEFALL-CONTAINER */
+        #schnee-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 999998; /* Knapp unter den Tieren */
+            overflow: hidden;
+        }
+        .schneeflocke {
+            position: absolute;
+            top: -15px;
+            background: #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 0 4px rgba(255, 255, 255, 0.9);
+            animation: schneeFallen linear forwards;
+        }
+        @keyframes schneeFallen {
+            to { transform: translateY(105vh) translateX(var(--drift)); }
+        }
+
+        /* TOOLBAR & BUTTONS */
+        .toolbar {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+        button {
+            border: none;
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.15s, box-shadow 0.15s;
+        }
+        button:active { transform: scale(0.96); }
+        .btn-random { background-color: #3b82f6; color: white; }
+        .btn-random:hover { background-color: #2563eb; }
+        .btn-parade { background-color: #8b5cf6; color: white; }
+        .btn-parade:hover { background-color: #7c3aed; }
+        .btn-tool { background-color: rgba(226, 232, 240, 0.9); color: #1e293b; }
+        .btn-tool:hover { background-color: #cbd5e1; }
+        .zoo-select {
+            border: none;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            font-family: inherit;
+            background-color: #8b5cf6;
+            color: white;
+            cursor: pointer;
+            outline: none;
+        }
+        .zoo-select:hover {
+            background-color: #7c3aed;
+        }
+
+        body.nachtmodus .btn-tool { background-color: rgba(51, 65, 85, 0.85); color: #f8fafc; }
+
+        /* TIER-KARTEN RASTER */
+        .zoo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 16px;
+        }
+        .tier-karte {
+            background: var(--card);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            border: 1px solid var(--card-border);
+            transition: background-color 0.5s ease, border-color 0.5s ease;
+        }
+        .vorschau-box {
+            width: 72px;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            background: rgba(248, 250, 252, 0.85);
+            border-radius: 50%;
+            padding: 10px;
+        }
+        .vorschau-box svg { width: 56px; height: 56px; overflow: visible; }
+        .tier-name { font-size: 1.12rem; font-weight: 700; margin: 0 0 6px; }
+        .tier-info { font-size: 0.84rem; color: var(--muted); margin: 0 0 16px; line-height: 1.4; flex-grow: 1; }
+        .btn-start { width: 100%; background-color: var(--accent); color: white; }
+        .btn-start:hover { background-color: var(--accent-hover); }
+    </style>
+</head>
+<body>
+
+<!-- Nachthimmel & Schnee-Ebenen -->
+<div id="nacht-himmel"><div class="vollmond"></div></div>
+<div id="schnee-container"></div>
+
+<div class="container">
+    <header>
+        <h1>🐾 Interaktiver Bildschirm-Zoo</h1>
+        <p class="subtitle">Wähle ein Tier aus, um es sofort loszuschicken – und tippe es unterwegs an!</p>
+    </header>
+
+    <div class="toolbar">
+        <button class="btn-random" onclick="zufallsTierStarten()">🎲 Überraschungstier</button>
+
+        <!-- Kompaktes Auswahlfeld für Zoo-Parade & Themen-Gruppen -->
+        <select id="gruppen-auswahl" class="zoo-select" onchange="gruppeAuswaehlen(this)">
+            <option value="">🎪 Gruppen & Parade wählen ...</option>
+            <option value="parade">🎪 Zoo-Parade (Alle Tiere!)</option>
+            <option value="weihnacht">🎄✨ Weihnachtsnacht-Team</option>
+            <option value="haustiere">🐕🐈‍⬛ Haustier-Bande</option>
+            <option value="krabbler">🕷️🐞 Krabbel-Alarm</option>
+            <option value="afrika">🦁🦒 Afrika-Safari</option>
+            <option value="urwald">🌴🐒 Urwald-Lichtung</option>
+            <option value="lappland">❄️🦌 Lappland-Expedition</option>
+        </select>
+
+        <button id="btn-nacht" class="btn-tool" onclick="nachtModusUmschalten()">🌙 Nachtmodus</button>
+        <button id="btn-schnee" class="btn-tool" onclick="schneeUmschalten()">❄️ Schnee an</button>
+        <button id="btn-wiese" class="btn-tool" onclick="wieseUmschalten()">🌱 Wiese ausblenden</button>
+        <button id="btn-urwald" class="btn-tool" onclick="urwaldUmschalten()">🌴 Urwald</button>
+        <button id="btn-lappland" class="btn-tool" onclick="lapplandUmschalten()">🏔️❄️ Lappland</button>
+        <button class="btn-tool" onclick="alleAufraeumen()">🧹 Aufräumen</button>
+    </div>
+    
+<!-- Seitenzähler-->
+<div style="font-size: 6px; color: #333333;">Aufrufe: <strong id="zaehler-anzeige">Lade...</strong>
+</div>
+
+    <div id="zoo-grid" class="zoo-grid"></div>
+</div>
+
+
+<script>
+  const anzeige = document.getElementById("zaehler-anzeige");
+
+  // Eigene Kennung für dein Projekt (bitte durch einen eigenen Namen ersetzen) Autor-Schutz aktivieren: Einmalig ?ich_bin_der_autor=geheim123 an die URL anhängen
+  const namespace = "hsswfauna";
+  const key = "startseite";
+  const basisUrl = "https://abacus.jasoncameron.dev";
+
+  const geheimerSchluessel = "geheim123";
+  const eigeneBesucheKey = "eigener_besuch_ignorieren";
+  const besuchGezaehltKey = "in_diesem_besuch_gezaehlt";
+
+  // 1. Autor-Parameter aus der URL auslesen und dauerhaft im localStorage speichern
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("ich_bin_der_autor") === geheimerSchluessel) {
+    localStorage.setItem(eigeneBesucheKey, "true");
+  }
+
+  const eigeneBesucheIgnorieren = localStorage.getItem(eigeneBesucheKey) === "true";
+
+  // 2. Prüfen, ob in diesem Tab/Fenster bereits gezählt wurde
+  const bereitsInDiesemBesuchGezaehlt = sessionStorage.getItem(besuchGezaehltKey) === "true";
+
+  // 3. Entscheiden, ob hochgezählt (/hit) oder nur gelesen (/get) werden soll
+  const sollZaehlen = !eigeneBesucheIgnorieren && !bereitsInDiesemBesuchGezaehlt;
+  const endpoint = sollZaehlen
+    ? `${basisUrl}/hit/${namespace}/${key}`
+    : `${basisUrl}/get/${namespace}/${key}`;
+
+  // 4. Anfrage an den Zähler-Dienst senden
+  fetch(endpoint)
+    .then((antwort) => {
+      // Prüfen, ob der Server mit HTTP-Status 200-299 geantwortet hat
+      if (!antwort.ok) {
+        throw new Error(`HTTP-Fehler: ${antwort.status}`);
+      }
+      return antwort.json(); // JSON-Antwort in ein JavaScript-Objekt umwandeln
+    })
+    .then((daten) => {
+      // Zählerstand aus der Antwort auslesen (bei Abacus steht er in daten.value)
+      anzeige.textContent = daten.value;
+
+      // Erst nach erfolgreicher Zählung im sessionStorage als "gezählt" markieren
+      if (sollZaehlen) {
+        sessionStorage.setItem(besuchGezaehltKey, "true");
+      }
+    })
+    .catch((fehler) => {
+      // Fallback bei Netzwerkfehler, Adblocker oder Ausfall des Dienstes
+      console.error("Zähler-Anfrage fehlgeschlagen:", fehler);
+      anzeige.textContent = "–";
+    });
+</script>
+
+
+<!-- Engine, Hintergrund-Wiese & alle Tier-Module -->
+<script src="krabbler-engine.js"></script>
+<script src="hintergrund-gras.js"></script>
+<script src="nachthimmel.js"></script>
+<script src="taghimmel.js"></script>
+<script src="tier-kaefer.js"></script>
+<script src="tier-spinne.js"></script>
+<script src="tier-kugelspinne.js"></script>
+<script src="tier-kreuzspinne.js"></script>
+<script src="tier-vogelspinne.js"></script>
+<script src="tier-springspinne.js"></script>
+<script src="tier-kakerlake.js"></script>
+<script src="tier-ameisen.js"></script>
+<script src="tier-schmetterling.js"></script>
+<script src="tier-raupe.js"></script>
+<script src="tier-schnecke.js"></script>
+<script src="tier-drache.js"></script>
+<script src="tier-frosch.js"></script>
+<script src="tier-maus.js"></script>
+<script src="tier-panda.js"></script>
+<script src="tier-giraffe.js"></script>
+<script src="tier-elefant.js"></script>
+<script src="tier-loewe.js"></script>
+<script src="tier-igel.js"></script>
+<script src="tier-banksy.js"></script>
+<script src="tier-bretone.js"></script>
+<script src="tier-katze-schwarz.js"></script>
+<script src="tier-katze-weiss.js"></script>
+<script src="tier-hexe.js"></script>
+<script src="tier-gaense.js"></script>
+<script src="tier-maulwurf.js"></script>
+<script src="tier-pinguin.js"></script>
+<script src="tier-oktopus.js"></script>
+<script src="tier-biene.js"></script>
+<script src="tier-weihnachtsmann.js"></script>
+<script src="urwald-kulisse.js"></script>
+<script src="tier-tarzan.js"></script>
+<script src="tier-jane.js"></script>
+<script src="tier-affe.js"></script>
+<script src="tier-cheeta.js"></script>
+<script src="lappland-kulisse.js"></script>
+<script src="tier-elch.js"></script>
+<script src="tier-rentier.js"></script>, <script src="tier-schneefuchs.js"></script>
+<script src="tier-eisbaer.js"></script>
+
+<script src="floating-menu.js"></script>
+
+
+
+<script>
+    const BESCHREIBUNGEN = {
+     'Elch': 'Schreitet mit breitem Schaufelgeweih durch den Schnee – schnaubt bei Berührung weiße Atemwölkchen aus!',
+     'Rentier': 'Trabt durch die Polarlandschaft und macht beim Antippen einen übermütigen Luftsprung.',
+     'Schneefuchs': 'Huscht im weißen Winterfell umher – vollführt bei Berührung einen hohen Kopfsprung in den Schnee!',
+     'Eisbär': 'Trottet gemächlich über das Blaueis und richtet sich beim Antippen eindrucksvoll auf die Hinterbeine auf.',
+
+        'Cheeta': 'Hüpft in weiten Bögen durch die Baumkronen, klettert an Stämmen hoch und schwingt bei Berührung an einer Liane!',
+
+        'Tarzan': 'Schwingt an einer langen Liane durch die Lüfte – tippe ihn an für seinen legendären Urwaldschrei!',
+        'Jane': 'Spaziert im gelben Entdecker-Kleid über die Lichtung und lässt bei Berührung ihren Sonnenschirm wirbeln.',
+        'Schimpanse': 'Hüpft munter durchs Unterholz – bei Fingertipp setzt er sich hin und futtert genüsslich eine Banane.',
+
+        'Giraffe': 'Schreitet hoch erhobenen Hauptes über die Wiese – tippe sie an, damit sie den langen Hals ins Gras beugt!',
+        'Elefant': 'Stampft gemütlich umher und sprüht bei Berührung eine erfrischende Wasserfontäne aus dem Rüssel!',
+        'Löwe': 'Der König der Savanne mit prächtiger Mähne – brüllt lautstark los, wenn man ihn antippt.',
+
+        'Kaiserpinguin': 'Watschelt im Frack über die Wiese – tippe ihn an, damit er vergnügt auf dem Bauch vorwärts schlittert!',
+        'Banksy-Mädchen': 'Das berühmte Street-Art-Motiv – bei Berührung lässt sie den roten Herzballon hoch in den Himmel steigen.',
+        'Marienkäfer': 'Krabbelt gemütlich umher und flitzt bei Berührung mit schnellen Beinchen davon.',
+        'Spinne': 'Schlanke Schwarze Witwe – seilt sich kopfüber am Faden ab und klettert vorwärts wieder hoch.',
+        'Kugelspinne': 'Kompakte, dunkel glänzende Webspinne – wuselt flink umher und baumelt gerne am Faden.',
+        'Kreuzspinne': 'Haselnussbraune Gartenkreuzspinne mit weißem Punktkreuz und geringelten Beinen.',
+        'Vogelspinne': 'Große, pelzige Riesenspinne – schreitet schwerfällig umher, sprintet bei Berührung los.',
+        'Springspinne': 'Kleine Zebra-Springspinne – dreht sich ruckartig und hüpft in kleinen Sätzen.',
+        'Kakerlake': 'Flinker Sprinter mit wippenden Fühlern – extrem schreckhaft bei Fingertipp!',
+        'Ameisenschwarm': 'Ein ganzer Trupp aus 12 wuseligen Ameisen, die gleichzeitig ausschwärmen.',
+        'Schmetterling': 'Flattert mit 3D-Flügelschlag über den Text und sonnt sich in den Pausen.',
+        'Raupe': 'Bewegt sich wie eine echte Spannerraupe im Ziehharmonika-Takt vorwärts.',
+        'Schnecke': 'Kriecht mit glitzernder Schleimspur und zieht sich beim Antippen ins Haus zurück.',
+        'Grüner Drache': 'Schwebt majestätisch über die Seite – speit bei Berührung einen Feuerstrahl!',
+        'Laubfrosch': 'Hüpft in kleinen Sätzen und schnappt beim Antippen mit seiner langen Zunge.',
+        'Spitzmaus': 'Huscht blitzschnell mit wedelndem Schwanz und schnüffelnden Barthaaren umher.',
+        'Großer Panda': 'Watschelt unten durch die Wiese – tippe ihn an, damit er genüsslich Bambus mampft!',
+        'Wiesen-Igel': 'Trippelt schnüffelnd durch das Gras – rollt sich beim Antippen zu einer Stachelkugel ein.',
+        'Bretone': 'Lebhafter rötlich-weißer Épagneul Breton – macht bei Berührung einen Freudensprung und bellt!',
+        'Schwarze Katze': 'Samtschwarzer Stubentiger mit smaragdgrünen Augen – macht beim Antippen einen Buckel.',
+        'Weiße Glückskatze': 'Schneeweiße Katze mit dunklem, dreifarbigem Schwanz – schnurrt vergnügt bei Berührung.',
+        'Fliegende Hexe': 'Saust samt schwarzer Katze auf ihrem Besen durch die Lüfte und versprüht Zaubersterne!',
+        'Gänsetrupp': 'Watschelt als munterer Dreiertrupp über die Wiese – schnattert laut bei Berührung.',
+        'Maulwurf': 'Wuselt mit rosa Schaufelpfoten durchs Gras und gräbt sich beim Antippen in einen Hügel ein.',
+        'Oktopus': 'Schwebt mit acht Tentakeln umher – stößt bei Berührung eine dunkle Tintenwolke aus!',
+        'Honigbiene': 'Schwirrt fleißig mit blitzschnellem Flügelschlag über die Seite und saust davon.',
+        'Weihnachtsmann': 'Fliegt mit Rudolph und Goldstaub-Spur über den Himmel – wirft Geschenke am Fallschirm ab!'
+    };
+
+    // 1. Zoo-Karten & Sternenhimmel beim Laden aufbauen
+    window.addEventListener('DOMContentLoaded', function() {
+        const grid = document.getElementById('zoo-grid');
+        const tiere = window.KrabblerTiere || [];
+
+        tiere.forEach(function(tier, index) {
+            const karte = document.createElement('div');
+            karte.className = 'tier-karte';
+            const beschreibung = BESCHREIBUNGEN[tier.name] || 'Krabbelt neugierig über den Bildschirm und reagiert auf Berührung.';
+            karte.innerHTML =
+                '<div class="vorschau-box">' + tier.svg + '</div>' +
+                '<h2 class="tier-name">' + tier.name + '</h2>' +
+                '<p class="tier-info">' + beschreibung + '</p>' +
+                '<button class="btn-start" onclick="starteTier(' + index + ')">Jetzt loslassen</button>';
+            grid.appendChild(karte);
+        });
+
+        // 75 funkelnde Sterne für den Nachtmodus erzeugen
+        const himmel = document.getElementById('nacht-himmel');
+        for (let i = 0; i < 75; i++) {
+            const stern = document.createElement('div');
+            stern.className = 'stern-punkt';
+            const groesse = 1.5 + Math.random() * 2.5;
+            stern.style.width = groesse + 'px';
+            stern.style.height = groesse + 'px';
+            stern.style.left = (Math.random() * 100) + '%';
+            stern.style.top = (Math.random() * 65) + '%';
+            stern.style.animationDelay = (Math.random() * 3) + 's';
+            himmel.appendChild(stern);
+        }
+    });
+
+    function starteTier(index) {
+        if (typeof window.starteKrabblerTier === 'function') {
+            window.starteKrabblerTier(index, true);
+        }
+    }
+
+    function zufallsTierStarten() {
+        const tiere = window.KrabblerTiere || [];
+        if (tiere.length === 0) return;
+        starteTier(Math.floor(Math.random() * tiere.length));
+    }
+
+    // Alle Tiere in kleinen Wellen gleichzeitig loslassen!
+    function zooParadeStarten() {
+        const tiere = window.KrabblerTiere || [];
+        tiere.forEach(function(_, index) {
+            setTimeout(function() {
+                starteTier(index);
+            }, index * 550); // Alle 0,55 Sekunden startet das nächste Tier
+        });
+    }
+    
+    // Hilfsfunktion: Startet beliebig viele Tiere anhand ihres Namens in kleinen Wellen
+    function starteGruppe(tierNamenListe, nachtAktivieren, schneeAktivieren) {
+        if (nachtAktivieren && !document.body.classList.contains('nachtmodus')) {
+            nachtModusUmschalten();
+        }
+        if (schneeAktivieren && !schneeTimer) {
+            schneeUmschalten();
+        }
+
+        const tiere = window.KrabblerTiere || [];
+        let verzoegerung = 0;
+
+        tierNamenListe.forEach(function(gesuchterName) {
+            const index = tiere.findIndex(function(t) { return t.name === gesuchterName; });
+            if (index !== -1) {
+                setTimeout(function() {
+                    starteTier(index);
+                }, verzoegerung);
+                verzoegerung += 650; // Alle 0,65 Sekunden das nächste Gruppenmitglied
+            }
+        });
+    }
+
+    // Gruppe 1: Euer Wunsch-Team im Nachtmodus (inkl. Schnee!)
+    function gruppeWeihnachtsnacht() {
+        starteGruppe(
+            ['Banksy-Mädchen', 'Weihnachtsmann', 'Bretone', 'Schwarze Katze', 'Weiße Glückskatze'],
+            true,  // Nachtmodus automatisch einschalten
+            true   // Schneefall automatisch einschalten
+        );
+    }
+
+    // Gruppe 2: Haustier-Bande auf der Wiese
+    function gruppeHaustiere() {
+        starteGruppe(['Bretone', 'Schwarze Katze', 'Weiße Glückskatze', 'Spitzmaus'], false, false);
+    }
+
+    // Gruppe 3: Klassischer Krabbel-Alarm
+    function gruppeKrabbler() {
+        starteGruppe(['Spinne', 'Kugelspinne', 'Kreuzspinne', 'Vogelspinne', 'Kakerlake'], false, false);
+    }
+    
+    function gruppeAfrika() {
+        starteGruppe(['Giraffe', 'Elefant', 'Löwe'], false, false);
+    }
+    
+    function urwaldUmschalten() {
+        document.body.classList.remove('nachtmodus');
+        document.getElementById('btn-nacht').textContent = '🌙 Nachtmodus';
+        const aktiv = document.body.classList.toggle('urwaldmodus');
+        document.getElementById('btn-urwald').textContent = aktiv ? '☀️ Sommerhimmel' : '🌴 Urwald';
+        document.body.classList.remove('lapplandmodus');
+        //if (aktiv) nachUntenScrollen();
+    }
+
+    function gruppeUrwald() {
+        if (!document.body.classList.contains('urwaldmodus')) {
+            urwaldUmschalten();
+        }
+        starteGruppe(['Tarzan', 'Jane', 'Schimpanse', 'Cheeta',  'Gorilla', 'Löwe', 'Elefant', 'Giraffe'], false, false);
+    }
+
+
+
+
+
+
+    function nachtModusUmschalten() {
+        const aktiv = document.body.classList.toggle('nachtmodus');
+        document.getElementById('btn-nacht').textContent = aktiv ? '☀️ Tagmodus' : '🌙 Nachtmodus';
+        document.body.classList.remove('urwaldmodus');
+        document.body.classList.remove('lapplandmodus');
+    }
+    //document.body.classList.remove('urwaldmodus');
+
+    let schneeTimer = null;
+    function schneeUmschalten() {
+        const btn = document.getElementById('btn-schnee');
+        const container = document.getElementById('schnee-container');
+        if (schneeTimer) {
+            clearInterval(schneeTimer);
+            schneeTimer = null;
+            btn.textContent = '❄️ Schnee an';
+        } else {
+            btn.textContent = '❄️ Schnee aus';
+            schneeTimer = setInterval(function() {
+                const flocke = document.createElement('div');
+                flocke.className = 'schneeflocke';
+                const d = 3 + Math.random() * 5;
+                const dauer = 4 + Math.random() * 4;
+                flocke.style.width = d + 'px';
+                flocke.style.height = d + 'px';
+                flocke.style.left = (Math.random() * 100) + '%';
+                flocke.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
+                flocke.style.setProperty('--drift', (Math.random() * 80 - 40) + 'px');
+                flocke.style.animationDuration = dauer + 's';
+                container.appendChild(flocke);
+                setTimeout(function() { flocke.remove(); }, dauer * 1000);
+            }, 140);
+        }
+    }
+
+    function wieseUmschalten() {
+        const wiese = document.getElementById('zoo-wiese-container');
+        const btn = document.getElementById('btn-wiese');
+        if (!wiese) return;
+        wiese.style.transition = 'opacity 0.4s ease';
+        const istVersteckt = wiese.dataset.versteckt === 'true';
+        wiese.style.opacity = istVersteckt ? '1' : '0';
+        wiese.dataset.versteckt = istVersteckt ? 'false' : 'true';
+        btn.textContent = istVersteckt ? '🌱 Wiese ausblenden' : '🌱 Wiese einblenden';
+    }
+
+    function alleAufraeumen() {
+        document.querySelectorAll('#web-krabbler-stage').forEach(function(el) { el.remove(); });
+    }
+    
+    // xxxx Weich ganz nach unten in den freien Bereich scrollen
+    function nachUntenScrollen() {
+        window.scrollTo({
+            top: document.documentElement.scrollHeight,
+            behavior: 'smooth'
+        });
+    }
+
+    // Reagiert auf die Auswahl im Gruppen-Dropdown
+    function gruppeAuswaehlen(selectEl) {
+        const wahl = selectEl.value;
+        if (!wahl) return;
+
+        if (wahl === 'parade') {
+            zooParadeStarten();
+        } else if (wahl === 'weihnacht') {
+            gruppeWeihnachtsnacht();
+        } else if (wahl === 'haustiere') {
+            gruppeHaustiere();
+        } else if (wahl === 'krabbler') {
+            gruppeKrabbler();
+        } else if (wahl === 'afrika') {
+            gruppeAfrika();
+        }
+        else if (wahl === 'urwald') { gruppeUrwald(); }
+        else if (wahl === 'lappland') { gruppeLappland(); }
+
+        // Auswahlfeld zurücksetzen, damit derselbe Eintrag erneut gewählt werden kann
+        selectEl.value = '';
+        nachUntenScrollen();
+    }
+
+function lapplandUmschalten() {
+document.body.classList.remove('nachtmodus', 'urwaldmodus');
+document.getElementById('btn-nacht').textContent = '🌙 Nachtmodus';
+if (document.getElementById('btn-urwald')) document.getElementById('btn-urwald').textContent = '🌴 Urwald';
+const aktiv = document.body.classList.toggle('lapplandmodus');
+document.getElementById('btn-lappland').textContent = aktiv ? '☀️ Sommerhimmel' : '🏔️❄️ Lappland';
+if (aktiv) nachUntenScrollen();
+}function gruppeLappland() {
+if (!document.body.classList.contains('lapplandmodus')) {
+lapplandUmschalten();
+}
+starteGruppe(['Elch', 'Rentier', 'Schneefuchs', 'Eisbär', 'Kaiserpinguin'], false, true);
+}
+
+</script>
+</body>
+</html>
+

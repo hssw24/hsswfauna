@@ -136,6 +136,9 @@
         .zoo-select:hover {
             background-color: #7c3aed;
         }
+        
+        .welt-select { background-color: #0284c7; }
+        .welt-select:hover { background-color: #0369a1; }
 
         body.nachtmodus .btn-tool { background-color: rgba(51, 65, 85, 0.85); color: #f8fafc; }
 
@@ -190,27 +193,33 @@
     </header>
 
     <div class="toolbar">
-        <button class="btn-random" onclick="zufallsTierStarten()">🎲 Überraschungstier</button>
+        <button class="btn-random" onclick="zufallsTierStarten()">🎲 Zufalls-Tier</button>
 
-        <!-- Kompaktes Auswahlfeld für Zoo-Parade & Themen-Gruppen -->
-        <select id="gruppen-auswahl" class="zoo-select" onchange="gruppeAuswaehlen(this)">
-            <option value="">🎪 Gruppen & Parade wählen ...</option>
-            <option value="parade">🎪 Zoo-Parade (Alle Tiere!)</option>
-            <option value="weihnacht">🎄✨ Weihnachtsnacht-Team</option>
-            <option value="haustiere">🐕🐈‍⬛ Haustier-Bande</option>
-            <option value="krabbler">🕷️🐞 Krabbel-Alarm</option>
-            <option value="afrika">🦁🦒 Afrika-Safari</option>
-            <option value="urwald">🌴🐒 Urwald-Lichtung</option>
-            <option value="lappland">❄️🦌 Lappland-Expedition</option>
+        <!-- Kompaktes Auswahlfeld für alle 4 Landschaften / Hintergründe -->
+        <select id="welt-auswahl" class="zoo-select welt-select" onchange="weltWechseln(this.value)">
+            <option value="sommer">☀️ Sommerhimmel</option>
+            <option value="nacht">🌙 Sternennacht</option>
+            <option value="urwald">🌴 Urwald-Lichtung</option>
+            <option value="lappland">🏔️❄️ Lappland (Blaueis)</option>
         </select>
 
-        <button id="btn-nacht" class="btn-tool" onclick="nachtModusUmschalten()">🌙 Nachtmodus</button>
+        <!-- Kompaktes Auswahlfeld für alle Tier-Gruppen & Paraden -->
+        <select id="gruppen-auswahl" class="zoo-select" onchange="gruppeAuswaehlen(this)">
+            <option value="">🎪 Gruppen & Parade ...</option>
+            <option value="parade">🎪 Zoo-Parade (Alle!)</option>
+            <option value="weihnacht">🎄✨ Weihnachtsnacht</option>
+            <option value="lappland">❄️🦌 Lappland-Expedition</option>
+            <option value="urwald">🌴🐒 Urwald-Lichtung</option>
+            <option value="afrika">🦁🦒 Afrika-Safari</option>
+            <option value="haustiere">🐕🐈‍⬛ Haustier-Bande</option>
+            <option value="krabbler">🕷️🐞 Krabbel-Alarm</option>
+        </select>
+
         <button id="btn-schnee" class="btn-tool" onclick="schneeUmschalten()">❄️ Schnee an</button>
         <button id="btn-wiese" class="btn-tool" onclick="wieseUmschalten()">🌱 Wiese ausblenden</button>
-        <button id="btn-urwald" class="btn-tool" onclick="urwaldUmschalten()">🌴 Urwald</button>
-        <button id="btn-lappland" class="btn-tool" onclick="lapplandUmschalten()">🏔️❄️ Lappland</button>
         <button class="btn-tool" onclick="alleAufraeumen()">🧹 Aufräumen</button>
     </div>
+
     
 <!-- Seitenzähler-->
 <div style="font-size: 6px; color: #333333;">Aufrufe: <strong id="zaehler-anzeige">Lade...</strong>
@@ -448,6 +457,7 @@
     }
 
     // Gruppe 1: Euer Wunsch-Team im Nachtmodus (inkl. Schnee!)
+/*
     function gruppeWeihnachtsnacht() {
         starteGruppe(
             ['Banksy-Mädchen', 'Weihnachtsmann', 'Bretone', 'Schwarze Katze', 'Weiße Glückskatze'],
@@ -455,6 +465,7 @@
             true   // Schneefall automatisch einschalten
         );
     }
+*/
 
     // Gruppe 2: Haustier-Bande auf der Wiese
     function gruppeHaustiere() {
@@ -478,14 +489,15 @@
         document.body.classList.remove('lapplandmodus');
         //if (aktiv) nachUntenScrollen();
     }
-
+    
+/*
     function gruppeUrwald() {
         if (!document.body.classList.contains('urwaldmodus')) {
             urwaldUmschalten();
         }
         starteGruppe(['Tarzan', 'Jane', 'Schimpanse', 'Cheeta',  'Gorilla', 'Löwe', 'Elefant', 'Giraffe'], false, false);
     }
-
+*/
 
 
 
@@ -580,12 +592,57 @@ if (document.getElementById('btn-urwald')) document.getElementById('btn-urwald')
 const aktiv = document.body.classList.toggle('lapplandmodus');
 document.getElementById('btn-lappland').textContent = aktiv ? '☀️ Sommerhimmel' : '🏔️❄️ Lappland';
 if (aktiv) nachUntenScrollen();
-}function gruppeLappland() {
+}
+/*
+function gruppeLappland() {
 if (!document.body.classList.contains('lapplandmodus')) {
 lapplandUmschalten();
 }
 starteGruppe(['Elch', 'Rentier', 'Schneefuchs', 'Eisbär', 'Kaiserpinguin'], false, true);
 }
+*/
+
+// Ersetze eure bisherigen einzelnen Umschalt-Funktionen (nachtModusUmschalten, urwaldUmschalten, lapplandUmschalten) durch diese eine zentrale weltWechseln(welt)-Funktion. 
+    // Schaltet zentral zwischen Sommer, Sternennacht, Urwald und Lappland um
+    function weltWechseln(welt, autoScroll) {
+        if (autoScroll === undefined) autoScroll = true;
+
+        // Alle Spezial-Modi zuerst sauber zurücksetzen
+        document.body.classList.remove('nachtmodus', 'urwaldmodus', 'lapplandmodus');
+
+        if (welt === 'nacht') {
+            document.body.classList.add('nachtmodus');
+        } else if (welt === 'urwald') {
+            document.body.classList.add('urwaldmodus');
+        } else if (welt === 'lappland') {
+            document.body.classList.add('lapplandmodus');
+        }
+
+        // Dropdown-Anzeige synchronisieren (wichtig, wenn eine Gruppe die Welt wechselt!)
+        const weltSelect = document.getElementById('welt-auswahl');
+        if (weltSelect) weltSelect.value = welt;
+
+        // Bei Spezial-Welten direkt nach unten in den freien Bereich scrollen
+        if (welt !== 'sommer' && autoScroll) {
+            nachUntenScrollen();
+        }
+    }
+    
+    function gruppeWeihnachtsnacht() {
+        weltWechseln('nacht', false);
+        starteGruppe(['Banksy-Mädchen', 'Weihnachtsmann', 'Bretone', 'Schwarze Katze', 'Weiße Glückskatze'], false, true);
+    }
+
+    function gruppeUrwald() {
+        weltWechseln('urwald', false);
+        starteGruppe(['Tarzan', 'Jane', 'Cheeta', 'Schimpanse', 'Löwe', 'Elefant', 'Giraffe'], false, false);
+    }
+
+    function gruppeLappland() {
+        weltWechseln('lappland', false);
+        starteGruppe(['Elch', 'Rentier', 'Schneefuchs', 'Eisbär', 'Kaiserpinguin'], false, true);
+    }
+
 
 </script>
 </body>
