@@ -201,12 +201,14 @@
             <option value="krabbler">🕷️🐞 Krabbel-Alarm</option>
             <option value="afrika">🦁🦒 Afrika-Safari</option>
             <option value="urwald">🌴🐒 Urwald-Lichtung</option>
+            <option value="lappland">❄️🦌 Lappland-Expedition</option>
         </select>
 
         <button id="btn-nacht" class="btn-tool" onclick="nachtModusUmschalten()">🌙 Nachtmodus</button>
         <button id="btn-schnee" class="btn-tool" onclick="schneeUmschalten()">❄️ Schnee an</button>
         <button id="btn-wiese" class="btn-tool" onclick="wieseUmschalten()">🌱 Wiese ausblenden</button>
         <button id="btn-urwald" class="btn-tool" onclick="urwaldUmschalten()">🌴 Urwald</button>
+        <button id="btn-lappland" class="btn-tool" onclick="lapplandUmschalten()">🏔️❄️ Lappland</button>
         <button class="btn-tool" onclick="alleAufraeumen()">🧹 Aufräumen</button>
     </div>
     
@@ -313,6 +315,10 @@
 <script src="tier-jane.js"></script>
 <script src="tier-affe.js"></script>
 <script src="tier-cheeta.js"></script>
+<script src="lappland-kulisse.js"></script>
+<script src="tier-elch.js"></script>
+<script src="tier-rentier.js"></script>, <script src="tier-schneefuchs.js"></script>
+<script src="tier-eisbaer.js"></script>
 
 <script src="floating-menu.js"></script>
 
@@ -320,6 +326,11 @@
 
 <script>
     const BESCHREIBUNGEN = {
+     'Elch': 'Schreitet mit breitem Schaufelgeweih durch den Schnee – schnaubt bei Berührung weiße Atemwölkchen aus!',
+     'Rentier': 'Trabt durch die Polarlandschaft und macht beim Antippen einen übermütigen Luftsprung.',
+     'Schneefuchs': 'Huscht im weißen Winterfell umher – vollführt bei Berührung einen hohen Kopfsprung in den Schnee!',
+     'Eisbär': 'Trottet gemächlich über das Blaueis und richtet sich beim Antippen eindrucksvoll auf die Hinterbeine auf.',
+
         'Cheeta': 'Hüpft in weiten Bögen durch die Baumkronen, klettert an Stämmen hoch und schwingt bei Berührung an einer Liane!',
 
         'Tarzan': 'Schwingt an einer langen Liane durch die Lüfte – tippe ihn an für seinen legendären Urwaldschrei!',
@@ -464,7 +475,8 @@
         document.getElementById('btn-nacht').textContent = '🌙 Nachtmodus';
         const aktiv = document.body.classList.toggle('urwaldmodus');
         document.getElementById('btn-urwald').textContent = aktiv ? '☀️ Sommerhimmel' : '🌴 Urwald';
-        if (aktiv) nachUntenScrollen();
+        document.body.classList.remove('lapplandmodus');
+        //if (aktiv) nachUntenScrollen();
     }
 
     function gruppeUrwald() {
@@ -483,6 +495,7 @@
         const aktiv = document.body.classList.toggle('nachtmodus');
         document.getElementById('btn-nacht').textContent = aktiv ? '☀️ Tagmodus' : '🌙 Nachtmodus';
         document.body.classList.remove('urwaldmodus');
+        document.body.classList.remove('lapplandmodus');
     }
     //document.body.classList.remove('urwaldmodus');
 
@@ -553,11 +566,26 @@
             gruppeAfrika();
         }
         else if (wahl === 'urwald') { gruppeUrwald(); }
+        else if (wahl === 'lappland') { gruppeLappland(); }
 
         // Auswahlfeld zurücksetzen, damit derselbe Eintrag erneut gewählt werden kann
         selectEl.value = '';
         nachUntenScrollen();
     }
+
+function lapplandUmschalten() {
+document.body.classList.remove('nachtmodus', 'urwaldmodus');
+document.getElementById('btn-nacht').textContent = '🌙 Nachtmodus';
+if (document.getElementById('btn-urwald')) document.getElementById('btn-urwald').textContent = '🌴 Urwald';
+const aktiv = document.body.classList.toggle('lapplandmodus');
+document.getElementById('btn-lappland').textContent = aktiv ? '☀️ Sommerhimmel' : '🏔️❄️ Lappland';
+if (aktiv) nachUntenScrollen();
+}function gruppeLappland() {
+if (!document.body.classList.contains('lapplandmodus')) {
+lapplandUmschalten();
+}
+starteGruppe(['Elch', 'Rentier', 'Schneefuchs', 'Eisbär', 'Kaiserpinguin'], false, true);
+}
 
 </script>
 </body>
