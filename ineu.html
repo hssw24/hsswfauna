@@ -200,11 +200,13 @@
             <option value="haustiere">🐕🐈‍⬛ Haustier-Bande</option>
             <option value="krabbler">🕷️🐞 Krabbel-Alarm</option>
             <option value="afrika">🦁🦒 Afrika-Safari</option>
+            <option value="urwald">🌴🐒 Urwald-Lichtung</option>
         </select>
 
         <button id="btn-nacht" class="btn-tool" onclick="nachtModusUmschalten()">🌙 Nachtmodus</button>
         <button id="btn-schnee" class="btn-tool" onclick="schneeUmschalten()">❄️ Schnee an</button>
         <button id="btn-wiese" class="btn-tool" onclick="wieseUmschalten()">🌱 Wiese ausblenden</button>
+        <button id="btn-urwald" class="btn-tool" onclick="urwaldUmschalten()">🌴 Urwald</button>
         <button class="btn-tool" onclick="alleAufraeumen()">🧹 Aufräumen</button>
     </div>
 
@@ -305,6 +307,10 @@
 <script src="tier-oktopus.js"></script>
 <script src="tier-biene.js"></script>
 <script src="tier-weihnachtsmann.js"></script>
+<script src="urwald-kulisse.js"></script>
+<script src="tier-tarzan.js"></script>
+<script src="tier-jane.js"></script>
+<script src="tier-affe.js"></script>
 
 <script src="floating-menu.js"></script>
 
@@ -312,6 +318,10 @@
 
 <script>
     const BESCHREIBUNGEN = {
+        'Tarzan': 'Schwingt an einer langen Liane durch die Lüfte – tippe ihn an für seinen legendären Urwaldschrei!',
+        'Jane': 'Spaziert im gelben Entdecker-Kleid über die Lichtung und lässt bei Berührung ihren Sonnenschirm wirbeln.',
+        'Schimpanse': 'Hüpft munter durchs Unterholz – bei Fingertipp setzt er sich hin und futtert genüsslich eine Banane.',
+
         'Giraffe': 'Schreitet hoch erhobenen Hauptes über die Wiese – tippe sie an, damit sie den langen Hals ins Gras beugt!',
         'Elefant': 'Stampft gemütlich umher und sprüht bei Berührung eine erfrischende Wasserfontäne aus dem Rüssel!',
         'Löwe': 'Der König der Savanne mit prächtiger Mähne – brüllt lautstark los, wenn man ihn antippt.',
@@ -444,6 +454,23 @@
     function gruppeAfrika() {
         starteGruppe(['Giraffe', 'Elefant', 'Löwe'], false, false);
     }
+    
+    function urwaldUmschalten() {
+        document.body.classList.remove('nachtmodus');
+        document.getElementById('btn-nacht').textContent = '🌙 Nachtmodus';
+        const aktiv = document.body.classList.toggle('urwaldmodus');
+        document.getElementById('btn-urwald').textContent = aktiv ? '☀️ Sommerhimmel' : '🌴 Urwald';
+        if (aktiv) nachUntenScrollen();
+    }
+
+    function gruppeUrwald() {
+        if (!document.body.classList.contains('urwaldmodus')) {
+            urwaldUmschalten();
+        }
+        starteGruppe(['Tarzan', 'Jane', 'Schimpanse', 'Gorilla', 'Löwe', 'Elefant', 'Giraffe'], false, false);
+    }
+
+
 
 
 
@@ -451,7 +478,9 @@
     function nachtModusUmschalten() {
         const aktiv = document.body.classList.toggle('nachtmodus');
         document.getElementById('btn-nacht').textContent = aktiv ? '☀️ Tagmodus' : '🌙 Nachtmodus';
+        document.body.classList.remove('urwaldmodus');
     }
+    //document.body.classList.remove('urwaldmodus');
 
     let schneeTimer = null;
     function schneeUmschalten() {
@@ -519,7 +548,7 @@
         } else if (wahl === 'afrika') {
             gruppeAfrika();
         }
-
+        else if (wahl === 'urwald') { gruppeUrwald(); }
 
         // Auswahlfeld zurücksetzen, damit derselbe Eintrag erneut gewählt werden kann
         selectEl.value = '';
