@@ -56,6 +56,7 @@ window.KrabblerTiere = window.KrabblerTiere || [];
         if (event.type === 'touchstart') event.preventDefault();
         krabbler.classList.add('astro-salto');
         setTimeout(function() { krabbler.classList.remove('astro-salto'); }, 1150);
+        
     }
 
     document.addEventListener('mousedown', astroSalto, true);

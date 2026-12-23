@@ -16,7 +16,7 @@ window.KrabblerTiere = window.KrabblerTiere || [];
     const ufoSvg = [
         '<svg class="ufo-svg-root" viewBox="0 0 100 100" width="100%" height="100%" style="overflow: visible;">',
         '  <!-- Grüner Traktorstrahl beim Antippen -->',
-        '  <polygon class="ufo-strahl" points="36,52 64,52 88,160 12,160" fill="rgba(74, 222, 128, 0.38)" />',
+        '  <polygon class="ufo-strahl" points="36,52 64,52 88,360 12,360" fill="rgba(74, 222, 128, 0.38)" />',
         '  <g class="ufo-schweben">',
         '    <!-- Glaskuppel & kleiner Alien-Pilot -->',
         '    <path d="M 32 40 C 32 20, 68 20, 68 40 Z" fill="rgba(186, 230, 253, 0.65)" stroke="#38bdf8" stroke-width="1.5" />',
