@@ -202,6 +202,7 @@
             <option value="urwald">🌴 Urwald-Lichtung</option>
             <option value="lappland">🏔️❄️ Lappland (Blaueis)</option>
             <option value="tiefsee">🌊🐠 Tiefsee-Ozean</option>
+            <option value="weltraum">🚀👽 Weltraum & Mond</option>
         </select>
 
         <!-- Kompaktes Auswahlfeld für alle Tier-Gruppen & Paraden -->
@@ -215,6 +216,7 @@
             <option value="haustiere">🐕🐈‍⬛ Haustier-Bande</option>
             <option value="krabbler">🕷️🐞 Krabbel-Alarm</option>
             <option value="tiefsee">🌊🐙 Tiefsee-Expedition</option>
+            <option value="weltraum">🛸👽 Weltraum-Mission</option>
         </select>
 
         <button id="btn-schnee" class="btn-tool" onclick="schneeUmschalten()">❄️ Schnee an</button>
@@ -336,6 +338,10 @@
 <script src="tier-qualle1.js"></script>
 <script src="tier-qualle2.js"></script>
 <script src="tier-schildkroete.js"></script>
+<script src="weltraum-kulisse.js"></script>
+<script src="tier-alien.js"></script>
+<script src="tier-astronaut.js"></script>
+<script src="tier-ufo.js"></script>
 
 <script src="floating-menu.js"></script>
 
@@ -343,6 +349,10 @@
 
 <script>
     const BESCHREIBUNGEN = {
+     'Mond-Alien': 'Hüpft mit drei Beinchen über den Mondboden und funkt beim Antippen „Beep-Borp!“ mit seinen Antennen.',
+     'Astronaut': 'Schwebt schwerelos durch den Kosmos – tippe ihn an für einen Schwerelosigkeits-Salto!',
+     'UFO': 'Zieht mit bunten Lichtern über den Himmel und aktiviert bei Berührung seinen grünen Traktorstrahl.',
+
      'Clownfische': 'Flitzen als munterer Vierer-Schwarm durchs Riff und blubbern fröhlich bei Berührung.',
      'Leucht-Qualle': 'Schwebt pulsierend durch die Tiefsee – tippe sie an, damit sie leuchtend türkis erstrahlt!',
      'Leucht-Qualle1': 'Schwebt pulsierend durch die Tiefsee – tippe sie an, damit sie leuchtend türkis erstrahlt!',
@@ -594,6 +604,7 @@
         else if (wahl === 'urwald') { gruppeUrwald(); }
         else if (wahl === 'lappland') { gruppeLappland(); }
         else if (wahl === 'tiefsee') { gruppeTiefsee(); }
+        else if (wahl === 'weltraum') { gruppeWeltraum(); }
 
         // Auswahlfeld zurücksetzen, damit derselbe Eintrag erneut gewählt werden kann
         selectEl.value = '';
@@ -624,14 +635,16 @@ starteGruppe(['Elch', 'Rentier', 'Schneefuchs', 'Eisbär', 'Kaiserpinguin'], fal
 
         // Alle Spezial-Modi zuerst sauber zurücksetzen
        // document.body.classList.remove('nachtmodus', 'urwaldmodus', 'lapplandmodus');
-        document.body.classList.remove('nachtmodus', 'urwaldmodus', 'lapplandmodus', 'tiefseemodus');
+        document.body.classList.remove('nachtmodus', 'urwaldmodus', 'lapplandmodus', 'tiefseemodus', 'weltraummodus');
         if (welt === 'nacht') {
             document.body.classList.add('nachtmodus');
         } else if (welt === 'urwald') {
             document.body.classList.add('urwaldmodus');
         } else if (welt === 'lappland') {
             document.body.classList.add('lapplandmodus');
-        } else if (welt === 'tiefsee') { document.body.classList.add('tiefseemodus'); }
+        } else if (welt === 'tiefsee') { document.body.classList.add('tiefseemodus'); 
+            
+        } else if (welt === 'weltraum') { document.body.classList.add('weltraummodus'); }
 
         // Dropdown-Anzeige synchronisieren (wichtig, wenn eine Gruppe die Welt wechselt!)
         const weltSelect = document.getElementById('welt-auswahl');
@@ -661,6 +674,11 @@ starteGruppe(['Elch', 'Rentier', 'Schneefuchs', 'Eisbär', 'Kaiserpinguin'], fal
         weltWechseln('lappland', false);
         starteGruppe(['Elch', 'Rentier', 'Schneefuchs', 'Eisbär', 'Kaiserpinguin'], false, true);
     }
+    function gruppeWeltraum() {
+        weltWechseln('weltraum', false);
+        starteGruppe(['Mond-Alien', 'Astronaut', 'UFO'], false, false);
+    }
+
 
 
 </script>
