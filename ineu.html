@@ -201,6 +201,8 @@
             <option value="nacht">🌙 Sternennacht</option>
             <option value="urwald">🌴 Urwald-Lichtung</option>
             <option value="lappland">🏔️❄️ Lappland (Blaueis)</option>
+            <option value="tiefsee">🌊🐠 Tiefsee-Ozean</option>
+
         </select>
 
         <!-- Kompaktes Auswahlfeld für alle Tier-Gruppen & Paraden -->
@@ -213,6 +215,7 @@
             <option value="afrika">🦁🦒 Afrika-Safari</option>
             <option value="haustiere">🐕🐈‍⬛ Haustier-Bande</option>
             <option value="krabbler">🕷️🐞 Krabbel-Alarm</option>
+            <option value="tiefsee">🌊🐙 Tiefsee-Expedition</option>
         </select>
 
         <button id="btn-schnee" class="btn-tool" onclick="schneeUmschalten()">❄️ Schnee an</button>
@@ -328,6 +331,10 @@
 <script src="tier-elch.js"></script>
 <script src="tier-rentier.js"></script>, <script src="tier-schneefuchs.js"></script>
 <script src="tier-eisbaer.js"></script>
+<script src="tiefsee-kulisse.js"></script>
+<script src="tier-clownfisch.js"></script>
+<script src="tier-qualle.js"></script>
+<script src="tier-schildkroete.js"></script>
 
 <script src="floating-menu.js"></script>
 
@@ -335,6 +342,10 @@
 
 <script>
     const BESCHREIBUNGEN = {
+     'Clownfische': 'Flitzen als munterer Vierer-Schwarm durchs Riff und blubbern fröhlich bei Berührung.',
+     'Leucht-Qualle': 'Schwebt pulsierend durch die Tiefsee – tippe sie an, damit sie leuchtend türkis erstrahlt!',
+     'Meeresschildkröte': 'Gleitet mit ruhigen Flossenschlägen durch den Ozean und legt beim Antippen einen Turbo ein.',
+
      'Elch': 'Schreitet mit breitem Schaufelgeweih durch den Schnee – schnaubt bei Berührung weiße Atemwölkchen aus!',
      'Rentier': 'Trabt durch die Polarlandschaft und macht beim Antippen einen übermütigen Luftsprung.',
      'Schneefuchs': 'Huscht im weißen Winterfell umher – vollführt bei Berührung einen hohen Kopfsprung in den Schnee!',
@@ -608,15 +619,16 @@ starteGruppe(['Elch', 'Rentier', 'Schneefuchs', 'Eisbär', 'Kaiserpinguin'], fal
         if (autoScroll === undefined) autoScroll = true;
 
         // Alle Spezial-Modi zuerst sauber zurücksetzen
-        document.body.classList.remove('nachtmodus', 'urwaldmodus', 'lapplandmodus');
-
+        document.body.classList.remove('nachtmodus', 'urwaldmodus', 'lapplandmodus', 'tiefseemodus');
         if (welt === 'nacht') {
             document.body.classList.add('nachtmodus');
         } else if (welt === 'urwald') {
             document.body.classList.add('urwaldmodus');
         } else if (welt === 'lappland') {
             document.body.classList.add('lapplandmodus');
+        } else if (welt === 'tiefsee') { document.body.classList.add('tiefseemodus'); 
         }
+        
 
         // Dropdown-Anzeige synchronisieren (wichtig, wenn eine Gruppe die Welt wechselt!)
         const weltSelect = document.getElementById('welt-auswahl');
@@ -642,6 +654,12 @@ starteGruppe(['Elch', 'Rentier', 'Schneefuchs', 'Eisbär', 'Kaiserpinguin'], fal
         weltWechseln('lappland', false);
         starteGruppe(['Elch', 'Rentier', 'Schneefuchs', 'Eisbär', 'Kaiserpinguin'], false, true);
     }
+    
+    function gruppeTiefsee() {
+        weltWechseln('tiefsee', false);
+        starteGruppe(['Oktopus', 'Clownfische', 'Leucht-Qualle', 'Meeresschildkröte'], false, false);
+    }
+
 
 
 </script>
