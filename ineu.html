@@ -202,7 +202,6 @@
             <option value="urwald">🌴 Urwald-Lichtung</option>
             <option value="lappland">🏔️❄️ Lappland (Blaueis)</option>
             <option value="tiefsee">🌊🐠 Tiefsee-Ozean</option>
-
         </select>
 
         <!-- Kompaktes Auswahlfeld für alle Tier-Gruppen & Paraden -->
@@ -590,6 +589,7 @@
         }
         else if (wahl === 'urwald') { gruppeUrwald(); }
         else if (wahl === 'lappland') { gruppeLappland(); }
+        else if (wahl === 'tiefsee') { gruppeTiefsee(); }
 
         // Auswahlfeld zurücksetzen, damit derselbe Eintrag erneut gewählt werden kann
         selectEl.value = '';
@@ -619,6 +619,7 @@ starteGruppe(['Elch', 'Rentier', 'Schneefuchs', 'Eisbär', 'Kaiserpinguin'], fal
         if (autoScroll === undefined) autoScroll = true;
 
         // Alle Spezial-Modi zuerst sauber zurücksetzen
+       // document.body.classList.remove('nachtmodus', 'urwaldmodus', 'lapplandmodus');
         document.body.classList.remove('nachtmodus', 'urwaldmodus', 'lapplandmodus', 'tiefseemodus');
         if (welt === 'nacht') {
             document.body.classList.add('nachtmodus');
@@ -626,9 +627,7 @@ starteGruppe(['Elch', 'Rentier', 'Schneefuchs', 'Eisbär', 'Kaiserpinguin'], fal
             document.body.classList.add('urwaldmodus');
         } else if (welt === 'lappland') {
             document.body.classList.add('lapplandmodus');
-        } else if (welt === 'tiefsee') { document.body.classList.add('tiefseemodus'); 
-        }
-        
+        } else if (welt === 'tiefsee') { document.body.classList.add('tiefseemodus'); }
 
         // Dropdown-Anzeige synchronisieren (wichtig, wenn eine Gruppe die Welt wechselt!)
         const weltSelect = document.getElementById('welt-auswahl');
@@ -644,6 +643,10 @@ starteGruppe(['Elch', 'Rentier', 'Schneefuchs', 'Eisbär', 'Kaiserpinguin'], fal
         weltWechseln('nacht', false);
         starteGruppe(['Banksy-Mädchen', 'Weihnachtsmann', 'Bretone', 'Schwarze Katze', 'Weiße Glückskatze'], false, true);
     }
+    function gruppeTiefsee() {
+        weltWechseln('tiefsee', false);
+        starteGruppe(['Oktopus', 'Clownfische', 'Leucht-Qualle', 'Meeresschildkröte'], false, false);
+}
 
     function gruppeUrwald() {
         weltWechseln('urwald', false);
@@ -654,15 +657,8 @@ starteGruppe(['Elch', 'Rentier', 'Schneefuchs', 'Eisbär', 'Kaiserpinguin'], fal
         weltWechseln('lappland', false);
         starteGruppe(['Elch', 'Rentier', 'Schneefuchs', 'Eisbär', 'Kaiserpinguin'], false, true);
     }
-    
-    function gruppeTiefsee() {
-        weltWechseln('tiefsee', false);
-        starteGruppe(['Oktopus', 'Clownfische', 'Leucht-Qualle', 'Meeresschildkröte'], false, false);
-    }
-
 
 
 </script>
 </body>
 </html>
-
