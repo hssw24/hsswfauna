@@ -333,6 +333,8 @@
 <script src="tiefsee-kulisse.js"></script>
 <script src="tier-clownfisch.js"></script>
 <script src="tier-qualle.js"></script>
+<script src="tier-qualle1.js"></script>
+<script src="tier-qualle2.js"></script>
 <script src="tier-schildkroete.js"></script>
 
 <script src="floating-menu.js"></script>
@@ -343,6 +345,8 @@
     const BESCHREIBUNGEN = {
      'Clownfische': 'Flitzen als munterer Vierer-Schwarm durchs Riff und blubbern fröhlich bei Berührung.',
      'Leucht-Qualle': 'Schwebt pulsierend durch die Tiefsee – tippe sie an, damit sie leuchtend türkis erstrahlt!',
+     'Leucht-Qualle1': 'Schwebt pulsierend durch die Tiefsee – tippe sie an, damit sie leuchtend türkis erstrahlt!',
+     'Leucht-Qualle2': 'Schwebt pulsierend durch die Tiefsee – tippe sie an, damit sie leuchtend türkis erstrahlt!',
      'Meeresschildkröte': 'Gleitet mit ruhigen Flossenschlägen durch den Ozean und legt beim Antippen einen Turbo ein.',
 
      'Elch': 'Schreitet mit breitem Schaufelgeweih durch den Schnee – schnaubt bei Berührung weiße Atemwölkchen aus!',
@@ -645,7 +649,7 @@ starteGruppe(['Elch', 'Rentier', 'Schneefuchs', 'Eisbär', 'Kaiserpinguin'], fal
     }
     function gruppeTiefsee() {
         weltWechseln('tiefsee', false);
-        starteGruppe(['Oktopus', 'Clownfische', 'Leucht-Qualle', 'Meeresschildkröte'], false, false);
+        starteGruppe(['Oktopus', 'Clownfische', 'Leucht-Qualle', 'Leucht-Qualle1', 'Leucht-Qualle2', 'Meeresschildkröte'], false, false);
 }
 
     function gruppeUrwald() {
