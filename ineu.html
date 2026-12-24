@@ -203,6 +203,7 @@
             <option value="lappland">🏔️❄️ Lappland (Blaueis)</option>
             <option value="tiefsee">🌊🐠 Tiefsee-Ozean</option>
             <option value="weltraum">🚀👽 Weltraum & Mond</option>
+            <!--option value="western">🤠🌵 Wilder Westen</option-->
         </select>
 
         <!-- Kompaktes Auswahlfeld für alle Tier-Gruppen & Paraden -->
@@ -217,6 +218,7 @@
             <option value="krabbler">🕷️🐞 Krabbel-Alarm</option>
             <option value="tiefsee">🌊🐙 Tiefsee-Expedition</option>
             <option value="weltraum">🛸👽 Weltraum-Mission</option>
+            <!--option value="western">🤠🐍 Wilder Westen</option-->
         </select>
 
         <button id="btn-schnee" class="btn-tool" onclick="schneeUmschalten()">❄️ Schnee an</button>
@@ -323,6 +325,11 @@
 <script src="tier-oktopus.js"></script>
 <script src="tier-biene.js"></script>
 <script src="tier-weihnachtsmann.js"></script>
+
+<script src="western-kulisse.js"></script>
+<script src="tier-cowboy.js"></script>
+<script src="tier-klapperschlange.js"></script>
+
 <script src="urwald-kulisse.js"></script>
 <script src="tier-tarzan.js"></script>
 <script src="tier-jane.js"></script>
@@ -342,13 +349,27 @@
 <script src="tier-alien.js"></script>
 <script src="tier-astronaut.js"></script>
 <script src="tier-ufo.js"></script>
+<script src="tier-rakete.js"></script>
 
+<!--script src="tier-iss.js"></script-->
+<!--
+<script src=""></script>
+<script src=""></script>
+<script src=""></script>
+<script src=""></script>
+<script src=""></script>
+-->
 <script src="floating-menu.js"></script>
 
 
 
 <script>
     const BESCHREIBUNGEN = {
+     'Weltraum-Rakete': 'Saust mit flackerndem Feuerstrahl durch den Kosmos und zündet beim Antippen den Turbo!',
+     'Raumstation ISS': 'Zieht mit goldenen Solarpanelen durch den Orbit und blinkt bei Berührung ihr Funksignal.',
+     'Cowboy': 'Schlendert durch die Prärie – tippe ihn an, damit er sein Lasso schwingt und „Yeehaw!“ ruft!',
+     'Klapperschlange': 'Schlängelt sich durch den Wüstensand und rasselt beim Antippen warnend mit der Schwanzspitze.',
+
      'Mond-Alien': 'Hüpft mit drei Beinchen über den Mondboden und funkt beim Antippen „Beep-Borp!“ mit seinen Antennen.',
      'Astronaut': 'Schwebt schwerelos durch den Kosmos – tippe ihn an für einen Schwerelosigkeits-Salto!',
      'UFO': 'Zieht mit bunten Lichtern über den Himmel und aktiviert bei Berührung seinen grünen Traktorstrahl.',
@@ -480,31 +501,7 @@
         });
     }
 
-    // Gruppe 1: Euer Wunsch-Team im Nachtmodus (inkl. Schnee!)
-/*
-    function gruppeWeihnachtsnacht() {
-        starteGruppe(
-            ['Banksy-Mädchen', 'Weihnachtsmann', 'Bretone', 'Schwarze Katze', 'Weiße Glückskatze'],
-            true,  // Nachtmodus automatisch einschalten
-            true   // Schneefall automatisch einschalten
-        );
-    }
-*/
 
-    // Gruppe 2: Haustier-Bande auf der Wiese
-    function gruppeHaustiere() {
-        starteGruppe(['Bretone', 'Schwarze Katze', 'Weiße Glückskatze', 'Spitzmaus'], false, false);
-    }
-
-    // Gruppe 3: Klassischer Krabbel-Alarm
-    function gruppeKrabbler() {
-        starteGruppe(['Spinne', 'Kugelspinne', 'Kreuzspinne', 'Vogelspinne', 'Kakerlake'], false, false);
-    }
-    
-    function gruppeAfrika() {
-        starteGruppe(['Giraffe', 'Elefant', 'Löwe'], false, false);
-    }
-    
     function urwaldUmschalten() {
         document.body.classList.remove('nachtmodus');
         document.getElementById('btn-nacht').textContent = '🌙 Nachtmodus';
@@ -514,18 +511,6 @@
         //if (aktiv) nachUntenScrollen();
     }
     
-/*
-    function gruppeUrwald() {
-        if (!document.body.classList.contains('urwaldmodus')) {
-            urwaldUmschalten();
-        }
-        starteGruppe(['Tarzan', 'Jane', 'Schimpanse', 'Cheeta',  'Gorilla', 'Löwe', 'Elefant', 'Giraffe'], false, false);
-    }
-*/
-
-
-
-
 
     function nachtModusUmschalten() {
         const aktiv = document.body.classList.toggle('nachtmodus');
@@ -605,28 +590,22 @@
         else if (wahl === 'lappland') { gruppeLappland(); }
         else if (wahl === 'tiefsee') { gruppeTiefsee(); }
         else if (wahl === 'weltraum') { gruppeWeltraum(); }
+        else if (wahl === 'western') { gruppeWestern(); }
 
         // Auswahlfeld zurücksetzen, damit derselbe Eintrag erneut gewählt werden kann
         selectEl.value = '';
         nachUntenScrollen();
     }
 
-function lapplandUmschalten() {
-document.body.classList.remove('nachtmodus', 'urwaldmodus');
-document.getElementById('btn-nacht').textContent = '🌙 Nachtmodus';
-if (document.getElementById('btn-urwald')) document.getElementById('btn-urwald').textContent = '🌴 Urwald';
-const aktiv = document.body.classList.toggle('lapplandmodus');
-document.getElementById('btn-lappland').textContent = aktiv ? '☀️ Sommerhimmel' : '🏔️❄️ Lappland';
-if (aktiv) nachUntenScrollen();
-}
-/*
-function gruppeLappland() {
-if (!document.body.classList.contains('lapplandmodus')) {
-lapplandUmschalten();
-}
-starteGruppe(['Elch', 'Rentier', 'Schneefuchs', 'Eisbär', 'Kaiserpinguin'], false, true);
-}
-*/
+    function lapplandUmschalten() {
+        document.body.classList.remove('nachtmodus', 'urwaldmodus');
+        document.getElementById('btn-nacht').textContent = '🌙 Nachtmodus';
+        if (document.getElementById('btn-urwald')) document.getElementById('btn-urwald').textContent = '🌴 Urwald';
+        const aktiv = document.body.classList.toggle('lapplandmodus');
+        document.getElementById('btn-lappland').textContent = aktiv ? '☀️ Sommerhimmel' : '🏔️❄️ Lappland';
+        if (aktiv) nachUntenScrollen();
+    }
+
 
 // Ersetze eure bisherigen einzelnen Umschalt-Funktionen (nachtModusUmschalten, urwaldUmschalten, lapplandUmschalten) durch diese eine zentrale weltWechseln(welt)-Funktion. 
     // Schaltet zentral zwischen Sommer, Sternennacht, Urwald und Lappland um
@@ -635,7 +614,7 @@ starteGruppe(['Elch', 'Rentier', 'Schneefuchs', 'Eisbär', 'Kaiserpinguin'], fal
 
         // Alle Spezial-Modi zuerst sauber zurücksetzen
        // document.body.classList.remove('nachtmodus', 'urwaldmodus', 'lapplandmodus');
-        document.body.classList.remove('nachtmodus', 'urwaldmodus', 'lapplandmodus', 'tiefseemodus', 'weltraummodus');
+        document.body.classList.remove('nachtmodus', 'urwaldmodus', 'lapplandmodus', 'tiefseemodus', 'weltraummodus', 'westernmodus');
         if (welt === 'nacht') {
             document.body.classList.add('nachtmodus');
         } else if (welt === 'urwald') {
@@ -644,7 +623,9 @@ starteGruppe(['Elch', 'Rentier', 'Schneefuchs', 'Eisbär', 'Kaiserpinguin'], fal
             document.body.classList.add('lapplandmodus');
         } else if (welt === 'tiefsee') { document.body.classList.add('tiefseemodus'); 
             
-        } else if (welt === 'weltraum') { document.body.classList.add('weltraummodus'); }
+        } else if (welt === 'weltraum') { document.body.classList.add('weltraummodus'); 
+        } else if (welt === 'western') { document.body.classList.add('westernmodus'); 
+        }
 
         // Dropdown-Anzeige synchronisieren (wichtig, wenn eine Gruppe die Welt wechselt!)
         const weltSelect = document.getElementById('welt-auswahl');
@@ -656,6 +637,21 @@ starteGruppe(['Elch', 'Rentier', 'Schneefuchs', 'Eisbär', 'Kaiserpinguin'], fal
         }*/
     }
     
+    
+        // Gruppe 2: Haustier-Bande auf der Wiese
+    function gruppeHaustiere() {
+        starteGruppe(['Bretone', 'Schwarze Katze', 'Weiße Glückskatze', 'Spitzmaus'], false, false);
+    }
+
+    // Gruppe 3: Klassischer Krabbel-Alarm
+    function gruppeKrabbler() {
+        starteGruppe(['Spinne', 'Kugelspinne', 'Kreuzspinne', 'Vogelspinne', 'Kakerlake'], false, false);
+    }
+    
+    function gruppeAfrika() {
+        starteGruppe(['Giraffe', 'Elefant', 'Löwe'], false, false);
+    }
+  
     function gruppeWeihnachtsnacht() {
         weltWechseln('nacht', false);
         starteGruppe(['Banksy-Mädchen', 'Weihnachtsmann', 'Bretone', 'Schwarze Katze', 'Weiße Glückskatze'], false, true);
@@ -674,11 +670,16 @@ starteGruppe(['Elch', 'Rentier', 'Schneefuchs', 'Eisbär', 'Kaiserpinguin'], fal
         weltWechseln('lappland', false);
         starteGruppe(['Elch', 'Rentier', 'Schneefuchs', 'Eisbär', 'Kaiserpinguin'], false, true);
     }
+
     function gruppeWeltraum() {
         weltWechseln('weltraum', false);
-        starteGruppe(['Mond-Alien', 'Astronaut', 'UFO'], false, false);
+        starteGruppe(['Mond-Alien', 'Astronaut', 'UFO', 'Weltraum-Rakete', 'Raumstation ISS'], false, false);
     }
-
+    
+    function gruppeWestern() {
+        weltWechseln('western', false);
+        starteGruppe(['Cowboy', 'Klapperschlange', 'Vogelspinne'], false, false);
+}
 
 
 </script>
