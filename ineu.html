@@ -204,6 +204,7 @@
             <option value="tiefsee">🌊🐠 Tiefsee-Ozean</option>
             <option value="weltraum">🚀👽 Weltraum & Mond</option>
             <!--option value="western">🤠🌵 Wilder Westen</option-->
+            <option value="weihnachten">🎄✨ Heiligabend (Interaktiver Baum)</option>
         </select>
 
         <!-- Kompaktes Auswahlfeld für alle Tier-Gruppen & Paraden -->
@@ -350,7 +351,7 @@
 <script src="tier-astronaut.js"></script>
 <script src="tier-ufo.js"></script>
 <script src="tier-rakete.js"></script>
-
+<script src="weihnachten-kulisse.js"></script>
 <!--script src="tier-iss.js"></script-->
 <!--
 <script src=""></script>
@@ -614,7 +615,7 @@
 
         // Alle Spezial-Modi zuerst sauber zurücksetzen
        // document.body.classList.remove('nachtmodus', 'urwaldmodus', 'lapplandmodus');
-        document.body.classList.remove('nachtmodus', 'urwaldmodus', 'lapplandmodus', 'tiefseemodus', 'weltraummodus', 'westernmodus');
+        document.body.classList.remove('nachtmodus', 'urwaldmodus', 'lapplandmodus', 'tiefseemodus', 'weltraummodus', 'westernmodus', 'weihnachtsmodus');
         if (welt === 'nacht') {
             document.body.classList.add('nachtmodus');
         } else if (welt === 'urwald') {
@@ -625,6 +626,7 @@
             
         } else if (welt === 'weltraum') { document.body.classList.add('weltraummodus'); 
         } else if (welt === 'western') { document.body.classList.add('westernmodus'); 
+        } else if (welt === 'weihnachten') { document.body.classList.add('weihnachtsmodus'); 
         }
 
         // Dropdown-Anzeige synchronisieren (wichtig, wenn eine Gruppe die Welt wechselt!)
@@ -653,7 +655,7 @@
     }
   
     function gruppeWeihnachtsnacht() {
-        weltWechseln('nacht', false);
+        weltWechseln('weihnachten', false);
         starteGruppe(['Banksy-Mädchen', 'Weihnachtsmann', 'Bretone', 'Schwarze Katze', 'Weiße Glückskatze'], false, true);
     }
     function gruppeTiefsee() {
