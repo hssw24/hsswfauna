@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Frohe Weihnachten</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: radial-gradient(circle at top, #1e1b4b 0%, #09090b 75%);
+      color: #fef3c7;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: max(14px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    }
+
+    .wx-toolbar {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .wx-title {
+      color: #fde68a;
+      font-size: 17px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .wx-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1px solid rgba(253, 230, 138, 0.5);
+      background: rgba(30, 27, 75, 0.9);
+      color: #fef3c7;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .wx-stage {
+      width: 100%;
+      max-width: 420px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(253, 230, 138, 0.28);
+      background: #14121d;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    .wx-stage svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Kräftiges Flackern NUR über opacity (kein transform / kein Springen) */
+    @keyframes wxFlickerLeft {
+      0%   { opacity: 0.95; }
+      18%  { opacity: 0.56; }
+      34%  { opacity: 1.00; }
+      52%  { opacity: 0.64; }
+      71%  { opacity: 0.92; }
+      86%  { opacity: 0.52; }
+      100% { opacity: 0.95; }
+    }
+
+    @keyframes wxFlickerRight {
+      0%   { opacity: 0.72; }
+      22%  { opacity: 1.00; }
+      41%  { opacity: 0.50; }
+      60%  { opacity: 0.94; }
+      79%  { opacity: 0.58; }
+      100% { opacity: 0.72; }
+    }
+
+    @keyframes wxTwinkle {
+      0%   { opacity: 0.28; }
+      35%  { opacity: 1.00; }
+      65%  { opacity: 0.40; }
+      100% { opacity: 0.28; }
+    }
+
+    .wx-flame-left  { animation: wxFlickerLeft 1.9s infinite ease-in-out; }
+    .wx-flame-right { animation: wxFlickerRight 2.3s infinite ease-in-out; }
+    .wx-bulb        { animation: wxTwinkle 2.4s infinite ease-in-out; }
+
+    .wx-lights-off .wx-lights-layer { opacity: 0.08; }
+    .wx-lights-off .wx-flame-left,
+    .wx-lights-off .wx-flame-right,
+    .wx-lights-off .wx-bulb {
+      animation: none;
+      opacity: 0.12;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .wx-flame-left, .wx-flame-right, .wx-bulb {
+        animation: none;
+        opacity: 0.95;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wx-toolbar">
+    <p class="wx-title">Frohe Weihnachten</p>
+    <button type="button" class="wx-btn" id="wx-licht-btn">Lichter aus</button>
+  </div>
+
+  <div class="wx-stage" id="wx-stage">
+    <svg viewBox="0 0 360 480" xmlns="http://www.w3.org/2000/svg" aria-label="Weihnachtliche Dekoszene">
+      <defs>
+        <linearGradient id="wxCurtain" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f3efe6" />
+          <stop offset="100%" stop-color="#cfc7b8" />
+        </linearGradient>
+        <radialGradient id="wxWarmGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fde047" stop-opacity="0.95" />
+          <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.35" />
+          <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="wxCandleGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
+          <stop offset="35%" stop-color="#fb923c" stop-opacity="0.45" />
+          <stop offset="100%" stop-color="#fb923c" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+
+      <!-- Hintergrund-Vorhang & Tisch -->
+      <rect x="0" y="0" width="360" height="480" fill="#231f1b" />
+      <path d="M24,42 Q180,14 336,42 L346,355 L14,355 Z" fill="url(#wxCurtain)" opacity="0.9" />
+      <rect x="0" y="295" width="360" height="185" fill="#d8cfc0" />
+      <rect x="0" y="295" width="360" height="14" fill="#e9e2d5" />
+
+      <!-- Girlande oben -->
+      <path d="M36,64 Q180,165 324,64" fill="none" stroke="#e5e7eb" stroke-width="11" stroke-linecap="round" opacity="0.72" />
+      <path d="M36,64 Q180,165 324,64" fill="none" stroke="#cbd5e1" stroke-width="3" stroke-dasharray="4 6" />
+
+      <!-- Kleiner roter Weihnachtsbaum als Anhänger -->
+      <g transform="translate(180,68)">
+        <polygon points="0,-16 -11,4 11,4" fill="#b91c1c" />
+        <polygon points="0,-6 -14,16 14,16" fill="#991b1b" />
+        <circle cx="0" cy="-19" r="4" fill="#facc15" />
+      </g>
+
+      <!-- Linke Kerze -->
+      <g>
+        <rect x="52" y="216" width="12" height="72" rx="3" fill="#ca8a04" />
+        <line x1="58" y1="210" x2="58" y2="216" stroke="#1f2937" stroke-width="2" />
+        <g class="wx-lights-layer wx-flame-left">
+          <circle cx="58" cy="204" r="24" fill="url(#wxCandleGlow)" />
+          <ellipse cx="58" cy="203" rx="4.5" ry="9" fill="#fef08a" />
+          <ellipse cx="58" cy="205" rx="2.5" ry="5" fill="#f97316" />
+        </g>
+      </g>
+
+      <!-- Rechte Kerze -->
+      <g>
+        <rect x="296" y="216" width="12" height="72" rx="3" fill="#ca8a04" />
+        <line x1="302" y1="210" x2="302" y2="216" stroke="#1f2937" stroke-width="2" />
+        <g class="wx-lights-layer wx-flame-right">
+          <circle cx="302" cy="204" r="24" fill="url(#wxCandleGlow)" />
+          <ellipse cx="302" cy="203" rx="4.5" ry="9" fill="#fef08a" />
+          <ellipse cx="302" cy="205" rx="2.5" ry="5" fill="#f97316" />
+        </g>
+      </g>
+
+      <!-- Großes beleuchtetes Holzhaus links -->
+      <g transform="translate(18,315)">
+        <polygon points="0,34 40,0 80,34" fill="#9a3412" />
+        <rect x="8" y="34" width="64" height="48" fill="#d97706" rx="2" />
+        <rect x="18" y="48" width="15" height="15" fill="#fef08a" class="wx-lights-layer" />
+        <rect x="46" y="48" width="15" height="15" fill="#fef08a" class="wx-lights-layer" />
+      </g>
+
+      <!-- Weihnachtsmann links unten -->
+      <g transform="translate(96,356)">
+        <ellipse cx="0" cy="22" rx="11" ry="15" fill="#b91c1c" />
+        <circle cx="0" cy="6" r="7" fill="#fde68a" />
+        <path d="M-7,4 Q0,-10 7,4 Z" fill="#b91c1c" />
+        <circle cx="0" cy="-6" r="2.2" fill="#f8fafc" />
+        <ellipse cx="0" cy="10" rx="6" ry="5" fill="#f8fafc" />
+      </g>
+
+      <!-- NEU: Drittes Rentier links unten neben dem Weihnachtsmann (wie rechts) -->
+      <g transform="translate(122,366)">
+        <ellipse cx="0" cy="6" rx="9" ry="6" fill="#d97706" />
+        <rect x="-7" y="10" width="3" height="14" rx="1" fill="#b45309" />
+        <rect x="-2" y="11" width="3" height="14" rx="1" fill="#b45309" />
+        <rect x="4" y="10" width="3" height="14" rx="1" fill="#b45309" />
+        <circle cx="-5" cy="-4" r="5" fill="#d97706" />
+        <path d="M-7,-8 L-11,-17 M-10,-13 L-14,-12 M-3,-8 L0,-17 M-1,-13 L3,-12" stroke="#b45309" stroke-width="2" stroke-linecap="round" />
+        <circle cx="-6" cy="2" r="2" fill="#dc2626" />
+      </g>
+
+      <!-- Kleine Häuschen in der Mitte -->
+      <g transform="translate(148,334)">
+        <polygon points="0,18 18,2 36,18" fill="#9a3412" />
+        <rect x="3" y="18" width="30" height="26" fill="#b45309" />
+        <rect x="12" y="26" width="12" height="12" fill="#fde047" class="wx-lights-layer" />
+      </g>
+      <g transform="translate(190,326)">
+        <polygon points="0,20 20,2 40,20" fill="#7c2d12" />
+        <rect x="4" y="20" width="32" height="32" fill="#d97706" />
+        <rect x="13" y="30" width="14" height="14" fill="#fef08a" class="wx-lights-layer" />
+      </g>
+
+      <!-- Schlitten rechts -->
+      <g transform="translate(248,318)">
+        <path d="M4,46 L68,46 Q82,46 84,32" fill="none" stroke="#b45309" stroke-width="5" stroke-linecap="round" />
+        <path d="M12,40 L12,18 Q26,28 52,22 L72,10 L76,40 Z" fill="#991b1b" />
+      </g>
+
+      <!-- Rentier 1 unten rechts (hinten) -->
+      <g transform="translate(256,314)">
+        <ellipse cx="0" cy="6" rx="9" ry="6" fill="#eab308" />
+        <rect x="-7" y="10" width="3" height="14" rx="1" fill="#ca8a04" />
+        <rect x="4" y="10" width="3" height="14" rx="1" fill="#ca8a04" />
+        <circle cx="-5" cy="-4" r="5" fill="#eab308" />
+        <path d="M-7,-8 L-11,-17 M-10,-13 L-14,-12 M-3,-8 L0,-17 M-1,-13 L3,-12" stroke="#ca8a04" stroke-width="2" stroke-linecap="round" />
+        <circle cx="-6" cy="2" r="2" fill="#dc2626" />
+      </g>
+
+      <!-- Rentier 2 unten rechts (vorne) -->
+      <g transform="translate(244,378)">
+        <ellipse cx="0" cy="6" rx="10" ry="6.5" fill="#eab308" />
+        <rect x="-8" y="10" width="3.5" height="16" rx="1" fill="#ca8a04" />
+        <rect x="-2" y="11" width="3.5" height="16" rx="1" fill="#ca8a04" />
+        <rect x="4" y="10" width="3.5" height="16" rx="1" fill="#ca8a04" />
+        <circle cx="-6" cy="-5" r="5.5" fill="#eab308" />
+        <path d="M-8,-10 L-12,-20 M-11,-15 L-15,-14 M-4,-10 L0,-20 M-1,-15 L3,-14" stroke="#ca8a04" stroke-width="2.2" stroke-linecap="round" />
+        <circle cx="-7" cy="2" r="2.2" fill="#dc2626" />
+      </g>
+
+      <!-- Lichterkette (antippbar zum Ein-/Ausschalten) -->
+      <g id="wx-lichterkette" class="wx-lights-layer" style="cursor:pointer"></g>
+    </svg>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var stageEl = document.getElementById('wx-stage');
+      var lichtBtn = document.getElementById('wx-licht-btn');
+      var lichterGruppe = document.getElementById('wx-lichterkette');
+      var lichterAn = true;
+
+      var lichterKoordinaten = [
+        [48, 68, 0.0], [72, 92, 0.4], [105, 112, 0.9], [142, 126, 0.2],
+        [182, 132, 0.7], [220, 126, 1.1], [258, 112, 0.3], [292, 92, 0.8],
+        [312, 68, 0.5], [60, 148, 1.0], [95, 178, 0.1], [135, 198, 0.6],
+        [180, 206, 1.2], [225, 198, 0.4], [265, 178, 0.9], [300, 148, 0.2],
+        [52, 232, 0.7], [110, 250, 0.3], [180, 258, 1.1], [250, 250, 0.5],
+        [308, 232, 0.8]
+      ];
+
+      function baueLichter() {
+        var markup = [];
+        for (var i = 0; i < lichterKoordinaten.length; i++) {
+          var p = lichterKoordinaten[i];
+          markup.push(
+            '<g class="wx-bulb" style="animation-delay:' + p[2] + 's">' +
+              '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="10" fill="url(#wxWarmGlow)" />' +
+              '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.8" fill="#fef08a" />' +
+            '</g>'
+          );
+        }
+        lichterGruppe.innerHTML = markup.join('');
+      }
+
+      function toggleLichter() {
+        lichterAn = !lichterAn;
+        stageEl.classList.toggle('wx-lights-off', !lichterAn);
+        lichtBtn.textContent = lichterAn ? 'Lichter aus' : 'Lichter an';
+      }
+
+      baueLichter();
+      lichtBtn.addEventListener('click', toggleLichter);
+      lichterGruppe.addEventListener('click', toggleLichter);
+    })();
+  </script>
+</body>
+</html>
