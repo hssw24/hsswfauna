@@ -321,14 +321,7 @@
       </select>
     </div>
 
-    <div class="buttons">
-      <button id="startBtn" class="primary">Neues Werk starten</button>
-      <button id="pauseBtn">Pause</button>
-      <button id="saveBtn">Als PNG speichern</button>
-      <button id="shareLinkBtn" type="button">Link teilen</button>
-      <button id="sharePngBtn" type="button">PNG teilen</button>
-      <button id="favoriteBtn" type="button">In Galerie merken</button>
-    </div>
+
   </div>
 
   <!-- Rezept-Parameter: greifen erst beim naechsten "Neues Werk starten" -->
@@ -369,6 +362,8 @@
     <canvas id="artCanvas" width="1280" height="720"></canvas>
   </div>
 
+
+
   <!-- Status & Fortschritt -->
   <div class="status-bar">
     <span id="statusText">Bereit – wähle Engine, Stil, Motiv und starte.</span>
@@ -377,6 +372,15 @@
     </div>
     <span id="percentText">0 %</span>
   </div>
+
+    <div class="buttons">
+      <button id="startBtn" class="primary">Neues Werk starten</button>
+      <button id="pauseBtn">Pause</button>
+      <button id="saveBtn">Als PNG speichern</button>
+      <button id="shareLinkBtn" type="button">Link teilen</button>
+      <button id="sharePngBtn" type="button">PNG teilen</button>
+      <button id="favoriteBtn" type="button">In Galerie merken</button>
+    </div>
 
   <!-- Lokale Favoritengalerie -->
   <section class="gallery-section" aria-label="Favoritengalerie">
@@ -398,6 +402,8 @@
   <script src="./atelier-motifs-pack.js" onerror="document.getElementById('statusText').textContent='Fehler: motifs-pack.js nicht gefunden.'"></script>
   <script src="./atelier-banksy-pack.js" onerror="document.getElementById('statusText').textContent='Hinweis: banksy-pack.js nicht gefunden.'"></script>
   <script src="./atelier-gemini-pack.js" onerror="document.getElementById('statusText').textContent='Hinweis: gemini-pack.js nicht gefunden.'"></script>
+  <script src="./atelier-gemini-variants-pack.js" onerror="document.getElementById('statusText').textContent='Hinweis: gemini-pack.js nicht gefunden.'"></script>
+
 
   <!-- Reihenfolge wichtig: Core zuerst, dann die Packs 
   <script src="./atelier-core.js"></script>
