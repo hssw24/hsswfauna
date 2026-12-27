@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atelier Randomia – Gemini-Hintergrund</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #141720;
+      padding: 16px;
+    }
+    canvas {
+      width: 100%;
+      max-width: 1040px;
+      height: auto;
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas" width="1280" height="720"></canvas>
+  <script>
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Grundverlauf: Violett -> Rose -> Aprikose -> Gelb -> Gruen
+    const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    grad.addColorStop(0.0, '#ddd6fe');
+    grad.addColorStop(0.24, '#fbcfe8');
+    grad.addColorStop(0.5, '#fed7aa');
+    grad.addColorStop(0.75, '#fde68a');
+    grad.addColorStop(1.0, '#bbf7d0');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Sanfte Akzent-Inseln (Orange, Violett, Gruen, Rose)
+    const spots = [
+      { x: 220, y: 170, r: 340, color: 'rgba(251, 146, 60, 0.28)' },
+      { x: 1020, y: 160, r: 360, color: 'rgba(167, 139, 250, 0.28)' },
+      { x: 740, y: 560, r: 420, color: 'rgba(74, 222, 128, 0.24)' },
+      { x: 400, y: 520, r: 320, color: 'rgba(244, 114, 182, 0.22)' }
+    ];
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    for (const s of spots) {
+      const rg = ctx.createRadialGradient(s.x, s.y, 24, s.x, s.y, s.r);
+      rg.addColorStop(0, s.color);
+      rg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Feine Papier-Struktur fuer den Abschluss-Look
+    ctx.save();
+    ctx.globalCompositeOperation = 'multiply';
+    for (let i = 0; i < 6000; i++) {
+      const x = Math.random() * canvas.width;
+      const y = Math.random() * canvas.height;
+      ctx.fillStyle = 'rgba(30, 41, 59, 0.045)';
+      ctx.fillRect(x, y, 2, 2);
+    }
+    ctx.restore();
+  </script>
+</body>
+</html>
