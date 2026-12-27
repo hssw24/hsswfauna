@@ -440,6 +440,39 @@ function paintBackground() {
 
 }
 
+
+// =====================================================
+// 4. GALERIE (LOCALSTORAGE + JSON EXPORT/IMPORT)
+// =====================================================
+function loadGallery() {
+  try {
+    const raw = localStorage.getItem(GALLERY_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (err) {
+    console.warn('Galerie konnte nicht geladen werden:', err);
+    return [];
+  }
+}
+
+function saveGallery() {
+  try {
+    localStorage.setItem(GALLERY_STORAGE_KEY, JSON.stringify(galleryItems));
+    return true;
+  } catch (err) {
+    try {
+      galleryItems = galleryItems.slice(0, Math.max(1, galleryItems.length - 1));
+      localStorage.setItem(GALLERY_STORAGE_KEY, JSON.stringify(galleryItems));
+      return true;
+    } catch (retryErr) {
+      console.warn('Galerie-Speicher voll:', retryErr);
+      return false;
+    }
+  }
+}
+
+
 function createThumbnailDataUrl() {
   const thumbCanvas = document.createElement('canvas');
   thumbCanvas.width = 320;
