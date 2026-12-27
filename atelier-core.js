@@ -153,8 +153,67 @@ function randomRange(min, max) {
   return rng() * (max - min) + min;
 }
 
-// Schiebt RGB-Werte vom Grauwert weg, damit Farben kraeftiger wirken
+// Wandelt #rrggbb in HSL um, zieht die Saettigung hoch und gibt ab 1.25x einen leichten Leuchtkick
 function boostHexColor(hex, boost = 1.0) {
+  let r = parseInt(hex.slice(1, 3), 16) / 255;
+  let g = parseInt(hex.slice(3, 5), 16) / 255;
+  let b = parseInt(hex.slice(5, 7), 16) / 255;
+
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  let h = 0;
+  let s = 0;
+  let l = (max + min) / 2;
+
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h /= 6;
+  }
+
+  // Saettigung spuerbar anheben, aber sauber bei 1.0 kappen
+  s = Math.min(1, s * Math.pow(boost, 1.35));
+
+  // Leichter Punch in den Mitten, damit gedeckte Töne nicht absaufen
+  if (boost > 1.25) {
+    const punch = (boost - 1.25) * 0.14;
+    l = Math.min(0.78, Math.max(0.14, l + (0.5 - l) * punch));
+  }
+
+  const hue2rgb = (p, q, t) => {
+    if (t < 0) t += 1;
+    if (t > 1) t -= 1;
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+  };
+
+  let outR = r;
+  let outG = g;
+  let outB = b;
+
+  if (s > 0) {
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    const p = 2 * l - q;
+    outR = hue2rgb(p, q, h + 1 / 3);
+    outG = hue2rgb(p, q, h);
+    outB = hue2rgb(p, q, h - 1 / 3);
+  }
+
+  return {
+    r: Math.round(outR * 255),
+    g: Math.round(outG * 255),
+    b: Math.round(outB * 255)
+  };
+}
+
+
+// Schiebt RGB-Werte vom Grauwert weg, damit Farben kraeftiger wirken
+/*function boostHexColor(hex, boost = 1.5) {
   let r = parseInt(hex.slice(1, 3), 16);
   let g = parseInt(hex.slice(3, 5), 16);
   let b = parseInt(hex.slice(5, 7), 16);
@@ -169,6 +228,8 @@ function boostHexColor(hex, boost = 1.0) {
 
   return { r, g, b };
 }
+*/
+
 
 function pickFrom(list, alpha = 1) {
   const hex = list[Math.floor(rng() * list.length)];
@@ -337,7 +398,7 @@ async function shareCurrentPng() {
 function paintBackground() {
   let chosen = activeRecipe.bgMode;
   if (chosen === 'random') {
-    const opts = ['dark', 'indigo', 'burgundy', 'paper'];
+    const opts = ['dark', 'indigo', 'burgundy', 'cobalt', 'saffron', 'paper'];
     chosen = opts[Math.floor(rng() * opts.length)];
   }
   ctx.globalCompositeOperation = 'source-over';

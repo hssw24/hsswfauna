@@ -35,6 +35,25 @@
         return;
       }
 
+      const r = (zone === 'sun' || zone === 'crown' || zone === 'glow' || zone === 'lanterns')
+        ? h.randomRange(18, 46)
+        : h.randomRange(10, 38);
+
+      // Deutlich weniger Abdunkeln: seltenes multiply und sanfterer Schleier
+      ctx.globalCompositeOperation = progress < 0.72
+        ? (h.rng() > 0.45 ? 'screen' : 'source-over')
+        : (h.rng() > 0.85 ? 'multiply' : 'source-over');
+
+      if (progress > 0.62 && state.currentStep % 90 === 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = 'rgba(24, 18, 46, 0.015)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.restore();
+      }
+
+
+/*
       const r = (zone === 'sun' || zone === 'crown' || zone === 'glow') ? h.randomRange(18, 46) : h.randomRange(10, 38);
       ctx.globalCompositeOperation = progress < 0.65 ? (h.rng() > 0.55 ? 'screen' : 'source-over') : (h.rng() > 0.3 ? 'source-over' : 'multiply');
       if (progress > 0.55 && state.currentStep % 45 === 0) {
@@ -43,7 +62,7 @@
         ctx.fillStyle = 'rgba(14, 12, 28, 0.06)';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.restore();
-      }
+      }*/
       for (let i = state.nodes.length - 1; i >= Math.max(0, state.nodes.length - 6); i--) {
         const o = state.nodes[i];
         if (Math.hypot(x - o.x, y - o.y) < 190 && h.rng() > 0.5) {

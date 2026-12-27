@@ -233,5 +233,79 @@
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
   });
+
+  // Farbenfrohes Motiv: Lampions am Wasser mit Reflexionen
+  registerMotif('carnival_lanterns', {
+    label: 'Lampions am Wasser (farbenfroh)',
+    zones: {
+      sky: ['#3a0ca3', '#7209b7', '#f72585', '#4cc9f0'],
+      lanterns: ['#ffbe0b', '#fb5607', '#ff006e', '#ffea00'],
+      water: ['#03045e', '#0077b6', '#00b4d8', '#48cae4'],
+      reflection: ['#ffbe0b', '#f72585', '#00f5d4', '#fb5607']
+    },
+    buildMask(maskCtx, canvas, state, randomRange) {
+      const waterY = canvas.height * 0.62;
+      state.ridgeContours = [];
+
+      maskCtx.globalCompositeOperation = 'source-over';
+      maskCtx.fillStyle = '#000'; // sky
+      maskCtx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Wasserzone (Gruen)
+      maskCtx.fillStyle = '#0f0';
+      maskCtx.fillRect(0, waterY, canvas.width, canvas.height - waterY);
+
+      // Lampions ueber dem Wasser (Rot) & Spiegelungen darunter (Blau)
+      const count = 9;
+      for (let i = 0; i < count; i++) {
+        const lx = canvas.width * (0.1 + i * 0.1 + randomRange(-0.02, 0.02));
+        const ly = waterY - randomRange(55, 220);
+        const r = randomRange(28, 56);
+
+        maskCtx.fillStyle = '#f00';
+        maskCtx.beginPath();
+        maskCtx.arc(lx, ly, r, 0, Math.PI * 2);
+        maskCtx.fill();
+
+        maskCtx.fillStyle = '#00f';
+        maskCtx.fillRect(lx - r * 0.65, waterY + 8, r * 1.3, canvas.height - waterY - 8);
+      }
+    },
+    getZone(d) {
+      if (d[0] > 128) return 'lanterns';
+      if (d[2] > 128) return 'reflection';
+      if (d[1] > 128) return 'water';
+      return 'sky';
+    },
+    paintBg(ctx, canvas) {
+      // Kraeftige Buehne statt gedecktem Grau
+      const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      g.addColorStop(0, '#160b3d');
+      g.addColorStop(0.45, '#7b1fa2');
+      g.addColorStop(0.72, '#e91e63');
+      g.addColorStop(1, '#023e8a');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    },
+    finishAccent(ctx, recipe) {
+      // Sanfte Lichtpunkte zum Schluss (nur im v2-Atelier)
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      for (let i = 0; i < 18; i++) {
+        const x = (i * 73 + 90) % ctx.canvas.width;
+        const y = 90 + ((i * 59) % 340);
+        const grad = ctx.createRadialGradient(x, y, 2, x, y, 42);
+        grad.addColorStop(0, 'rgba(255, 234, 0, 0.35)');
+        grad.addColorStop(1, 'rgba(255, 0, 110, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(x, y, 42, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  });
+  
+  
 })();
 
