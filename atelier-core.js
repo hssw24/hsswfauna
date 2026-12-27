@@ -415,6 +415,40 @@ function paintBackground() {
   } else if (chosen === 'dark') ctx.fillStyle = '#090b10';
   else if (chosen === 'indigo') ctx.fillStyle = '#0d1b36';
   else if (chosen === 'burgundy') ctx.fillStyle = '#240b18';
+  else if (chosen === 'gemini') {
+  // Sanfter Grund aus hellem Violett, Rose, Aprikose, Orange, Gelb & Gruen
+  const baseGrad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+  baseGrad.addColorStop(0.0, '#ddd6fe'); // Helles Violett
+  baseGrad.addColorStop(0.24, '#fbcfe8'); // Rose
+  baseGrad.addColorStop(0.5, '#fed7aa'); // Aprikose
+  baseGrad.addColorStop(0.76, '#fde68a'); // Gelb
+  baseGrad.addColorStop(1.0, '#bbf7d0'); // Gruen
+  ctx.fillStyle = baseGrad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Weiche Farb-Wolken fuer Tiefe ohne Unruhe
+  const clouds = [
+    { x: canvas.width * 0.18, y: canvas.height * 0.25, r: 340, c: 'rgba(251, 146, 60, 0.28)' }, // Orange
+    { x: canvas.width * 0.78, y: canvas.height * 0.22, r: 360, c: 'rgba(196, 181, 253, 0.30)' }, // Violett
+    { x: canvas.width * 0.55, y: canvas.height * 0.78, r: 420, c: 'rgba(134, 239, 172, 0.28)' }, // Gruen
+    { x: canvas.width * 0.32, y: canvas.height * 0.72, r: 300, c: 'rgba(244, 114, 182, 0.22)' }  // Rose
+  ];
+
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  for (const cl of clouds) {
+    const g = ctx.createRadialGradient(cl.x, cl.y, 20, cl.x, cl.y, cl.r);
+    g.addColorStop(0, cl.c);
+    g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cl.x, cl.y, cl.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+  return;
+}
+
   else ctx.fillStyle = '#efe9dc';
 
   ctx.fillRect(0, 0, canvas.width, canvas.height);
