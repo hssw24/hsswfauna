@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Atelier Randomia – Modular</title>
   <style>
+    /* Farbvariablen fuer die dunkle Atelier-Oberflaeche */
     :root {
       --bg: #111318;
       --panel: #1b1f27;
@@ -13,7 +14,11 @@
       --accent: #38bdf8;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
       font-family: system-ui, -apple-system, sans-serif;
@@ -27,13 +32,25 @@
       gap: 14px;
     }
 
-    h1 { font-size: 1.4rem; font-weight: 600; letter-spacing: 0.03em; }
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
 
-    .controls, .recipe-panel {
+    /* Haupt-Steuerleiste und Rezept-Bereich */
+    .controls,
+    .recipe-panel,
+    .gallery-section {
       width: 100%;
       max-width: 1040px;
       border-radius: 12px;
       padding: 14px 16px;
+    }
+
+    .controls {
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
@@ -41,14 +58,14 @@
       justify-content: space-between;
     }
 
-    .controls {
-      background: var(--panel);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
     .recipe-panel {
       background: #161a22;
       border: 1px dashed rgba(56, 189, 248, 0.35);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: flex-end;
+      justify-content: space-between;
     }
 
     .recipe-title {
@@ -75,7 +92,9 @@
       letter-spacing: 0.05em;
     }
 
-    select, input[type="range"], input[type="number"] {
+    select,
+    input[type="range"],
+    input[type="number"] {
       background: #10131a;
       color: var(--text);
       border: 1px solid rgba(255, 255, 255, 0.15);
@@ -84,10 +103,21 @@
       font-size: 0.9rem;
     }
 
-    .seed-row { display: flex; gap: 6px; }
-    .seed-row input { width: 100%; min-width: 90px; }
+    .seed-row {
+      display: flex;
+      gap: 6px;
+    }
 
-    .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+    .seed-row input {
+      width: 100%;
+      min-width: 90px;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
 
     button {
       background: #283040;
@@ -100,10 +130,21 @@
       cursor: pointer;
     }
 
-    button:hover { background: #364156; }
-    button.primary { background: var(--accent); color: #09111a; font-weight: 600; }
-    button.primary:hover { background: #7dd3fc; }
+    button:hover {
+      background: #364156;
+    }
 
+    button.primary {
+      background: var(--accent);
+      color: #09111a;
+      font-weight: 600;
+    }
+
+    button.primary:hover {
+      background: #7dd3fc;
+    }
+
+    /* Zeichenflaeche */
     .canvas-wrapper {
       width: 100%;
       max-width: 1040px;
@@ -114,8 +155,13 @@
       border: 1px solid rgba(255, 255, 255, 0.12);
     }
 
-    canvas { display: block; width: 100%; height: auto; }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
 
+    /* Fortschrittsleiste */
     .status-bar {
       width: 100%;
       max-width: 1040px;
@@ -142,14 +188,11 @@
       background: linear-gradient(90deg, #38bdf8, #f472b6, #facc15);
       transition: width 0.2s linear;
     }
-    
+
+    /* Favoritengalerie */
     .gallery-section {
-      width: 100%;
-      max-width: 1040px;
       background: var(--panel);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      padding: 14px 16px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -176,7 +219,7 @@
 
     .gallery-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       gap: 12px;
     }
 
@@ -222,13 +265,13 @@
       padding: 5px 8px;
       font-size: 0.76rem;
     }
-
   </style>
 </head>
 <body>
 
   <h1>Atelier Randomia</h1>
 
+  <!-- Sofort-Einstellungen & Aktionen -->
   <div class="controls">
     <div class="control-group">
       <label for="engineSelect">Engine-Version</label>
@@ -276,6 +319,17 @@
       </select>
     </div>
 
+    <div class="buttons">
+      <button id="startBtn" class="primary">Neues Werk starten</button>
+      <button id="pauseBtn">Pause</button>
+      <button id="saveBtn">Als PNG speichern</button>
+      <button id="shareLinkBtn" type="button">Link teilen</button>
+      <button id="sharePngBtn" type="button">PNG teilen</button>
+      <button id="favoriteBtn" type="button">In Galerie merken</button>
+    </div>
+  </div>
+
+  <!-- Rezept-Parameter: greifen erst beim naechsten "Neues Werk starten" -->
   <div class="recipe-panel">
     <div class="recipe-title">Rezept für die nächste Generierung (wirkt ab dem nächsten Start)</div>
 
@@ -295,6 +349,11 @@
     </div>
 
     <div class="control-group">
+      <label for="boostRange">Farbrausch: <span id="boostLabel">1.35x</span></label>
+      <input type="range" id="boostRange" min="1" max="1.8" step="0.05" value="1.35" />
+    </div>
+
+    <div class="control-group">
       <label for="seedInput">Seed (Unikat-Code)</label>
       <div class="seed-row">
         <input type="number" id="seedInput" value="20261221" />
@@ -303,28 +362,22 @@
     </div>
   </div>
 
+  <!-- Leinwand -->
   <div class="canvas-wrapper">
     <canvas id="artCanvas" width="1280" height="720"></canvas>
   </div>
 
+  <!-- Status & Fortschritt -->
   <div class="status-bar">
     <span id="statusText">Bereit – wähle Engine, Stil, Motiv und starte.</span>
     <div class="progress-track">
       <div class="progress-fill" id="progressFill"></div>
     </div>
     <span id="percentText">0 %</span>
-
   </div>
 
-    <div class="buttons">
-      <button id="startBtn" class="primary">Neues Werk starten</button>
-      <button id="pauseBtn">Pause</button>
-      <button id="saveBtn">Als PNG speichern</button>
-      <button id="shareLinkBtn" type="button">Link teilen</button>
-      <button id="sharePngBtn" type="button">PNG teilen</button>
-      <button id="favoriteBtn" type="button">In Galerie merken</button>
-    </div>
-      <section class="gallery-section" aria-label="Favoritengalerie">
+  <!-- Lokale Favoritengalerie -->
+  <section class="gallery-section" aria-label="Favoritengalerie">
     <div class="gallery-header">
       <h2>Favoritengalerie <span id="galleryCount">(0)</span></h2>
       <div class="gallery-actions">
@@ -337,14 +390,17 @@
     <div id="galleryGrid" class="gallery-grid"></div>
   </section>
 
+  <!-- Reihenfolge wichtig: Core zuerst, dann die Packs -->
+  <script src="./atelier-core.js" onerror="document.getElementById('statusText').textContent='Fehler: atelier-core.js nicht gefunden.'"></script>
+  <script src="./styles-pack.js" onerror="document.getElementById('statusText').textContent='Fehler: styles-pack.js nicht gefunden.'"></script>
+  <script src="./motifs-pack.js" onerror="document.getElementById('statusText').textContent='Fehler: motifs-pack.js nicht gefunden.'"></script>
+  <script src="./banksy-pack.js" onerror="document.getElementById('statusText').textContent='Hinweis: banksy-pack.js nicht gefunden.'"></script>
 
-  <!-- Reihenfolge wichtig: Core zuerst, dann Packs -->
+  <!-- Reihenfolge wichtig: Core zuerst, dann die Packs 
   <script src="./atelier-core.js"></script>
-  <script src="./atelier-styles-pack.js"></script>
-  <script src="./atelier-motifs-pack.js"></script>
-  <script src="./atelier-banksy-pack.js"></script>
-  
-  
+  <script src="./styles-pack.js"></script>
+  <script src="./motifs-pack.js"></script>
+  <script src="./banksy-pack.js"></script>-->
 </body>
 </html>
 

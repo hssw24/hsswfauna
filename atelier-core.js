@@ -1,26 +1,20 @@
 // =====================================================
 // 1. ZENTRALER VARIABLEN-BLOCK
 // =====================================================
-const GALLERY_STORAGE_KEY = 'atelier_gallery_v1';
-const GALLERY_MAX_ITEMS = 24;
-
 const canvas = document.getElementById('artCanvas');
 const ctx = canvas.getContext('2d');
 
+// Unsichtbares Masken-Canvas fuer Zonen-Farben in v2
 const maskCanvas = document.createElement('canvas');
 maskCanvas.width = canvas.width;
 maskCanvas.height = canvas.height;
 const maskCtx = maskCanvas.getContext('2d', { willReadFrequently: true });
 
-const ui = {
-  favoriteBtn: document.getElementById('favoriteBtn'),
-  exportGalleryBtn: document.getElementById('exportGalleryBtn'),
-  importGalleryBtn: document.getElementById('importGalleryBtn'),
-  importGalleryFile: document.getElementById('importGalleryFile'),
-  clearGalleryBtn: document.getElementById('clearGalleryBtn'),
-  galleryGrid: document.getElementById('galleryGrid'),
-  galleryCount: document.getElementById('galleryCount'),
+const GALLERY_STORAGE_KEY = 'atelier_gallery_v1';
+const GALLERY_MAX_ITEMS = 24;
 
+// Alle UI-Elemente gesammelt an einer Stelle
+const ui = {
   engine: document.getElementById('engineSelect'),
   style: document.getElementById('styleSelect'),
   motif: document.getElementById('motifSelect'),
@@ -34,6 +28,8 @@ const ui = {
   densityLabel: document.getElementById('densityLabel'),
   contrast: document.getElementById('contrastRange'),
   contrastLabel: document.getElementById('contrastLabel'),
+  boost: document.getElementById('boostRange'),
+  boostLabel: document.getElementById('boostLabel'),
   seed: document.getElementById('seedInput'),
   randomSeedBtn: document.getElementById('randomSeedBtn'),
   startBtn: document.getElementById('startBtn'),
@@ -41,14 +37,23 @@ const ui = {
   saveBtn: document.getElementById('saveBtn'),
   shareLinkBtn: document.getElementById('shareLinkBtn'),
   sharePngBtn: document.getElementById('sharePngBtn'),
+  favoriteBtn: document.getElementById('favoriteBtn'),
+  exportGalleryBtn: document.getElementById('exportGalleryBtn'),
+  importGalleryBtn: document.getElementById('importGalleryBtn'),
+  importGalleryFile: document.getElementById('importGalleryFile'),
+  clearGalleryBtn: document.getElementById('clearGalleryBtn'),
+  galleryGrid: document.getElementById('galleryGrid'),
+  galleryCount: document.getElementById('galleryCount'),
   status: document.getElementById('statusText'),
   progressFill: document.getElementById('progressFill'),
   percentText: document.getElementById('percentText')
 };
 
+// Globale Register fuer Stile und Motive (werden von den Packs befuellt)
 window.ATELIER_STYLES = window.ATELIER_STYLES || {};
 window.ATELIER_MOTIFS = window.ATELIER_MOTIFS || {};
 
+// Aktives Rezept (wird erst beim naechsten Start aus der UI uebernommen)
 let activeRecipe = {
   engine: 'v2',
   style: 'molekuel',
@@ -58,6 +63,7 @@ let activeRecipe = {
   motifWeight: 0.9,
   density: 1.0,
   contrast: 1.0,
+  colorBoost: 1.35,
   seed: 20261221
 };
 
@@ -71,19 +77,67 @@ let lastTimestamp = 0;
 let targetDurationMs = 3 * 60 * 1000;
 let stepAccumulator = 0;
 let finishAccentDone = false;
+let galleryItems = [];
 
 const state = {
   nodes: [],
   vortices: [],
   ridgeContours: [],
   birchTrunks: [],
+  bricks: [],
+  wallCracks: [],
+  stencilBlocks: [],
   currentStep: 0,
   totalSteps: 1200
 };
 
 // =====================================================
-// 2. PLUGIN-REGISTRIERUNG & PRNG
+// 2. PLUGIN-REGISTRIERUNG, PRNG & FARB-BOOST
 // =====================================================
+function rebuildStyleSelect() {
+  if (!ui.style) return;
+  const previous = ui.style.value;
+  ui.style.innerHTML = '';
+
+  const entries = Object.entries(window.ATELIER_STYLES);
+  for (const [id, def] of entries) {
+    const opt = document.createElement('option');
+    opt.value = id;
+    opt.textContent = (def && def.label) || id;
+    ui.style.appendChild(opt);
+  }
+
+  if (previous && window.ATELIER_STYLES[previous]) {
+    ui.style.value = previous;
+  } else if (window.ATELIER_STYLES.molekuel) {
+    ui.style.value = 'molekuel';
+  }
+}
+
+function rebuildMotifSelect() {
+  if (!ui.motif) return;
+  const previous = ui.motif.value;
+  ui.motif.innerHTML = '';
+
+  // "Frei (ohne Motiv)" immer als erste Option behalten
+  const freeOpt = document.createElement('option');
+  freeOpt.value = 'none';
+  freeOpt.textContent = 'Frei (ohne Motiv)';
+  ui.motif.appendChild(freeOpt);
+
+  for (const [id, def] of Object.entries(window.ATELIER_MOTIFS)) {
+    if (id === 'none') continue;
+    const opt = document.createElement('option');
+    opt.value = id;
+    opt.textContent = (def && def.label) || id;
+    ui.motif.appendChild(opt);
+  }
+
+  if (previous && (previous === 'none' || window.ATELIER_MOTIFS[previous])) {
+    ui.motif.value = previous;
+  }
+}
+
 function createMulberry32(seed) {
   let a = seed >>> 0;
   return function () {
@@ -99,14 +153,35 @@ function randomRange(min, max) {
   return rng() * (max - min) + min;
 }
 
+// Schiebt RGB-Werte vom Grauwert weg, damit Farben kraeftiger wirken
+function boostHexColor(hex, boost = 1.0) {
+  let r = parseInt(hex.slice(1, 3), 16);
+  let g = parseInt(hex.slice(3, 5), 16);
+  let b = parseInt(hex.slice(5, 7), 16);
+
+  if (boost > 1) {
+    const avg = (r + g + b) / 3;
+    const factor = (boost - 1) * 0.85;
+    r = Math.max(0, Math.min(255, Math.round(r + (r - avg) * factor)));
+    g = Math.max(0, Math.min(255, Math.round(g + (g - avg) * factor)));
+    b = Math.max(0, Math.min(255, Math.round(b + (b - avg) * factor)));
+  }
+
+  return { r, g, b };
+}
+
 function pickFrom(list, alpha = 1) {
   const hex = list[Math.floor(rng() * list.length)];
   const finalAlpha = Math.max(0.02, Math.min(1, alpha * activeRecipe.contrast));
-  if (finalAlpha >= 1) return hex;
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return `rgba(${r}, ${g}, ${b}, ${finalAlpha.toFixed(3)})`;
+  const boost = activeRecipe.colorBoost || 1.0;
+
+  if (typeof hex === 'string' && hex.startsWith('#') && hex.length === 7) {
+    const { r, g, b } = boostHexColor(hex, boost);
+    if (finalAlpha >= 1 && boost <= 1) return hex;
+    return `rgba(${r}, ${g}, ${b}, ${finalAlpha.toFixed(3)})`;
+  }
+
+  return hex;
 }
 
 function getZoneAt(x, y) {
@@ -122,6 +197,7 @@ function getZoneAt(x, y) {
 function randomColor(alpha = 1, zone = null) {
   const styleDef = window.ATELIER_STYLES[activeRecipe.style];
   const palette = styleDef ? styleDef.palette : ['#38bdf8', '#f472b6'];
+
   if (activeRecipe.engine === 'v2' && activeRecipe.motif !== 'none') {
     const motifDef = window.ATELIER_MOTIFS[activeRecipe.motif];
     const zoneColors = motifDef && motifDef.zones && motifDef.zones[zone];
@@ -132,6 +208,7 @@ function randomColor(alpha = 1, zone = null) {
   return pickFrom(palette, alpha);
 }
 
+// Oeffentliche API fuer styles-pack.js, motifs-pack.js und banksy-pack.js
 window.AtelierCore = {
   canvas,
   ctx,
@@ -141,56 +218,48 @@ window.AtelierCore = {
   randomRange,
   randomColor,
   getZoneAt,
+  rebuildStyleSelect,
+  rebuildMotifSelect,
   registerStyle(id, def) {
     window.ATELIER_STYLES[id] = def;
-    if (ui.style && ![...ui.style.options].some((o) => o.value === id)) {
-      const opt = document.createElement('option');
-      opt.value = id;
-      opt.textContent = def.label || id;
-      ui.style.appendChild(opt);
-    }
+    rebuildStyleSelect();
   },
   registerMotif(id, def) {
     window.ATELIER_MOTIFS[id] = def;
-    if (ui.motif && ![...ui.motif.options].some((o) => o.value === id)) {
-      const opt = document.createElement('option');
-      opt.value = id;
-      opt.textContent = def.label || id;
-      ui.motif.appendChild(opt);
-    }
+    rebuildMotifSelect();
   }
 };
 
 // =====================================================
-// 3. AUFBAU, LOOP & TEILEN
+// 3. REZEPT-LESEN, TEILEN & HINTERGRUND
 // =====================================================
 function readCurrentUiRecipe() {
   return {
     engine: ui.engine.value,
-    style: ui.style.value,
-    motif: ui.motif.value,
+    style: ui.style.value || 'molekuel',
+    motif: ui.motif.value || 'none',
     bgMode: ui.bgMode.value,
     duration: parseInt(ui.duration.value, 10) || 3,
     motifWeight: parseFloat(ui.motifWeight.value),
     density: parseFloat(ui.density.value),
     contrast: parseFloat(ui.contrast.value),
+    colorBoost: parseFloat(ui.boost.value),
     seed: parseInt(ui.seed.value, 10) || 1
   };
 }
 
-function buildShareUrl() {
-  // Teilt den aktiven Lauf (falls bereits gestartet), sonst die aktuelle UI-Auswahl
-  const r = currentStep > 0 ? activeRecipe : readCurrentUiRecipe();
+function buildShareUrlForRecipe(recipe) {
   const url = new URL(window.location.href);
-  url.searchParams.set('engine', r.engine);
-  url.searchParams.set('style', r.style);
-  url.searchParams.set('motif', r.motif);
-  url.searchParams.set('bg', r.bgMode);
-  url.searchParams.set('duration', String(r.duration));
-  url.searchParams.set('weight', String(r.motifWeight));
-  url.searchParams.set('density', String(r.density));
-  url.searchParams.set('contrast', String(r.contrast));
-  url.searchParams.set('seed', String(r.seed));
+  url.searchParams.set('engine', recipe.engine);
+  url.searchParams.set('style', recipe.style);
+  url.searchParams.set('motif', recipe.motif);
+  url.searchParams.set('bg', recipe.bgMode);
+  url.searchParams.set('duration', String(recipe.duration));
+  url.searchParams.set('weight', String(recipe.motifWeight));
+  url.searchParams.set('density', String(recipe.density));
+  url.searchParams.set('contrast', String(recipe.contrast));
+  url.searchParams.set('boost', String(recipe.colorBoost ?? 1.35));
+  url.searchParams.set('seed', String(recipe.seed));
   return url.toString();
 }
 
@@ -209,8 +278,8 @@ async function copyFallback(text) {
 }
 
 async function shareRecipeLink() {
-  const shareUrl = buildShareUrl();
   const r = currentStep > 0 ? activeRecipe : readCurrentUiRecipe();
+  const shareUrl = buildShareUrlForRecipe(r);
   const title = `Atelier Randomia – ${r.style} (Seed ${r.seed})`;
 
   try {
@@ -220,9 +289,7 @@ async function shareRecipeLink() {
       return;
     }
     const copied = await copyFallback(shareUrl);
-    ui.status.textContent = copied
-      ? 'Link mit Seed & Parametern kopiert.'
-      : `Link: ${shareUrl}`;
+    ui.status.textContent = copied ? 'Link mit Seed & Parametern kopiert.' : `Link: ${shareUrl}`;
   } catch (err) {
     if (err && err.name === 'AbortError') return;
     const copied = await copyFallback(shareUrl).catch(() => false);
@@ -247,7 +314,6 @@ async function shareCurrentPng() {
       return;
     }
     const file = new File([blob], filename, { type: 'image/png' });
-
     try {
       if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
         await navigator.share({
@@ -263,7 +329,7 @@ async function shareCurrentPng() {
     } catch (err) {
       if (err && err.name === 'AbortError') return;
       downloadPngFallback(filename);
-      ui.status.textContent = 'Teilen abgebrochen/fehlgeschlagen – PNG heruntergeladen.';
+      ui.status.textContent = 'Teilen abgebrochen – PNG heruntergeladen.';
     }
   }, 'image/png');
 }
@@ -293,169 +359,9 @@ function paintBackground() {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 }
 
-function setupCanvas() {
-  activeRecipe = readCurrentUiRecipe();
-  rng = createMulberry32(activeRecipe.seed);
-  targetDurationMs = activeRecipe.duration * 60 * 1000;
-
-  const styleDef = window.ATELIER_STYLES[activeRecipe.style] || {};
-  const baseSteps = styleDef.baseSteps || 1200;
-  totalSteps = Math.max(200, Math.round(baseSteps * activeRecipe.density));
-
-  currentStep = 0;
-  stepAccumulator = 0;
-  finishAccentDone = false;
-  state.nodes = [];
-  state.vortices = [];
-  state.ridgeContours = [];
-  state.birchTrunks = [];
-  state.currentStep = 0;
-  state.totalSteps = totalSteps;
-
-  const motifDef = window.ATELIER_MOTIFS[activeRecipe.motif];
-  if (activeRecipe.engine === 'v2' && motifDef && typeof motifDef.buildMask === 'function') {
-    motifDef.buildMask(maskCtx, canvas, state, randomRange);
-  }
-
-  paintBackground();
-  if (typeof styleDef.onSetup === 'function') {
-    styleDef.onSetup(activeRecipe, state, randomRange);
-  }
-}
-
-function loop(timestamp) {
-  if (!isRunning || isPaused) return;
-  if (!lastTimestamp) lastTimestamp = timestamp;
-  const delta = timestamp - lastTimestamp;
-  lastTimestamp = timestamp;
-
-  const speed = parseInt(ui.speed.value, 10);
-  stepAccumulator += (delta * speed) / (targetDurationMs / totalSteps);
-  const stepsToDraw = Math.floor(stepAccumulator);
-  stepAccumulator -= stepsToDraw;
-
-  const styleDef = window.ATELIER_STYLES[activeRecipe.style];
-  const motifDef = window.ATELIER_MOTIFS[activeRecipe.motif];
-
-  for (let i = 0; i < stepsToDraw && currentStep < totalSteps; i++) {
-    const progress = currentStep / totalSteps;
-    state.currentStep = currentStep;
-    if (styleDef && typeof styleDef.step === 'function') {
-      styleDef.step(ctx, canvas, activeRecipe, state, progress, {
-        randomRange,
-        randomColor,
-        getZoneAt,
-        rng
-      });
-    }
-    currentStep++;
-    if (progress >= 0.92 && !finishAccentDone && activeRecipe.engine === 'v2' && motifDef && typeof motifDef.finishAccent === 'function') {
-      finishAccentDone = true;
-      motifDef.finishAccent(ctx, activeRecipe, state);
-    }
-  }
-
-  const pct = Math.min(100, (currentStep / totalSteps) * 100);
-  ui.progressFill.style.width = `${pct.toFixed(1)}%`;
-  ui.percentText.textContent = `${Math.round(pct)} %`;
-
-  if (currentStep >= totalSteps) {
-    if (!finishAccentDone && activeRecipe.engine === 'v2' && motifDef && typeof motifDef.finishAccent === 'function') {
-      finishAccentDone = true;
-      motifDef.finishAccent(ctx, activeRecipe, state);
-    }
-    isRunning = false;
-    ui.status.textContent = `Fertig! Seed ${activeRecipe.seed} (${activeRecipe.engine}).`;
-    return;
-  }
-
-  ui.status.textContent = `${activeRecipe.engine.toUpperCase()} · Seed ${activeRecipe.seed} · ${currentStep}/${totalSteps}`;
-  animationId = requestAnimationFrame(loop);
-}
-
-function syncLabelsFromUi() {
-  ui.durationLabel.textContent = ui.duration.value;
-  ui.motifWeightLabel.textContent = Number(ui.motifWeight.value).toFixed(2);
-  ui.densityLabel.textContent = `${Number(ui.density.value).toFixed(1)}x`;
-  ui.contrastLabel.textContent = `${Number(ui.contrast.value).toFixed(1)}x`;
-}
-
-function applyUrlParams() {
-  const p = new URLSearchParams(window.location.search);
-  if (p.get('engine')) ui.engine.value = p.get('engine');
-  if (p.get('style') && window.ATELIER_STYLES[p.get('style')]) ui.style.value = p.get('style');
-  if (p.get('motif') && window.ATELIER_MOTIFS[p.get('motif')]) ui.motif.value = p.get('motif');
-  if (p.get('bg')) ui.bgMode.value = p.get('bg');
-  if (p.get('duration')) ui.duration.value = p.get('duration');
-  if (p.get('weight')) ui.motifWeight.value = p.get('weight');
-  if (p.get('density')) ui.density.value = p.get('density');
-  if (p.get('contrast')) ui.contrast.value = p.get('contrast');
-  if (p.get('seed')) ui.seed.value = p.get('seed');
-  syncLabelsFromUi();
-}
-
-ui.duration.addEventListener('input', syncLabelsFromUi);
-ui.motifWeight.addEventListener('input', syncLabelsFromUi);
-ui.density.addEventListener('input', syncLabelsFromUi);
-ui.contrast.addEventListener('input', syncLabelsFromUi);
-ui.randomSeedBtn.addEventListener('click', () => { ui.seed.value = Math.floor(Math.random() * 90000000) + 10000000; });
-
-ui.startBtn.addEventListener('click', () => {
-  if (animationId) cancelAnimationFrame(animationId);
-  setupCanvas();
-  isRunning = true;
-  isPaused = false;
-  ui.pauseBtn.textContent = 'Pause';
-  lastTimestamp = 0;
-  animationId = requestAnimationFrame(loop);
-});
-
-ui.pauseBtn.addEventListener('click', () => {
-  if (!isRunning) return;
-  isPaused = !isPaused;
-  ui.pauseBtn.textContent = isPaused ? 'Weiter' : 'Pause';
-  if (!isPaused) {
-    lastTimestamp = 0;
-    animationId = requestAnimationFrame(loop);
-  } else {
-    ui.status.textContent = 'Pausiert.';
-  }
-});
-
-ui.saveBtn.addEventListener('click', () => {
-  const r = currentStep > 0 ? activeRecipe : readCurrentUiRecipe();
-  downloadPngFallback(`atelier-${r.engine}-${r.style}-${r.seed}.png`);
-});
-
-ui.shareLinkBtn.addEventListener('click', shareRecipeLink);
-ui.sharePngBtn.addEventListener('click', shareCurrentPng);
-
-window.addEventListener('DOMContentLoaded', applyUrlParams);
-
-ui.favoriteBtn.addEventListener('click', addCurrentToGallery);
-ui.exportGalleryBtn.addEventListener('click', exportGalleryJson);
-ui.importGalleryBtn.addEventListener('click', () => ui.importGalleryFile.click());
-ui.importGalleryFile.addEventListener('change', (e) => {
-  const file = e.target.files && e.target.files[0];
-  if (file) importGalleryJsonFile(file);
-  e.target.value = '';
-});
-ui.clearGalleryBtn.addEventListener('click', () => {
-  galleryItems = [];
-  saveGallery();
-  renderGallery();
-  ui.status.textContent = 'Galerie geleert.';
-});
-
-window.addEventListener('DOMContentLoaded', () => {
-  applyUrlParams();
-  galleryItems = loadGallery();
-  renderGallery();
-});
-
-
-let galleryItems = [];
-
+// =====================================================
+// 4. GALERIE (LOCALSTORAGE + JSON EXPORT/IMPORT)
+// =====================================================
 function loadGallery() {
   try {
     const raw = localStorage.getItem(GALLERY_STORAGE_KEY);
@@ -473,7 +379,6 @@ function saveGallery() {
     localStorage.setItem(GALLERY_STORAGE_KEY, JSON.stringify(galleryItems));
     return true;
   } catch (err) {
-    // Bei Quota-Limit ältestes Thumbnail entfernen und erneut versuchen
     try {
       galleryItems = galleryItems.slice(0, Math.max(1, galleryItems.length - 1));
       localStorage.setItem(GALLERY_STORAGE_KEY, JSON.stringify(galleryItems));
@@ -497,28 +402,17 @@ function createThumbnailDataUrl() {
 function applyRecipeToUi(recipe) {
   if (recipe.engine) ui.engine.value = recipe.engine;
   if (recipe.style && window.ATELIER_STYLES[recipe.style]) ui.style.value = recipe.style;
-  if (recipe.motif && window.ATELIER_MOTIFS[recipe.motif]) ui.motif.value = recipe.motif;
+  if (recipe.motif && (recipe.motif === 'none' || window.ATELIER_MOTIFS[recipe.motif])) {
+    ui.motif.value = recipe.motif;
+  }
   if (recipe.bgMode) ui.bgMode.value = recipe.bgMode;
   if (recipe.duration) ui.duration.value = String(recipe.duration);
   if (typeof recipe.motifWeight === 'number') ui.motifWeight.value = String(recipe.motifWeight);
   if (typeof recipe.density === 'number') ui.density.value = String(recipe.density);
   if (typeof recipe.contrast === 'number') ui.contrast.value = String(recipe.contrast);
+  if (typeof recipe.colorBoost === 'number') ui.boost.value = String(recipe.colorBoost);
   if (recipe.seed) ui.seed.value = String(recipe.seed);
   syncLabelsFromUi();
-}
-
-function buildShareUrlForRecipe(recipe) {
-  const url = new URL(window.location.href);
-  url.searchParams.set('engine', recipe.engine);
-  url.searchParams.set('style', recipe.style);
-  url.searchParams.set('motif', recipe.motif);
-  url.searchParams.set('bg', recipe.bgMode);
-  url.searchParams.set('duration', String(recipe.duration));
-  url.searchParams.set('weight', String(recipe.motifWeight));
-  url.searchParams.set('density', String(recipe.density));
-  url.searchParams.set('contrast', String(recipe.contrast));
-  url.searchParams.set('seed', String(recipe.seed));
-  return url.toString();
 }
 
 function renderGallery() {
@@ -533,6 +427,10 @@ function renderGallery() {
   for (const item of galleryItems) {
     const r = item.recipe || {};
     const styleLabel = (window.ATELIER_STYLES[r.style] && window.ATELIER_STYLES[r.style].label) || r.style;
+    const motifName = r.motif && r.motif !== 'none'
+      ? ((window.ATELIER_MOTIFS[r.motif] && window.ATELIER_MOTIFS[r.motif].label) || r.motif)
+      : 'Ohne Motiv';
+
     const card = document.createElement('article');
     card.className = 'gallery-card';
 
@@ -541,27 +439,15 @@ function renderGallery() {
     img.alt = `${styleLabel} – Seed ${r.seed}`;
     card.appendChild(img);
 
-    const engineLabel = (r.engine || 'v2').toUpperCase();
-    const motifName = r.motif && r.motif !== 'none'
-      ? ((window.ATELIER_MOTIFS[r.motif] && window.ATELIER_MOTIFS[r.motif].label) || r.motif)
-      : 'Ohne Motiv';
-    const bgLabel = r.bgMode || 'auto';
-    const durationVal = Number(r.duration ?? 3);
-    const weightVal = Number(r.motifWeight ?? 0.9).toFixed(2);
-    const densityVal = Number(r.density ?? 1).toFixed(1);
-    const contrastVal = Number(r.contrast ?? 1).toFixed(1);
-    const seedVal = r.seed ?? '–';
-
     const meta = document.createElement('div');
     meta.className = 'gallery-meta';
     meta.innerHTML = `
       <strong>${styleLabel}</strong>
-      <span>${engineLabel} · ${motifName} · BG: ${bgLabel}</span>
-      <span>Dauer: ${durationVal} Min. · Gewicht: ${weightVal}</span>
-      <span>Dichte: ${densityVal}x · Kontrast: ${contrastVal}x</span>
-      <span>Seed: ${seedVal}</span>
+      <span>${(r.engine || 'v2').toUpperCase()} · ${motifName} · BG: ${r.bgMode || 'auto'}</span>
+      <span>Dauer: ${Number(r.duration ?? 3)} Min. · Gewicht: ${Number(r.motifWeight ?? 0.9).toFixed(2)}</span>
+      <span>Dichte: ${Number(r.density ?? 1).toFixed(1)}x · Kontrast: ${Number(r.contrast ?? 1).toFixed(1)}x</span>
+      <span>Farbrausch: ${Number(r.colorBoost ?? 1.35).toFixed(2)}x · Seed: ${r.seed ?? '–'}</span>
     `;
-
     card.appendChild(meta);
 
     const actions = document.createElement('div');
@@ -645,12 +531,14 @@ function importGalleryJsonFile(file) {
       const incoming = Array.isArray(data.items) ? data.items : Array.isArray(data) ? data : [];
       const valid = incoming.filter((x) => x && x.recipe && x.recipe.style);
       if (valid.length === 0) {
-        ui.status.textContent = 'Keine gültigen Galerie-Einträge in der JSON-Datei gefunden.';
+        ui.status.textContent = 'Keine gültigen Galerie-Einträge gefunden.';
         return;
       }
       const existingIds = new Set(galleryItems.map((x) => x.id));
       const merged = valid.map((x) => ({
-        id: existingIds.has(x.id) ? `${Date.now()}-${Math.random().toString(36).slice(2, 7)}` : (x.id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`),
+        id: existingIds.has(x.id)
+          ? `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+          : (x.id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`),
         savedAt: x.savedAt || new Date().toISOString(),
         thumb: typeof x.thumb === 'string' ? x.thumb : '',
         recipe: x.recipe
@@ -660,9 +548,182 @@ function importGalleryJsonFile(file) {
       renderGallery();
       ui.status.textContent = `${merged.length} Favoriten importiert.`;
     } catch (err) {
-      ui.status.textContent = 'JSON-Import fehlgeschlagen (ungültiges Format).';
+      ui.status.textContent = 'JSON-Import fehlgeschlagen.';
     }
   };
   reader.readAsText(file);
 }
+
+// =====================================================
+// 5. START, LOOP & EVENTS
+// =====================================================
+function setupCanvas() {
+  activeRecipe = readCurrentUiRecipe();
+  rng = createMulberry32(activeRecipe.seed);
+  targetDurationMs = activeRecipe.duration * 60 * 1000;
+
+  const styleDef = window.ATELIER_STYLES[activeRecipe.style] || {};
+  const baseSteps = styleDef.baseSteps || 1200;
+  totalSteps = Math.max(200, Math.round(baseSteps * activeRecipe.density));
+
+  currentStep = 0;
+  stepAccumulator = 0;
+  finishAccentDone = false;
+  state.nodes = [];
+  state.vortices = [];
+  state.ridgeContours = [];
+  state.birchTrunks = [];
+  state.bricks = [];
+  state.wallCracks = [];
+  state.stencilBlocks = [];
+  state.currentStep = 0;
+  state.totalSteps = totalSteps;
+
+  const motifDef = window.ATELIER_MOTIFS[activeRecipe.motif];
+  if (activeRecipe.engine === 'v2' && motifDef && typeof motifDef.buildMask === 'function') {
+    motifDef.buildMask(maskCtx, canvas, state, randomRange);
+  }
+
+  paintBackground();
+  if (typeof styleDef.onSetup === 'function') {
+    styleDef.onSetup(activeRecipe, state, randomRange);
+  }
+}
+
+function loop(timestamp) {
+  if (!isRunning || isPaused) return;
+  if (!lastTimestamp) lastTimestamp = timestamp;
+  const delta = timestamp - lastTimestamp;
+  lastTimestamp = timestamp;
+
+  const speed = parseInt(ui.speed.value, 10);
+  stepAccumulator += (delta * speed) / (targetDurationMs / totalSteps);
+  const stepsToDraw = Math.floor(stepAccumulator);
+  stepAccumulator -= stepsToDraw;
+
+  const styleDef = window.ATELIER_STYLES[activeRecipe.style];
+  const motifDef = window.ATELIER_MOTIFS[activeRecipe.motif];
+
+  for (let i = 0; i < stepsToDraw && currentStep < totalSteps; i++) {
+    const progress = currentStep / totalSteps;
+    state.currentStep = currentStep;
+    if (styleDef && typeof styleDef.step === 'function') {
+      styleDef.step(ctx, canvas, activeRecipe, state, progress, {
+        randomRange,
+        randomColor,
+        getZoneAt,
+        rng
+      });
+    }
+    currentStep++;
+    if (progress >= 0.92 && !finishAccentDone && activeRecipe.engine === 'v2' && motifDef && typeof motifDef.finishAccent === 'function') {
+      finishAccentDone = true;
+      motifDef.finishAccent(ctx, activeRecipe, state);
+    }
+  }
+
+  const pct = Math.min(100, (currentStep / totalSteps) * 100);
+  ui.progressFill.style.width = `${pct.toFixed(1)}%`;
+  ui.percentText.textContent = `${Math.round(pct)} %`;
+
+  if (currentStep >= totalSteps) {
+    if (!finishAccentDone && activeRecipe.engine === 'v2' && motifDef && typeof motifDef.finishAccent === 'function') {
+      finishAccentDone = true;
+      motifDef.finishAccent(ctx, activeRecipe, state);
+    }
+    isRunning = false;
+    ui.status.textContent = `Fertig! Seed ${activeRecipe.seed} (${activeRecipe.engine}).`;
+    return;
+  }
+
+  ui.status.textContent = `${activeRecipe.engine.toUpperCase()} · Seed ${activeRecipe.seed} · Boost ${activeRecipe.colorBoost.toFixed(2)}x · ${currentStep}/${totalSteps}`;
+  animationId = requestAnimationFrame(loop);
+}
+
+function syncLabelsFromUi() {
+  ui.durationLabel.textContent = ui.duration.value;
+  ui.motifWeightLabel.textContent = Number(ui.motifWeight.value).toFixed(2);
+  ui.densityLabel.textContent = `${Number(ui.density.value).toFixed(1)}x`;
+  ui.contrastLabel.textContent = `${Number(ui.contrast.value).toFixed(1)}x`;
+  ui.boostLabel.textContent = `${Number(ui.boost.value).toFixed(2)}x`;
+}
+
+function applyUrlParams() {
+  const p = new URLSearchParams(window.location.search);
+  if (p.get('engine')) ui.engine.value = p.get('engine');
+  if (p.get('style') && window.ATELIER_STYLES[p.get('style')]) ui.style.value = p.get('style');
+  if (p.get('motif') && (p.get('motif') === 'none' || window.ATELIER_MOTIFS[p.get('motif')])) {
+    ui.motif.value = p.get('motif');
+  }
+  if (p.get('bg')) ui.bgMode.value = p.get('bg');
+  if (p.get('duration')) ui.duration.value = p.get('duration');
+  if (p.get('weight')) ui.motifWeight.value = p.get('weight');
+  if (p.get('density')) ui.density.value = p.get('density');
+  if (p.get('contrast')) ui.contrast.value = p.get('contrast');
+  if (p.get('boost')) ui.boost.value = p.get('boost');
+  if (p.get('seed')) ui.seed.value = p.get('seed');
+  syncLabelsFromUi();
+}
+
+ui.duration.addEventListener('input', syncLabelsFromUi);
+ui.motifWeight.addEventListener('input', syncLabelsFromUi);
+ui.density.addEventListener('input', syncLabelsFromUi);
+ui.contrast.addEventListener('input', syncLabelsFromUi);
+ui.boost.addEventListener('input', syncLabelsFromUi);
+
+ui.randomSeedBtn.addEventListener('click', () => {
+  ui.seed.value = Math.floor(Math.random() * 90000000) + 10000000;
+});
+
+ui.startBtn.addEventListener('click', () => {
+  if (animationId) cancelAnimationFrame(animationId);
+  setupCanvas();
+  isRunning = true;
+  isPaused = false;
+  ui.pauseBtn.textContent = 'Pause';
+  lastTimestamp = 0;
+  animationId = requestAnimationFrame(loop);
+});
+
+ui.pauseBtn.addEventListener('click', () => {
+  if (!isRunning) return;
+  isPaused = !isPaused;
+  ui.pauseBtn.textContent = isPaused ? 'Weiter' : 'Pause';
+  if (!isPaused) {
+    lastTimestamp = 0;
+    animationId = requestAnimationFrame(loop);
+  } else {
+    ui.status.textContent = 'Pausiert.';
+  }
+});
+
+ui.saveBtn.addEventListener('click', () => {
+  const r = currentStep > 0 ? activeRecipe : readCurrentUiRecipe();
+  downloadPngFallback(`atelier-${r.engine}-${r.style}-${r.seed}.png`);
+});
+
+ui.shareLinkBtn.addEventListener('click', shareRecipeLink);
+ui.sharePngBtn.addEventListener('click', shareCurrentPng);
+ui.favoriteBtn.addEventListener('click', addCurrentToGallery);
+ui.exportGalleryBtn.addEventListener('click', exportGalleryJson);
+ui.importGalleryBtn.addEventListener('click', () => ui.importGalleryFile.click());
+ui.importGalleryFile.addEventListener('change', (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (file) importGalleryJsonFile(file);
+  e.target.value = '';
+});
+ui.clearGalleryBtn.addEventListener('click', () => {
+  galleryItems = [];
+  saveGallery();
+  renderGallery();
+  ui.status.textContent = 'Galerie geleert.';
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  rebuildStyleSelect();
+  rebuildMotifSelect();
+  applyUrlParams();
+  galleryItems = loadGallery();
+  renderGallery();
+});
 
