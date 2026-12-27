@@ -138,11 +138,11 @@
           'rgba(15, 23, 42, 0.68)'
         );
       } else {
-        ctx.globalCompositeOperation = 'screen';
-        ctx.beginPath();
-        ctx.arc(0, 0, m.r * h.randomRange(0.35, 0.8), 0, Math.PI * 2);
-        ctx.fillStyle = h.randomColor(0.35, zone);
-        ctx.fill();
+//        ctx.globalCompositeOperation = 'screen';
+//        ctx.beginPath();
+ //       ctx.arc(0, 0, m.r * h.randomRange(0.35, 0.8), 0, Math.PI * 2);
+//        ctx.fillStyle = h.randomColor(0.35, zone);
+ //       ctx.fill();
       }
       ctx.restore();
     }
