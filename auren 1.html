@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Herzen – Verschachtelte Auren (Atelier)</title>
+  <style>
+    :root {
+      --bg: #111318;
+      --panel: #1b1f27;
+      --panel-2: #151922;
+      --text: #e8ecf2;
+      --muted: #9aa4b2;
+      --accent: #fb7185;
+      --accent-2: #f472b6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      gap: 14px;
+    }
+
+    header {
+      width: 100%;
+      max-width: 1080px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    h1 { font-size: 1.35rem; font-weight: 650; letter-spacing: 0.02em; }
+    .subtitle { font-size: 0.85rem; color: var(--muted); }
+
+    .controls,
+    .recipe-panel,
+    .style-panel,
+    .gallery-section {
+      width: 100%;
+      max-width: 1080px;
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .controls {
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .recipe-panel {
+      background: var(--panel-2);
+      border: 1px dashed rgba(251, 113, 133, 0.42);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .style-panel {
+      background: var(--panel);
+      border: 1px solid rgba(244, 114, 182, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-title {
+      grid-column: 1 / -1;
+      font-size: 0.78rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .style-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .palette-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .swatch-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #10131a;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    input[type="color"] {
+      width: 32px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 120px;
+    }
+
+    label {
+      font-size: 0.73rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    select,
+    input[type="range"],
+    input[type="number"] {
+      background: #10131a;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.88rem;
+      width: 100%;
+    }
+
+    .seed-row { display: flex; gap: 6px; }
+
+    .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    button {
+      background: #283040;
+      color: var(--text);
+      border: none;
+      border-radius: 8px;
+      padding: 9px 13px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    button:hover { background: #364156; }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #140910;
+      font-weight: 700;
+    }
+
+    button.small { padding: 5px 9px; font-size: 0.78rem; }
+
+    .canvas-wrapper {
+      width: 100%;
+      max-width: 1080px;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    canvas { display: block; width: 100%; height: auto; }
+
+    .status-bar {
+      width: 100%;
+      max-width: 1080px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .progress-track {
+      flex: 1;
+      min-width: 180px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #fb7185, #fdba74, #fde047, #c4b5fd);
+      transition: width 0.2s linear;
+    }
+
+    .gallery-section {
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .gallery-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .gallery-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 12px;
+    }
+
+    .gallery-card {
+      background: #12161e;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .gallery-card img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+      background: #000;
+    }
+
+    .gallery-meta {
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .gallery-meta strong { color: var(--text); font-size: 0.85rem; }
+
+    .gallery-card-actions {
+      padding: 0 10px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Herzen – Verschachtelte Auren</h1>
+    <span class="subtitle">Eigenständige Atelier-App · alle Aura-Parameter live konfigurierbar</span>
+  </header>
+
+  <!-- Sofort-Steuerung & Teilen -->
+  <section class="controls" aria-label="Steuerung">
+    <div class="control-group">
+      <label for="engineSelect">Engine</label>
+      <select id="engineSelect">
+        <option value="v2" selected>v2: Atelier (Phasen &amp; Zonen)</option>
+        <option value="v1">v1: Roh &amp; Licht-Rausch</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="bgModeSelect">Hintergrund</label>
+      <select id="bgModeSelect">
+        <option value="auto" selected>Passend (Dunkel-Aura)</option>
+        <option value="gemini">Gemini-Farbwiese</option>
+        <option value="dark">Tiefschwarz</option>
+        <option value="indigo">Indigo-Nacht</option>
+        <option value="cobalt">Kobaltblau</option>
+        <option value="burgundy">Weinrot</option>
+        <option value="saffron">Safran-Ocker</option>
+        <option value="paper">Warmes Pergament</option>
+        <option value="random">Zufall</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="durationRange">Dauer: <span id="durationLabel">3</span> Min.</label>
+      <input type="range" id="durationRange" min="1" max="10" value="3" />
+    </div>
+
+    <div class="control-group">
+      <label for="speedSelect">Zeitraffer</label>
+      <select id="speedSelect">
+        <option value="1">1x (Echtzeit)</option>
+        <option value="5">5x (Schnell)</option>
+        <option value="20" selected>20x (Turbo)</option>
+      </select>
+    </div>
+
+    <div class="buttons">
+      <button id="startBtn" class="primary" type="button">Neues Werk starten</button>
+      <button id="pauseBtn" type="button">Pause</button>
+      <button id="saveBtn" type="button">PNG speichern</button>
+      <button id="shareLinkBtn" type="button">Link teilen</button>
+      <button id="sharePngBtn" type="button">PNG teilen</button>
+      <button id="favoriteBtn" type="button">In Galerie merken</button>
+    </div>
+  </section>
+
+  <!-- Rezept-Parameter (wirken ab dem naechsten Start) -->
+  <section class="recipe-panel" aria-label="Rezept-Parameter">
+    <div class="panel-title">Rezept für die nächste Generierung</div>
+
+    <div class="control-group">
+      <label for="motifWeightRange">Zonen-Fokus: <span id="motifWeightLabel">0.85</span></label>
+      <input type="range" id="motifWeightRange" min="0" max="1" step="0.05" value="0.85" />
+    </div>
+
+    <div class="control-group">
+      <label for="densityRange">Ring-Dichte: <span id="densityLabel">1.0x</span></label>
+      <input type="range" id="densityRange" min="0.5" max="2" step="0.1" value="1.0" />
+    </div>
+
+    <div class="control-group">
+      <label for="contrastRange">Kontrast: <span id="contrastLabel">1.0x</span></label>
+      <input type="range" id="contrastRange" min="0.6" max="1.6" step="0.1" value="1.0" />
+    </div>
+
+    <div class="control-group">
+      <label for="boostRange">Farbrausch: <span id="boostLabel">1.20x</span></label>
+      <input type="range" id="boostRange" min="1" max="1.8" step="0.05" value="1.20" />
+    </div>
+
+    <div class="control-group">
+      <label for="seedInput">Seed</label>
+      <div class="seed-row">
+        <input type="number" id="seedInput" value="20261228" />
+        <button type="button" id="randomSeedBtn" class="small">Würfel</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Alle Parameter aus hearts_nested_aura -->
+  <section class="style-panel" aria-label="Stil-Parameter Verschachtelte Auren">
+    <div class="panel-title">
+      <span>Stil-Parameter: Herzen – Verschachtelte Auren</span>
+      <div class="buttons">
+        <button type="button" id="resetAuraBtn" class="small">Aura-Werte zurücksetzen</button>
+        <button type="button" id="resetPaletteBtn" class="small">Palette zurücksetzen</button>
+      </div>
+    </div>
+
+    <div class="style-grid">
+      <div class="control-group">
+        <label for="c1xRange">Herz 1 X: <span id="c1xLabel">370</span></label>
+        <input type="range" id="c1xRange" min="120" max="1160" step="5" value="370" />
+      </div>
+      <div class="control-group">
+        <label for="c1yRange">Herz 1 Y: <span id="c1yLabel">365</span></label>
+        <input type="range" id="c1yRange" min="100" max="620" step="5" value="365" />
+      </div>
+      <div class="control-group">
+        <label for="c1rRange">Herz 1 Max: <span id="c1rLabel">215</span></label>
+        <input type="range" id="c1rRange" min="80" max="360" step="5" value="215" />
+      </div>
+      <div class="control-group">
+        <label for="c2xRange">Herz 2 X: <span id="c2xLabel">910</span></label>
+        <input type="range" id="c2xRange" min="120" max="1160" step="5" value="910" />
+      </div>
+      <div class="control-group">
+        <label for="c2yRange">Herz 2 Y: <span id="c2yLabel">360</span></label>
+        <input type="range" id="c2yRange" min="100" max="620" step="5" value="360" />
+      </div>
+      <div class="control-group">
+        <label for="c2rRange">Herz 2 Max: <span id="c2rLabel">210</span></label>
+        <input type="range" id="c2rRange" min="80" max="360" step="5" value="210" />
+      </div>
+    </div>
+
+    <div class="style-grid">
+      <div class="control-group">
+        <label for="ringCountRange">Ringe: <span id="ringCountLabel">9</span></label>
+        <input type="range" id="ringCountRange" min="3" max="18" step="1" value="9" />
+      </div>
+      <div class="control-group">
+        <label for="sizeScaleRange">Größen-Skala: <span id="sizeScaleLabel">1.00</span></label>
+        <input type="range" id="sizeScaleRange" min="0.5" max="1.6" step="0.05" value="1.0" />
+      </div>
+      <div class="control-group">
+        <label for="jitterRange">Jitter: <span id="jitterLabel">14</span></label>
+        <input type="range" id="jitterRange" min="0" max="60" step="1" value="14" />
+      </div>
+      <div class="control-group">
+        <label for="tiltRange">Neigung: <span id="tiltLabel">0.12</span></label>
+        <input type="range" id="tiltRange" min="0" max="0.6" step="0.02" value="0.12" />
+      </div>
+      <div class="control-group">
+        <label for="screenThreshRange">Screen ab: <span id="screenThreshLabel">0.65</span></label>
+        <input type="range" id="screenThreshRange" min="0.3" max="1.0" step="0.05" value="0.65" />
+      </div>
+      <div class="control-group">
+        <label for="fillThreshRange">Füllung ab: <span id="fillThreshLabel">0.72</span></label>
+        <input type="range" id="fillThreshRange" min="0.3" max="1.0" step="0.05" value="0.72" />
+      </div>
+      <div class="control-group">
+        <label for="outlineAlphaRange">Kontur-Alpha: <span id="outlineAlphaLabel">0.55</span></label>
+        <input type="range" id="outlineAlphaRange" min="0" max="1" step="0.05" value="0.55" />
+      </div>
+      <div class="control-group">
+        <label for="fillAlphaRange">Füll-Alpha: <span id="fillAlphaLabel">0.22</span></label>
+        <input type="range" id="fillAlphaRange" min="0.05" max="0.7" step="0.02" value="0.22" />
+      </div>
+    </div>
+
+    <div class="palette-row" id="paletteRow" aria-label="Herz-Farbpalette"></div>
+  </section>
+
+  <!-- Leinwand -->
+  <div class="canvas-wrapper">
+    <canvas id="artCanvas" width="1280" height="720"></canvas>
+  </div>
+
+  <!-- Status -->
+  <div class="status-bar">
+    <span id="statusText">Bereit – passe Parameter an und starte das nächste Werk.</span>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <span id="percentText">0 %</span>
+  </div>
+
+  <!-- Lokale Favoritengalerie -->
+  <section class="gallery-section" aria-label="Favoritengalerie">
+    <div class="gallery-header">
+      <h2>Favoritengalerie <span id="galleryCount">(0)</span></h2>
+      <div class="gallery-actions">
+        <button id="exportGalleryBtn" type="button">JSON Export</button>
+        <button id="importGalleryBtn" type="button">JSON Import</button>
+        <button id="clearGalleryBtn" type="button">Leeren</button>
+        <input id="importGalleryFile" type="file" accept="application/json" hidden />
+      </div>
+    </div>
+    <div id="galleryGrid" class="gallery-grid"></div>
+  </section>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'atelier_herzen_auren_gallery_v1';
+      const DEFAULT_PALETTE = [
+        '#fb7185', '#f472b6', '#f43f5e', '#fdba74',
+        '#fde047', '#c4b5fd', '#86efac'
+      ];
+      const DEFAULT_AURA = {
+        c1x: 370, c1y: 365, c1r: 215,
+        c2x: 910, c2y: 360, c2r: 210,
+        ringCount: 9, sizeScale: 1.0, jitter: 14, tilt: 0.12,
+        screenThresh: 0.65, fillThresh: 0.72,
+        outlineAlpha: 0.55, fillAlpha: 0.22
+      };
+
+      const canvas = document.getElementById('artCanvas');
+      const ctx = canvas.getContext('2d');
+      let palette = DEFAULT_PALETTE.slice();
+      let galleryItems = [];
+      let activeRecipe = null;
+      let runState = null;
+      let rafId = null;
+      let lastFrameTime = 0;
+      let paused = false;
+
+      const el = (id) => document.getElementById(id);
+
+      // PRNG (Mulberry32) fuer reproduzierbare Seeds
+      function createRng(seed) {
+        let a = (Number(seed) || 1) >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // HSL-basierter Farbrausch (boostHexColor-Prinzip)
+      function boostHexColor(hex, boost) {
+        const clean = hex.replace('#', '');
+        const r = parseInt(clean.slice(0, 2), 16) / 255;
+        const g = parseInt(clean.slice(2, 4), 16) / 255;
+        const b = parseInt(clean.slice(4, 6), 16) / 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        let h = 0, s = 0;
+        const l = (max + min) / 2;
+        if (max !== min) {
+          const d = max - min;
+          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+          switch (max) {
+            case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+            case g: h = (b - r) / d + 2; break;
+            case b: h = (r - g) / d + 4; break;
+          }
+          h /= 6;
+        }
+        s = Math.min(1, s * boost);
+        const hue2rgb = (p, q, t) => {
+          if (t < 0) t += 1;
+          if (t > 1) t -= 1;
+          if (t < 1 / 6) return p + (q - p) * 6 * t;
+          if (t < 1 / 2) return q;
+          if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+          return p;
+        };
+        const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+        const p = 2 * l - q;
+        return [
+          Math.round(hue2rgb(p, q, h + 1 / 3) * 255),
+          Math.round(hue2rgb(p, q, h) * 255),
+          Math.round(hue2rgb(p, q, h - 1 / 3) * 255)
+        ];
+      }
+
+      function colorWithAlpha(hex, alpha, boost, contrast) {
+        const [r, g, b] = boostHexColor(hex, boost);
+        const a = Math.max(0, Math.min(1, alpha * contrast));
+        return `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`;
+      }
+
+      function readAuraParams() {
+        return {
+          c1x: Number(el('c1xRange').value),
+          c1y: Number(el('c1yRange').value),
+          c1r: Number(el('c1rRange').value),
+          c2x: Number(el('c2xRange').value),
+          c2y: Number(el('c2yRange').value),
+          c2r: Number(el('c2rRange').value),
+          ringCount: Number(el('ringCountRange').value),
+          sizeScale: Number(el('sizeScaleRange').value),
+          jitter: Number(el('jitterRange').value),
+          tilt: Number(el('tiltRange').value),
+          screenThresh: Number(el('screenThreshRange').value),
+          fillThresh: Number(el('fillThreshRange').value),
+          outlineAlpha: Number(el('outlineAlphaRange').value),
+          fillAlpha: Number(el('fillAlphaRange').value)
+        };
+      }
+
+      function applyAuraParams(params) {
+        const merged = Object.assign({}, DEFAULT_AURA, params || {});
+        for (const [k, v] of Object.entries(merged)) {
+          const input = el(`${k}Range`);
+          const label = el(`${k}Label`);
+          if (input) input.value = v;
+          if (label) {
+            label.textContent = Number.isInteger(v) ? String(v) : Number(v).toFixed(2);
+          }
+        }
+      }
+
+      function renderPaletteInputs() {
+        const row = el('paletteRow');
+        row.innerHTML = '';
+        palette.forEach((hex, idx) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'swatch-item';
+          const picker = document.createElement('input');
+          picker.type = 'color';
+          picker.value = hex;
+          picker.addEventListener('input', () => {
+            palette[idx] = picker.value;
+          });
+          const txt = document.createElement('span');
+          txt.textContent = `F${idx + 1}`;
+          wrap.append(picker, txt);
+          row.appendChild(wrap);
+        });
+      }
+
+      function readRecipe() {
+        let bgMode = el('bgModeSelect').value;
+        if (bgMode === 'random') {
+          const opts = ['auto', 'gemini', 'dark', 'indigo', 'cobalt', 'burgundy', 'saffron', 'paper'];
+          bgMode = opts[Math.floor(Math.random() * opts.length)];
+        }
+        return {
+          engine: el('engineSelect').value,
+          bgMode,
+          durationMin: Number(el('durationRange').value),
+          motifWeight: Number(el('motifWeightRange').value),
+          density: Number(el('densityRange').value),
+          contrast: Number(el('contrastRange').value),
+          boost: Number(el('boostRange').value),
+          seed: Number(el('seedInput').value) || 1,
+          aura: readAuraParams(),
+       
+          palette: palette.slice()
+        };
+      }
+
+      function paintBackground(chosen) {
+        if (chosen === 'gemini') {
+          const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+          g.addColorStop(0.0, '#ddd6fe');
+          g.addColorStop(0.24, '#fbcfe8');
+          g.addColorStop(0.5, '#fed7aa');
+          g.addColorStop(0.76, '#fde68a');
+          g.addColorStop(1.0, '#bbf7d0');
+          ctx.fillStyle = g;
+        } else if (chosen === 'dark') ctx.fillStyle = '#090b10';
+        else if (chosen === 'indigo') ctx.fillStyle = '#0d1b36';
+        else if (chosen === 'cobalt') ctx.fillStyle = '#071e6b';
+        else if (chosen === 'burgundy') ctx.fillStyle = '#240b18';
+        else if (chosen === 'saffron') ctx.fillStyle = '#d97706';
+        else if (chosen === 'paper') ctx.fillStyle = '#efe9dc';
+        else ctx.fillStyle = '#171124';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      function traceHeartPath(size) {
+        ctx.beginPath();
+        ctx.moveTo(0, size * 0.35);
+        ctx.bezierCurveTo(-size * 0.95, -size * 0.35, -size * 0.55, -size * 1.05, 0, -size * 0.42);
+        ctx.bezierCurveTo(size * 0.55, -size * 1.05, size * 0.95, -size * 0.35, 0, size * 0.35);
+        ctx.closePath();
+      }
+
+      function stepNestedAura(recipe, state, progress) {
+        const rng = state.rng;
+        const a = recipe.aura;
+        const pal = recipe.palette;
+        const rr = (min, max) => min + rng() * (max - min);
+
+        const centers = state.centers;
+        const center = rng() < recipe.motifWeight
+          ? centers[Math.floor(rng() * centers.length)]
+          : { x: rr(140, canvas.width - 140), y: rr(120, canvas.height - 120), maxSize: rr(150, 260) };
+
+        const ringIdx = Math.floor(rng() * a.ringCount);
+        const rawSize = (center.maxSize / a.ringCount) * (ringIdx + 0.65) * (0.75 + progress * 0.45);
+        const size = rawSize * a.sizeScale;
+
+        const hex = pal[Math.floor(rng() * pal.length)];
+        const useScreen = recipe.engine === 'v2'
+          ? progress > a.screenThresh
+          : rng() < 0.35;
+
+        ctx.save();
+        ctx.translate(center.x + rr(-a.jitter, a.jitter), center.y + rr(-a.jitter, a.jitter));
+        ctx.rotate(rr(-a.tilt, a.tilt));
+        ctx.globalCompositeOperation = useScreen ? 'screen' : 'source-over';
+
+        traceHeartPath(size);
+        if (progress < a.fillThresh) {
+          ctx.strokeStyle = `rgba(18, 10, 26, ${a.outlineAlpha})`;
+          ctx.lineWidth = recipe.engine === 'v2' ? 6 : 4.5;
+          ctx.stroke();
+
+          ctx.strokeStyle = colorWithAlpha(hex, 0.55, recipe.boost, recipe.contrast);
+          ctx.lineWidth = 3.2;
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = colorWithAlpha(hex, a.fillAlpha, recipe.boost, recipe.contrast);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function startNewWork(presetRecipe) {
+        if (rafId) cancelAnimationFrame(rafId);
+        activeRecipe = presetRecipe ? Object.assign({}, presetRecipe) : readRecipe();
+        if (Array.isArray(activeRecipe.palette) && activeRecipe.palette.length) {
+          palette = activeRecipe.palette.slice();
+          renderPaletteInputs();
+        }
+        applyAuraParams(activeRecipe.aura);
+
+        paintBackground(activeRecipe.bgMode);
+        const rng = createRng(activeRecipe.seed);
+        const rr = (min, max) => min + rng() * (max - min);
+        const a = activeRecipe.aura;
+
+        runState = {
+          rng,
+          elapsedSec: 0,
+          totalSec: activeRecipe.durationMin * 60,
+          totalSteps: Math.round(1350 * activeRecipe.density),
+          doneSteps: 0,
+          centers: [
+            { x: a.c1x + rr(-24, 24), y: a.c1y + rr(-20, 20), maxSize: a.c1r },
+            { x: a.c2x + rr(-24, 24), y: a.c2y + rr(-20, 20), maxSize: a.c2r }
+          ]
+        };
+        paused = false;
+        el('pauseBtn').textContent = 'Pause';
+        lastFrameTime = performance.now();
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function tick(now) {
+        if (!runState) return;
+        const dt = Math.min(0.25, (now - lastFrameTime) / 1000);
+        lastFrameTime = now;
+
+        if (!paused) {
+          const speed = Number(el('speedSelect').value) || 1;
+          runState.elapsedSec += dt * speed;
+          const progress = Math.min(1, runState.elapsedSec / runState.totalSec);
+          const targetSteps = Math.floor(progress * runState.totalSteps);
+
+          while (runState.doneSteps < targetSteps) {
+            stepNestedAura(activeRecipe, runState, progress);
+            runState.doneSteps++;
+          }
+
+          const pct = Math.round(progress * 100);
+          el('progressFill').style.width = `${pct}%`;
+          el('percentText').textContent = `${pct} %`;
+          el('statusText').textContent = progress >= 1
+            ? `Fertig · Seed ${activeRecipe.seed}`
+            : `Zeichne Aura-Herzen · Seed ${activeRecipe.seed} (${speed}x)`;
+
+          if (progress >= 1) {
+            rafId = null;
+            return;
+          }
+        }
+        rafId = requestAnimationFrame(tick);
+      }
+
+      // Galerie-Speicher mit defensivem Fallback
+      function loadGallery() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          galleryItems = Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          galleryItems = [];
+        }
+      }
+
+      function saveGallery() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(galleryItems));
+          return true;
+        } catch (err) {
+          try {
+            while (galleryItems.length > 1) {
+              galleryItems.pop();
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(galleryItems));
+              return true;
+            }
+          } catch (_) {}
+          return false;
+        }
+      }
+
+      function renderGallery() {
+        const grid = el('galleryGrid');
+        el('galleryCount').textContent = `(${galleryItems.length})`;
+        grid.innerHTML = '';
+
+        galleryItems.forEach((item, idx) => {
+          const card = document.createElement('article');
+          card.className = 'gallery-card';
+
+          const img = document.createElement('img');
+          img.src = item.imageData;
+          img.alt = `Seed ${item.recipe.seed}`;
+
+          const meta = document.createElement('div');
+          meta.className = 'gallery-meta';
+          meta.innerHTML = `<strong>Seed ${item.recipe.seed}</strong><span>Ringe: ${item.recipe.aura.ringCount} · ${item.recipe.bgMode}</span>`;
+
+          const actions = document.createElement('div');
+          actions.className = 'gallery-card-actions';
+
+          const loadBtn = document.createElement('button');
+          loadBtn.type = 'button';
+          loadBtn.className = 'small';
+          loadBtn.textContent = 'Rezept laden';
+          loadBtn.addEventListener('click', () => startNewWork(item.recipe));
+
+          const dlBtn = document.createElement('button');
+          dlBtn.type = 'button';
+          dlBtn.className = 'small';
+          dlBtn.textContent = 'PNG';
+          dlBtn.addEventListener('click', () => downloadDataUrl(item.imageData, `herzen-aura-${item.recipe.seed}.png`));
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'small';
+          delBtn.textContent = 'Löschen';
+          delBtn.addEventListener('click', () => {
+            galleryItems.splice(idx, 1);
+            saveGallery();
+            renderGallery();
+          });
+
+          actions.append(loadBtn, dlBtn, delBtn);
+          card.append(img, meta, actions);
+          grid.appendChild(card);
+        });
+      }
+
+      function downloadDataUrl(url, filename) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+      }
+
+      function buildShareUrl() {
+        const payload = encodeURIComponent(JSON.stringify(readRecipe()));
+        const url = new URL(window.location.href);
+        url.searchParams.set('recipe', payload);
+        return url.toString();
+      }
+
+      function bindRangeLabels() {
+        const pairs = [
+          ['durationRange', 'durationLabel', (v) => v],
+          ['motifWeightRange', 'motifWeightLabel', (v) => Number(v).toFixed(2)],
+          ['densityRange', 'densityLabel', (v) => `${Number(v).toFixed(1)}x`],
+          ['contrastRange', 'contrastLabel', (v) => `${Number(v).toFixed(1)}x`],
+          ['boostRange', 'boostLabel', (v) => `${Number(v).toFixed(2)}x`]
+        ];
+        pairs.forEach(([iId, lId, fmt]) => {
+          el(iId).addEventListener('input', () => { el(lId).textContent = fmt(el(iId).value); });
+        });
+        Object.keys(DEFAULT_AURA).forEach((k) => {
+          const inp = el(`${k}Range`);
+          const lbl = el(`${k}Label`);
+          if (inp && lbl) {
+            inp.addEventListener('input', () => {
+              const num = Number(inp.value);
+              lbl.textContent = Number.isInteger(num) ? String(num) : num.toFixed(2);
+            });
+          }
+        });
+      }
+
+      // Events
+      el('startBtn').addEventListener('click', () => startNewWork());
+      el('pauseBtn').addEventListener('click', () => {
+        paused = !paused;
+        el('pauseBtn').textContent = paused ? 'Weiter' : 'Pause';
+      });
+      el('randomSeedBtn').addEventListener('click', () => {
+        el('seedInput').value = String(Math.floor(100000 + Math.random() * 90000000));
+      });
+      el('resetAuraBtn').addEventListener('click', () => applyAuraParams(DEFAULT_AURA));
+      el('resetPaletteBtn').addEventListener('click', () => {
+        palette = DEFAULT_PALETTE.slice();
+        renderPaletteInputs();
+      });
+      el('saveBtn').addEventListener('click', () => {
+        const seed = activeRecipe ? activeRecipe.seed : el('seedInput').value;
+        downloadDataUrl(canvas.toDataURL('image/png'), `herzen-aura-${seed}.png`);
+      });
+      el('shareLinkBtn').addEventListener('click', async () => {
+        const shareUrl = buildShareUrl();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(shareUrl).catch(() => {});
+        }
+        el('statusText').textContent = `Share-Link bereit: ${shareUrl}`;
+      });
+      el('sharePngBtn').addEventListener('click', async () => {
+        const dataUrl = canvas.toDataURL('image/png');
+        if (navigator.share && navigator.canShare) {
+          const blob = await (await fetch(dataUrl)).blob();
+          const file = new File([blob], 'herzen-aura.png', { type: 'image/png' });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: 'Herzen – Verschachtelte Auren', files: [file] }).catch(() => {});
+            return;
+          }
+        }
+        downloadDataUrl(dataUrl, 'herzen-aura.png');
+      });
+      el('favoriteBtn').addEventListener('click', () => {
+        const recipe = activeRecipe ? Object.assign({}, activeRecipe) : readRecipe();
+        const thumb = document.createElement('canvas');
+        thumb.width = 480;
+        thumb.height = 270;
+        thumb.getContext('2d').drawImage(canvas, 0, 0, 480, 270);
+        galleryItems.unshift({
+          id: Date.now(),
+          recipe,
+          imageData: thumb.toDataURL('image/jpeg', 0.82)
+        });
+        saveGallery();
+        renderGallery();
+        el('statusText').textContent = `Seed ${recipe.seed} in der Galerie gespeichert.`;
+      });
+      el('clearGalleryBtn').addEventListener('click', () => {
+        galleryItems = [];
+        saveGallery();
+        renderGallery();
+      });
+      el('exportGalleryBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(galleryItems, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        downloadDataUrl(url, 'herzen-auren-galerie.json');
+        URL.revokeObjectURL(url);
+      });
+      el('importGalleryBtn').addEventListener('click', () => el('importGalleryFile').click());
+      el('importGalleryFile').addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          if (Array.isArray(parsed)) {
+            galleryItems = parsed.concat(galleryItems);
+            saveGallery();
+            renderGallery();
+          }
+        } catch (err) {
+          el('statusText').textContent = 'JSON-Import fehlgeschlagen.';
+        }
+        e.target.value = '';
+      });
+
+      // Init (inkl. optionalem ?recipe=... Link)
+      bindRangeLabels();
+      renderPaletteInputs();
+      loadGallery();
+      renderGallery();
+
+      let initialRecipe = null;
+      try {
+        const q = new URL(window.location.href).searchParams.get('recipe');
+        if (q) initialRecipe = JSON.parse(decodeURIComponent(q));
+      } catch (_) {}
+
+      startNewWork(initialRecipe);
+    })();
+  </script>
+</body>
+</html>
+
