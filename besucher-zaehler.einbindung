@@ -1,0 +1,9 @@
+<script
+  src="besucher-zaehler.js"
+  data-target="zaehler-anzeige"
+  data-namespace="hsswfauna"
+  data-key="startseite"
+  data-base-url="https://abacus.jasoncameron.dev"
+  data-author-param="ich_bin_der_autor"
+  data-author-secret="geheim123">
+</script>
