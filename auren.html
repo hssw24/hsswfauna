@@ -6,255 +6,82 @@
   <title>Herzen – Verschachtelte Auren (Atelier)</title>
   <style>
     :root {
-      --bg: #111318;
-      --panel: #1b1f27;
-      --panel-2: #151922;
-      --text: #e8ecf2;
-      --muted: #9aa4b2;
-      --accent: #fb7185;
-      --accent-2: #f472b6;
+      --bg: #111318; --panel: #1b1f27; --panel-2: #151922;
+      --text: #e8ecf2; --muted: #9aa4b2; --accent: #fb7185; --accent-2: #f472b6;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
       font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 16px;
-      gap: 14px;
+      background: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; padding: 16px; gap: 14px;
     }
-
-    header,
-    .controls,
-    .post-canvas-bar,
-    .recipe-panel,
-    .style-panel,
-    .canvas-wrapper,
-    .status-bar,
-    .gallery-section {
-      width: 100%;
-      max-width: 1080px;
+    header, .controls, .post-canvas-bar, .panel-toggle-row,
+    .recipe-panel, .style-panel, .canvas-wrapper, .status-bar, .gallery-section {
+      width: 100%; max-width: 1080px;
     }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    h1 { font-size: 1.35rem; font-weight: 650; letter-spacing: 0.02em; }
+    header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+    h1 { font-size: 1.35rem; font-weight: 650; }
     .subtitle { font-size: 0.85rem; color: var(--muted); }
-
-    .controls,
-    .post-canvas-bar,
-    .recipe-panel,
-    .style-panel,
-    .gallery-section {
-      border-radius: 12px;
-      padding: 14px 16px;
+    .controls, .post-canvas-bar, .recipe-panel, .style-panel, .gallery-section {
+      border-radius: 12px; padding: 14px 16px;
     }
-
-    .controls,
-    .post-canvas-bar {
-      background: var(--panel);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: flex-end;
-      justify-content: space-between;
+    .controls, .post-canvas-bar {
+      background: var(--panel); border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between;
     }
-
+    .panel-toggle-row {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    }
+    .is-collapsed { display: none !important; }
     .recipe-panel {
-      background: var(--panel-2);
-      border: 1px dashed rgba(251, 113, 133, 0.42);
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-      gap: 12px;
-      align-items: end;
+      background: var(--panel-2); border: 1px dashed rgba(251, 113, 133, 0.42);
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; align-items: end;
     }
-
     .style-panel {
-      background: var(--panel);
-      border: 1px solid rgba(244, 114, 182, 0.25);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      background: var(--panel); border: 1px solid rgba(244, 114, 182, 0.25);
+      display: flex; flex-direction: column; gap: 14px;
     }
-
     .panel-title {
-      grid-column: 1 / -1;
-      font-size: 0.78rem;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      font-weight: 700;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      grid-column: 1 / -1; font-size: 0.78rem; color: var(--accent);
+      text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
     }
-
-    .style-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
-      align-items: end;
-    }
-
+    .style-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; }
     .palette-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-
     .swatch-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: #10131a;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 8px;
-      padding: 5px 8px;
-      font-size: 0.78rem;
-      color: var(--muted);
+      display: flex; align-items: center; gap: 6px; background: #10131a;
+      border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 8px; padding: 5px 8px; font-size: 0.78rem; color: var(--muted);
     }
-
-    input[type="color"] {
-      width: 32px;
-      height: 24px;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-    }
-
+    input[type="color"] { width: 32px; height: 24px; border: none; background: transparent; cursor: pointer; }
     .control-group { display: flex; flex-direction: column; gap: 6px; min-width: 120px; }
-
-    label {
-      font-size: 0.73rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+    label { font-size: 0.73rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    select, input[type="range"], input[type="number"] {
+      background: #10131a; color: var(--text); border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px; padding: 7px 10px; font-size: 0.88rem; width: 100%;
     }
-
-    select,
-    input[type="range"],
-    input[type="number"] {
-      background: #10131a;
-      color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 0.88rem;
-      width: 100%;
-    }
-
     .seed-row { display: flex; gap: 6px; }
     .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-
     button {
-      background: #283040;
-      color: var(--text);
-      border: none;
-      border-radius: 8px;
-      padding: 9px 13px;
-      font-size: 0.88rem;
-      font-weight: 500;
-      cursor: pointer;
+      background: #283040; color: var(--text); border: none; border-radius: 8px;
+      padding: 9px 13px; font-size: 0.88rem; font-weight: 500; cursor: pointer;
     }
-
     button:hover { background: #364156; }
-
-    button.primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #140910;
-      font-weight: 700;
-    }
-
+    button.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #140910; font-weight: 700; }
     button.small { padding: 5px 9px; font-size: 0.78rem; }
-
     .canvas-wrapper {
-      background: #000;
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #000; border-radius: 12px; overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); border: 1px solid rgba(255, 255, 255, 0.12);
     }
-
     canvas { display: block; width: 100%; height: auto; }
-
-    .status-bar {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 0.85rem;
-      color: var(--muted);
-      flex-wrap: wrap;
-    }
-
-    .progress-track {
-      flex: 1;
-      min-width: 180px;
-      height: 8px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #fb7185, #fdba74, #fde047, #c4b5fd);
-      transition: width 0.2s linear;
-    }
-
-    .gallery-section {
-      background: var(--panel);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .gallery-header,
-    .gallery-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
-
-    .gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
-      gap: 12px;
-    }
-
-    .gallery-card {
-      background: #12161e;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 10px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .gallery-card img {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-      display: block;
-      background: #000;
-    }
-
-    .gallery-meta {
-      padding: 8px 10px;
-      font-size: 0.78rem;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
+    .status-bar { display: flex; align-items: center; gap: 12px; font-size: 0.85rem; color: var(--muted); flex-wrap: wrap; }
+    .progress-track { flex: 1; min-width: 180px; height: 8px; background: rgba(255, 255, 255, 0.08); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #fb7185, #fdba74, #fde047, #c4b5fd); transition: width 0.2s linear; }
+    .gallery-section { background: var(--panel); border: 1px solid rgba(255, 255, 255, 0.08); display: flex; flex-direction: column; gap: 12px; }
+    .gallery-header, .gallery-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 12px; }
+    .gallery-card { background: #12161e; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+    .gallery-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #000; }
+    .gallery-meta { padding: 8px 10px; font-size: 0.78rem; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
     .gallery-meta strong { color: var(--text); font-size: 0.85rem; }
     .gallery-card-actions { padding: 0 10px 10px; display: flex; flex-wrap: wrap; gap: 6px; }
   </style>
@@ -262,7 +89,7 @@
 <body>
   <header>
     <h1>Herzen – Verschachtelte Auren</h1>
-    <span class="subtitle">Eigenständige Atelier-App · Motive &amp; Aura-Parameter konfigurierbar</span>
+    <span class="subtitle">Eigenständige Atelier-App · ruhiger Start mit einblendbarem Feintuning</span>
   </header>
 
   <section class="controls" aria-label="Grundeinstellungen">
@@ -273,7 +100,6 @@
         <option value="v1">v1: Roh &amp; Licht-Rausch</option>
       </select>
     </div>
-
     <div class="control-group">
       <label for="motifSelect">Motiv (Haupt-App)</label>
       <select id="motifSelect">
@@ -285,7 +111,6 @@
         <option value="tree">Lebensbaum-Krone</option>
       </select>
     </div>
-
     <div class="control-group">
       <label for="bgModeSelect">Hintergrund &amp; Motiv-Licht</label>
       <select id="bgModeSelect">
@@ -303,26 +128,19 @@
         <option value="random">Zufall</option>
       </select>
     </div>
-
     <div class="control-group">
       <label for="durationRange">Dauer: <span id="durationLabel">3</span> Min.</label>
       <input type="range" id="durationRange" min="1" max="10" value="3" />
     </div>
   </section>
 
-  <div class="canvas-wrapper">
-    <canvas id="artCanvas" width="1280" height="720"></canvas>
-  </div>
-
+  <div class="canvas-wrapper"><canvas id="artCanvas" width="1280" height="720"></canvas></div>
   <div class="status-bar">
-    <span id="statusText">Bereit – passe Parameter an und starte das nächste Werk.</span>
-    <div class="progress-track">
-      <div class="progress-fill" id="progressFill"></div>
-    </div>
+    <span id="statusText">Bereit – starte ein Werk oder klappe Feintuning ein.</span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
     <span id="percentText">0 %</span>
   </div>
 
-  <!-- Seed, Zeitraffer und Werk-Buttons bewusst unter dem Bildaufbau -->
   <section class="post-canvas-bar" aria-label="Seed, Zeitraffer und Aktionen">
     <div class="control-group">
       <label for="speedSelect">Zeitraffer</label>
@@ -332,7 +150,6 @@
         <option value="20" selected>20x (Turbo)</option>
       </select>
     </div>
-
     <div class="control-group">
       <label for="seedInput">Seed</label>
       <div class="seed-row">
@@ -340,7 +157,6 @@
         <button type="button" id="randomSeedBtn" class="small">Würfel</button>
       </div>
     </div>
-
     <div class="buttons">
       <button id="startBtn" class="primary" type="button">Neues Werk starten</button>
       <button id="pauseBtn" type="button">Pause</button>
@@ -351,27 +167,25 @@
     </div>
   </section>
 
-  <section class="recipe-panel" aria-label="Rezept-Parameter">
+  <div class="panel-toggle-row">
+    <span class="subtitle">Feintuning (optional – auf dem Startbildschirm eingeklappt)</span>
+    <div class="buttons">
+      <button type="button" id="toggleRecipeBtn" class="small">Rezept einblenden</button>
+      <button type="button" id="toggleStyleBtn" class="small">Stil-Regler einblenden</button>
+    </div>
+  </div>
+
+  <section class="recipe-panel is-collapsed" id="recipePanel" aria-label="Rezept-Parameter">
     <div class="panel-title">Rezept für die nächste Generierung</div>
-    <div class="control-group">
-      <label for="motifWeightRange">Motiv-Stärke: <span id="motifWeightLabel">0.85</span></label>
-      <input type="range" id="motifWeightRange" min="0" max="1" step="0.05" value="0.85" />
-    </div>
-    <div class="control-group">
-      <label for="densityRange">Ring-Dichte: <span id="densityLabel">1.0x</span></label>
-      <input type="range" id="densityRange" min="0.5" max="2" step="0.1" value="1.0" />
-    </div>
-    <div class="control-group">
-      <label for="contrastRange">Kontrast: <span id="contrastLabel">1.0x</span></label>
-      <input type="range" id="contrastRange" min="0.6" max="1.6" step="0.1" value="1.0" />
-    </div>
-    <div class="control-group">
-      <label for="boostRange">Farbrausch: <span id="boostLabel">1.20x</span></label>
-      <input type="range" id="boostRange" min="1" max="1.8" step="0.05" value="1.20" />
-    </div>
+    <div class="control-group"><label for="baseStepsRange">Objekte (100 %): <span id="baseStepsLabel">1350</span></label><input type="range" id="baseStepsRange" min="400" max="4000" step="50" value="1350" /></div>
+    <div class="control-group"><label for="antiWhiteRange">Anti-Weiß-Schutz: <span id="antiWhiteLabel">0.65</span></label><input type="range" id="antiWhiteRange" min="0" max="1" step="0.05" value="0.65" /></div>
+    <div class="control-group"><label for="motifWeightRange">Motiv-Stärke: <span id="motifWeightLabel">0.85</span></label><input type="range" id="motifWeightRange" min="0" max="1" step="0.05" value="0.85" /></div>
+    <div class="control-group"><label for="densityRange">Ring-Dichte: <span id="densityLabel">1.0x</span></label><input type="range" id="densityRange" min="0.5" max="2" step="0.1" value="1.0" /></div>
+    <div class="control-group"><label for="contrastRange">Kontrast: <span id="contrastLabel">1.0x</span></label><input type="range" id="contrastRange" min="0.6" max="1.6" step="0.1" value="1.0" /></div>
+    <div class="control-group"><label for="boostRange">Farbrausch: <span id="boostLabel">1.20x</span></label><input type="range" id="boostRange" min="1" max="1.8" step="0.05" value="1.20" /></div>
   </section>
 
-  <section class="style-panel" aria-label="Stil-Parameter Verschachtelte Auren">
+  <section class="style-panel is-collapsed" id="stylePanel" aria-label="Stil-Parameter Verschachtelte Auren">
     <div class="panel-title">
       <span>Stil-Parameter: Herzen – Verschachtelte Auren</span>
       <div class="buttons">
@@ -379,7 +193,6 @@
         <button type="button" id="resetPaletteBtn" class="small">Palette zurücksetzen</button>
       </div>
     </div>
-
     <div class="style-grid">
       <div class="control-group"><label for="c1xRange">Herz 1 X: <span id="c1xLabel">370</span></label><input type="range" id="c1xRange" min="120" max="1160" step="5" value="370" /></div>
       <div class="control-group"><label for="c1yRange">Herz 1 Y: <span id="c1yLabel">365</span></label><input type="range" id="c1yRange" min="100" max="620" step="5" value="365" /></div>
@@ -388,7 +201,6 @@
       <div class="control-group"><label for="c2yRange">Herz 2 Y: <span id="c2yLabel">360</span></label><input type="range" id="c2yRange" min="100" max="620" step="5" value="360" /></div>
       <div class="control-group"><label for="c2rRange">Herz 2 Max: <span id="c2rLabel">210</span></label><input type="range" id="c2rRange" min="80" max="360" step="5" value="210" /></div>
     </div>
-
     <div class="style-grid">
       <div class="control-group"><label for="ringCountRange">Ringe: <span id="ringCountLabel">9</span></label><input type="range" id="ringCountRange" min="3" max="18" step="1" value="9" /></div>
       <div class="control-group"><label for="sizeScaleRange">Größen-Skala: <span id="sizeScaleLabel">1.00</span></label><input type="range" id="sizeScaleRange" min="0.5" max="1.6" step="0.05" value="1.0" /></div>
@@ -399,7 +211,6 @@
       <div class="control-group"><label for="outlineAlphaRange">Kontur-Alpha: <span id="outlineAlphaLabel">0.55</span></label><input type="range" id="outlineAlphaRange" min="0" max="1" step="0.05" value="0.55" /></div>
       <div class="control-group"><label for="fillAlphaRange">Füll-Alpha: <span id="fillAlphaLabel">0.22</span></label><input type="range" id="fillAlphaRange" min="0.05" max="0.7" step="0.02" value="0.22" /></div>
     </div>
-
     <div class="palette-row" id="paletteRow" aria-label="Herz-Farbpalette"></div>
   </section>
 
@@ -432,6 +243,7 @@
       let palette = DEFAULT_PALETTE.slice();
       let galleryItems = [], activeRecipe = null, runState = null, rafId = null, lastFrameTime = 0, paused = false;
       const el = (id) => document.getElementById(id);
+      const cloneRecipe = (r) => JSON.parse(JSON.stringify(r || {}));
 
       function createRng(seed) {
         let a = (Number(seed) || 1) >>> 0;
@@ -476,41 +288,12 @@
       }
 
       function buildMotifCenters(motif, aura, rr) {
-        if (motif === 'mandala') {
-          return [
-            { x: 640 + rr(-20, 20), y: 360 + rr(-20, 20), maxSize: aura.c1r * 1.15 },
-            { x: 300, y: 230, maxSize: aura.c2r * 0.65 },
-            { x: 980, y: 490, maxSize: aura.c2r * 0.65 }
-          ];
-        }
-        if (motif === 'lanterns') {
-          return [260, 510, 770, 1030].map((x, i) => ({
-            x: x + rr(-22, 22), y: (i % 2 === 0 ? 310 : 455) + rr(-18, 18), maxSize: aura.c1r * 0.72
-          }));
-        }
-        if (motif === 'waves') {
-          return [
-            { x: 320, y: 470, maxSize: aura.c1r * 0.9 },
-            { x: 640, y: 295, maxSize: aura.c1r * 0.8 },
-            { x: 960, y: 490, maxSize: aura.c2r * 0.9 }
-          ];
-        }
-        if (motif === 'skyline') {
-          return [
-            { x: 340, y: 430, maxSize: aura.c1r * 0.85 },
-            { x: 940, y: 410, maxSize: aura.c2r * 0.85 }
-          ];
-        }
-        if (motif === 'tree') {
-          return [
-            { x: 640 + rr(-15, 15), y: 270, maxSize: aura.c1r * 1.1 },
-            { x: 640, y: 495, maxSize: aura.c2r * 0.62 }
-          ];
-        }
-        return [
-          { x: aura.c1x + rr(-24, 24), y: aura.c1y + rr(-20, 20), maxSize: aura.c1r },
-          { x: aura.c2x + rr(-24, 24), y: aura.c2y + rr(-20, 20), maxSize: aura.c2r }
-        ];
+        if (motif === 'mandala') return [{ x: 640 + rr(-20, 20), y: 360 + rr(-20, 20), maxSize: aura.c1r * 1.15 }, { x: 300, y: 230, maxSize: aura.c2r * 0.65 }, { x: 980, y: 490, maxSize: aura.c2r * 0.65 }];
+        if (motif === 'lanterns') return [260, 510, 770, 1030].map((x, i) => ({ x: x + rr(-22, 22), y: (i % 2 === 0 ? 310 : 455) + rr(-18, 18), maxSize: aura.c1r * 0.72 }));
+        if (motif === 'waves') return [{ x: 320, y: 470, maxSize: aura.c1r * 0.9 }, { x: 640, y: 295, maxSize: aura.c1r * 0.8 }, { x: 960, y: 490, maxSize: aura.c2r * 0.9 }];
+        if (motif === 'skyline') return [{ x: 340, y: 430, maxSize: aura.c1r * 0.85 }, { x: 940, y: 410, maxSize: aura.c2r * 0.85 }];
+        if (motif === 'tree') return [{ x: 640 + rr(-15, 15), y: 270, maxSize: aura.c1r * 1.1 }, { x: 640, y: 495, maxSize: aura.c2r * 0.62 }];
+        return [{ x: aura.c1x + rr(-24, 24), y: aura.c1y + rr(-20, 20), maxSize: aura.c1r }, { x: aura.c2x + rr(-24, 24), y: aura.c2y + rr(-20, 20), maxSize: aura.c2r }];
       }
 
       function readAuraParams() {
@@ -529,8 +312,7 @@
       }
 
       function renderPaletteInputs() {
-        const row = el('paletteRow');
-        row.innerHTML = '';
+        const row = el('paletteRow'); row.innerHTML = '';
         palette.forEach((hex, idx) => {
           const wrap = document.createElement('div'); wrap.className = 'swatch-item';
           const picker = document.createElement('input'); picker.type = 'color'; picker.value = hex;
@@ -547,32 +329,76 @@
           bgMode = opts[Math.floor(Math.random() * opts.length)];
         }
         return {
-          engine: el('engineSelect').value,
-          motif: resolveMotif(bgMode, el('motifSelect').value),
-          bgMode,
-          durationMin: Number(el('durationRange').value),
-          motifWeight: Number(el('motifWeightRange').value),
-          density: Number(el('densityRange').value),
-          contrast: Number(el('contrastRange').value),
-          boost: Number(el('boostRange').value),
-          seed: Number(el('seedInput').value) || 1,
-          aura: readAuraParams(),
-          palette: palette.slice()
+          engine: el('engineSelect').value, motif: resolveMotif(bgMode, el('motifSelect').value), bgMode,
+          speed: Number(el('speedSelect').value) || 20, durationMin: Number(el('durationRange').value),
+          baseSteps: Number(el('baseStepsRange').value) || 1350, antiWhite: Number(el('antiWhiteRange').value),
+          motifWeight: Number(el('motifWeightRange').value), density: Number(el('densityRange').value),
+          contrast: Number(el('contrastRange').value), boost: Number(el('boostRange').value),
+          seed: Number(el('seedInput').value) || 1, aura: readAuraParams(), palette: palette.slice()
         };
+      }
+
+      function applyRecipeToUi(r) {
+        if (!r) return;
+        if (r.engine) el('engineSelect').value = r.engine;
+        if (r.motif) el('motifSelect').value = r.motif;
+        if (r.bgMode) {
+          const exists = Array.from(el('bgModeSelect').options).some((o) => o.value === r.bgMode);
+          el('bgModeSelect').value = exists ? r.bgMode : 'auto';
+        }
+        if (r.speed) el('speedSelect').value = String(r.speed);
+        if (typeof r.durationMin === 'number') { el('durationRange').value = r.durationMin; el('durationLabel').textContent = String(r.durationMin); }
+        if (typeof r.baseSteps === 'number') { el('baseStepsRange').value = r.baseSteps; el('baseStepsLabel').textContent = String(r.baseSteps); }
+        if (typeof r.antiWhite === 'number') { el('antiWhiteRange').value = r.antiWhite; el('antiWhiteLabel').textContent = r.antiWhite.toFixed(2); }
+        if (typeof r.motifWeight === 'number') { el('motifWeightRange').value = r.motifWeight; el('motifWeightLabel').textContent = r.motifWeight.toFixed(2); }
+        if (typeof r.density === 'number') { el('densityRange').value = r.density; el('densityLabel').textContent = `${r.density.toFixed(1)}x`; }
+        if (typeof r.contrast === 'number') { el('contrastRange').value = r.contrast; el('contrastLabel').textContent = `${r.contrast.toFixed(1)}x`; }
+        if (typeof r.boost === 'number') { el('boostRange').value = r.boost; el('boostLabel').textContent = `${r.boost.toFixed(2)}x`; }
+        if (r.seed !== undefined) el('seedInput').value = String(r.seed);
+        applyAuraParams(r.aura);
+        if (Array.isArray(r.palette) && r.palette.length) { palette = r.palette.slice(); renderPaletteInputs(); }
+      }
+
+      function normalizeGalleryItem(rawItem) {
+        if (!rawItem || typeof rawItem !== 'object') return null;
+        const src = rawItem.recipe && typeof rawItem.recipe === 'object' ? rawItem.recipe : rawItem;
+        const num = (v, fb, min = -Infinity, max = Infinity) => {
+          const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fb;
+        };
+        const rawAura = src.aura && typeof src.aura === 'object' ? src.aura : {};
+        const aura = {
+          c1x: num(rawAura.c1x, DEFAULT_AURA.c1x, 120, 1160), c1y: num(rawAura.c1y, DEFAULT_AURA.c1y, 100, 620), c1r: num(rawAura.c1r, DEFAULT_AURA.c1r, 80, 360),
+          c2x: num(rawAura.c2x, DEFAULT_AURA.c2x, 120, 1160), c2y: num(rawAura.c2y, DEFAULT_AURA.c2y, 100, 620), c2r: num(rawAura.c2r, DEFAULT_AURA.c2r, 80, 360),
+          ringCount: Math.round(num(rawAura.ringCount, DEFAULT_AURA.ringCount, 3, 18)), sizeScale: num(rawAura.sizeScale, DEFAULT_AURA.sizeScale, 0.5, 1.6),
+          jitter: num(rawAura.jitter, DEFAULT_AURA.jitter, 0, 60), tilt: num(rawAura.tilt, DEFAULT_AURA.tilt, 0, 0.6),
+          screenThresh: num(rawAura.screenThresh, DEFAULT_AURA.screenThresh, 0.3, 1.0), fillThresh: num(rawAura.fillThresh, DEFAULT_AURA.fillThresh, 0.3, 1.0),
+          outlineAlpha: num(rawAura.outlineAlpha, DEFAULT_AURA.outlineAlpha, 0, 1), fillAlpha: num(rawAura.fillAlpha, DEFAULT_AURA.fillAlpha, 0.05, 0.7)
+        };
+        const validHex = (c) => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c.trim());
+        const rawPal = Array.isArray(src.palette) ? src.palette.filter(validHex) : [];
+        const engines = ['v2', 'v1'], motifs = ['none', 'lanterns', 'mandala', 'waves', 'skyline', 'tree'];
+        const bgs = ['auto', 'gemini', 'dark', 'indigo', 'cobalt', 'burgundy', 'saffron', 'paper', 'motif_lanterns', 'motif_mandala', 'motif_waves'];
+        const recipe = {
+          engine: engines.includes(src.engine) ? src.engine : 'v2', motif: motifs.includes(src.motif) ? src.motif : 'none',
+          bgMode: bgs.includes(src.bgMode) ? src.bgMode : 'auto', speed: [1, 5, 20].includes(Number(src.speed)) ? Number(src.speed) : 20,
+          durationMin: Math.round(num(src.durationMin, 3, 1, 10)), baseSteps: Math.round(num(src.baseSteps, 1350, 400, 4000)),
+          antiWhite: num(src.antiWhite, 0.65, 0, 1), motifWeight: num(src.motifWeight, 0.85, 0, 1),
+          density: num(src.density, 1.0, 0.5, 2), contrast: num(src.contrast, 1.0, 0.6, 1.6),
+          boost: num(src.boost, 1.2, 1, 1.8), seed: Math.round(num(src.seed, 20261228, 1, 999999999)),
+          aura, palette: DEFAULT_PALETTE.map((d, i) => rawPal[i] || d)
+        };
+        const imageData = typeof rawItem.imageData === 'string' && rawItem.imageData.startsWith('data:image/') ? rawItem.imageData : '';
+        return { id: typeof rawItem.id === 'number' ? rawItem.id : Date.now() + Math.random(), recipe, imageData };
       }
 
       function paintBackground(chosen) {
         if (chosen === 'gemini') {
           const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-          g.addColorStop(0.0, '#ddd6fe'); g.addColorStop(0.24, '#fbcfe8');
-          g.addColorStop(0.5, '#fed7aa'); g.addColorStop(0.76, '#fde68a'); g.addColorStop(1.0, '#bbf7d0');
+          g.addColorStop(0.0, '#ddd6fe'); g.addColorStop(0.24, '#fbcfe8'); g.addColorStop(0.5, '#fed7aa'); g.addColorStop(0.76, '#fde68a'); g.addColorStop(1.0, '#bbf7d0');
           ctx.fillStyle = g;
-        } else if (chosen === 'dark') ctx.fillStyle = '#090b10';
-        else if (chosen === 'indigo') ctx.fillStyle = '#0d1b36';
-        else if (chosen === 'cobalt') ctx.fillStyle = '#071e6b';
-        else if (chosen === 'burgundy') ctx.fillStyle = '#240b18';
-        else if (chosen === 'saffron') ctx.fillStyle = '#d97706';
-        else if (chosen === 'paper') ctx.fillStyle = '#efe9dc';
+        } else if (chosen === 'dark') ctx.fillStyle = '#090b10'; else if (chosen === 'indigo') ctx.fillStyle = '#0d1b36';
+        else if (chosen === 'cobalt') ctx.fillStyle = '#071e6b'; else if (chosen === 'burgundy') ctx.fillStyle = '#240b18';
+        else if (chosen === 'saffron') ctx.fillStyle = '#d97706'; else if (chosen === 'paper') ctx.fillStyle = '#efe9dc';
         else ctx.fillStyle = '#171124';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
@@ -586,160 +412,41 @@
       }
 
       function stepNestedAura(recipe, state, progress) {
-        const rng = state.rng, a = recipe.aura, pal = recipe.palette;
-        const rr = (min, max) => min + rng() * (max - min);
-        const center = rng() < recipe.motifWeight
-          ? state.centers[Math.floor(rng() * state.centers.length)]
-          : { x: rr(140, canvas.width - 140), y: rr(120, canvas.height - 120), maxSize: rr(150, 260) };
+        const rng = state.rng, a = recipe.aura, pal = recipe.palette, rr = (min, max) => min + rng() * (max - min);
+        const center = rng() < recipe.motifWeight ? state.centers[Math.floor(rng() * state.centers.length)] : { x: rr(140, canvas.width - 140), y: rr(120, canvas.height - 120), maxSize: rr(150, 260) };
         const ringIdx = Math.floor(rng() * a.ringCount);
         const size = (center.maxSize / a.ringCount) * (ringIdx + 0.65) * (0.75 + progress * 0.45) * a.sizeScale;
         const hex = pal[Math.floor(rng() * pal.length)];
+        const antiWhite = typeof recipe.antiWhite === 'number' ? recipe.antiWhite : 0.65;
+        const lateFade = progress > 0.78 ? Math.max(0.25, 1 - (progress - 0.78) * 2.4 * antiWhite) : 1;
+        const allowScreen = progress > a.screenThresh && (progress <= 0.82 || rng() > antiWhite * 0.75);
 
         ctx.save();
         ctx.translate(center.x + rr(-a.jitter, a.jitter), center.y + rr(-a.jitter, a.jitter));
         ctx.rotate(rr(-a.tilt, a.tilt));
-        ctx.globalCompositeOperation = recipe.engine === 'v2' ? (progress > a.screenThresh ? 'screen' : 'source-over') : (rng() < 0.35 ? 'screen' : 'source-over');
+        ctx.globalCompositeOperation = recipe.engine === 'v2' ? (allowScreen ? 'screen' : 'source-over') : (rng() < 0.35 ? 'screen' : 'source-over');
         traceHeartPath(size);
         if (progress < a.fillThresh) {
-          ctx.strokeStyle = `rgba(18, 10, 26, ${a.outlineAlpha})`;
+          ctx.strokeStyle = `rgba(18, 10, 26, ${(a.outlineAlpha * lateFade).toFixed(3)})`;
           ctx.lineWidth = recipe.engine === 'v2' ? 6 : 4.5; ctx.stroke();
-          ctx.strokeStyle = colorWithAlpha(hex, 0.55, recipe.boost, recipe.contrast);
+          ctx.strokeStyle = colorWithAlpha(hex, 0.55 * lateFade, recipe.boost, recipe.contrast);
           ctx.lineWidth = 3.2; ctx.stroke();
         } else {
-          ctx.fillStyle = colorWithAlpha(hex, a.fillAlpha, recipe.boost, recipe.contrast);
+          ctx.fillStyle = colorWithAlpha(hex, a.fillAlpha * lateFade, recipe.boost, recipe.contrast);
           ctx.fill();
         }
         ctx.restore();
       }
-      
-      // Prüft importierte Galerie-Einträge und füllt fehlende Rezept-Werte mit Defaults auf
-      function normalizeGalleryItem(rawItem) {
-        if (!rawItem || typeof rawItem !== 'object') return null;
-
-        const src = rawItem.recipe && typeof rawItem.recipe === 'object' ? rawItem.recipe : rawItem;
-        const safeNum = (val, fallback, min = -Infinity, max = Infinity) => {
-          const n = Number(val);
-          if (!Number.isFinite(n)) return fallback;
-          return Math.min(max, Math.max(min, n));
-        };
-
-        const rawAura = src.aura && typeof src.aura === 'object' ? src.aura : {};
-        const aura = {
-          c1x: safeNum(rawAura.c1x, DEFAULT_AURA.c1x, 120, 1160),
-          c1y: safeNum(rawAura.c1y, DEFAULT_AURA.c1y, 100, 620),
-          c1r: safeNum(rawAura.c1r, DEFAULT_AURA.c1r, 80, 360),
-          c2x: safeNum(rawAura.c2x, DEFAULT_AURA.c2x, 120, 1160),
-          c2y: safeNum(rawAura.c2y, DEFAULT_AURA.c2y, 100, 620),
-          c2r: safeNum(rawAura.c2r, DEFAULT_AURA.c2r, 80, 360),
-          ringCount: Math.round(safeNum(rawAura.ringCount, DEFAULT_AURA.ringCount, 3, 18)),
-          sizeScale: safeNum(rawAura.sizeScale, DEFAULT_AURA.sizeScale, 0.5, 1.6),
-          jitter: safeNum(rawAura.jitter, DEFAULT_AURA.jitter, 0, 60),
-          tilt: safeNum(rawAura.tilt, DEFAULT_AURA.tilt, 0, 0.6),
-          screenThresh: safeNum(rawAura.screenThresh, DEFAULT_AURA.screenThresh, 0.3, 1.0),
-          fillThresh: safeNum(rawAura.fillThresh, DEFAULT_AURA.fillThresh, 0.3, 1.0),
-          outlineAlpha: safeNum(rawAura.outlineAlpha, DEFAULT_AURA.outlineAlpha, 0, 1),
-          fillAlpha: safeNum(rawAura.fillAlpha, DEFAULT_AURA.fillAlpha, 0.05, 0.7)
-        };
-
-        const validHex = (c) => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c.trim());
-        const rawPalette = Array.isArray(src.palette) ? src.palette.filter(validHex) : [];
-        const normalizedPalette = DEFAULT_PALETTE.map((def, i) => rawPalette[i] || def);
-
-        const allowedEngines = ['v2', 'v1'];
-        const allowedMotifs = ['none', 'lanterns', 'mandala', 'waves', 'skyline', 'tree'];
-        const allowedBg = [
-          'auto', 'gemini', 'dark', 'indigo', 'cobalt', 'burgundy',
-          'saffron', 'paper', 'motif_lanterns', 'motif_mandala', 'motif_waves'
-        ];
-        const allowedSpeeds = [1, 5, 20];
-        const parsedSpeed = Number(src.speed);
-
-        const recipe = {
-          engine: allowedEngines.includes(src.engine) ? src.engine : 'v2',
-          motif: allowedMotifs.includes(src.motif) ? src.motif : 'none',
-          bgMode: allowedBg.includes(src.bgMode) ? src.bgMode : 'auto',
-          speed: allowedSpeeds.includes(parsedSpeed) ? parsedSpeed : 20,
-          durationMin: Math.round(safeNum(src.durationMin, 3, 1, 10)),
-          motifWeight: safeNum(src.motifWeight, 0.85, 0, 1),
-          density: safeNum(src.density, 1.0, 0.5, 2),
-          contrast: safeNum(src.contrast, 1.0, 0.6, 1.6),
-          boost: safeNum(src.boost, 1.2, 1, 1.8),
-          seed: Math.round(safeNum(src.seed, 20261228, 1, 999999999)),
-          aura,
-          palette: normalizedPalette
-        };
-
-        const imageData = typeof rawItem.imageData === 'string' && rawItem.imageData.startsWith('data:image/')
-          ? rawItem.imageData
-          : '';
-
-        return {
-          id: typeof rawItem.id === 'number' ? rawItem.id : Date.now() + Math.random(),
-          recipe,
-          imageData
-        };
-      }
-
-
-      function cloneRecipe(recipe) {
-        return JSON.parse(JSON.stringify(recipe || {}));
-      }
-
-      function applyRecipeToUi(recipe) {
-        if (!recipe) return;
-
-        if (recipe.engine && el('engineSelect')) el('engineSelect').value = recipe.engine;
-        if (recipe.motif && el('motifSelect')) el('motifSelect').value = recipe.motif;
-        if (recipe.bgMode && el('bgModeSelect')) {
-          const exists = Array.from(el('bgModeSelect').options).some((o) => o.value === recipe.bgMode);
-          el('bgModeSelect').value = exists ? recipe.bgMode : 'auto';
-        }
-        if (recipe.speed && el('speedSelect')) el('speedSelect').value = String(recipe.speed);
-
-        if (typeof recipe.durationMin === 'number') {
-          el('durationRange').value = recipe.durationMin;
-          el('durationLabel').textContent = String(recipe.durationMin);
-        }
-        if (typeof recipe.motifWeight === 'number') {
-          el('motifWeightRange').value = recipe.motifWeight;
-          el('motifWeightLabel').textContent = recipe.motifWeight.toFixed(2);
-        }
-        if (typeof recipe.density === 'number') {
-          el('densityRange').value = recipe.density;
-          el('densityLabel').textContent = `${recipe.density.toFixed(1)}x`;
-        }
-        if (typeof recipe.contrast === 'number') {
-          el('contrastRange').value = recipe.contrast;
-          el('contrastLabel').textContent = `${recipe.contrast.toFixed(1)}x`;
-        }
-        if (typeof recipe.boost === 'number') {
-          el('boostRange').value = recipe.boost;
-          el('boostLabel').textContent = `${recipe.boost.toFixed(2)}x`;
-        }
-        if (recipe.seed !== undefined) {
-          el('seedInput').value = String(recipe.seed);
-        }
-
-        applyAuraParams(recipe.aura);
-
-        if (Array.isArray(recipe.palette) && recipe.palette.length) {
-          palette = recipe.palette.slice();
-          renderPaletteInputs();
-        }
-      }
-
 
       function startNewWork(presetRecipe) {
         if (rafId) cancelAnimationFrame(rafId);
-        activeRecipe = presetRecipe ? Object.assign({}, presetRecipe) : readRecipe();
-        if (Array.isArray(activeRecipe.palette) && activeRecipe.palette.length) { palette = activeRecipe.palette.slice(); renderPaletteInputs(); }
-        if (activeRecipe.motif && el('motifSelect')) el('motifSelect').value = activeRecipe.motif;
-        applyAuraParams(activeRecipe.aura);
+        activeRecipe = presetRecipe ? normalizeGalleryItem({ recipe: presetRecipe }).recipe : readRecipe();
+        applyRecipeToUi(activeRecipe);
         paintBackground(activeRecipe.bgMode);
         const rng = createRng(activeRecipe.seed), rr = (min, max) => min + rng() * (max - min);
         runState = {
           rng, elapsedSec: 0, totalSec: activeRecipe.durationMin * 60,
-          totalSteps: Math.round(1350 * activeRecipe.density), doneSteps: 0,
+          totalSteps: Math.max(150, Math.round((activeRecipe.baseSteps || 1350) * activeRecipe.density)), doneSteps: 0,
           centers: buildMotifCenters(activeRecipe.motif || 'none', activeRecipe.aura, rr)
         };
         paused = false; el('pauseBtn').textContent = 'Pause';
@@ -764,7 +471,7 @@
       }
 
       function loadGallery() {
-        try { const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); galleryItems = Array.isArray(p) ? p : []; } catch (_) { galleryItems = []; }
+        try { const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); galleryItems = Array.isArray(p) ? p.map(normalizeGalleryItem).filter(Boolean) : []; } catch (_) { galleryItems = []; }
       }
 
       function saveGallery() {
@@ -777,65 +484,27 @@
       function downloadDataUrl(url, filename) { const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); }
 
       function renderGallery() {
-        const grid = el('galleryGrid');
-        el('galleryCount').textContent = `(${galleryItems.length})`;
-        grid.innerHTML = '';
-
+        const grid = el('galleryGrid'); el('galleryCount').textContent = `(${galleryItems.length})`; grid.innerHTML = '';
         galleryItems.forEach((item, idx) => {
           const r = item.recipe || {};
-          const card = document.createElement('article');
-          card.className = 'gallery-card';
-
-          const img = document.createElement('img');
-          img.src = item.imageData;
-          img.alt = `Seed ${r.seed ?? ''}`;
-
-          const meta = document.createElement('div');
-          meta.className = 'gallery-meta';
-          meta.innerHTML = `
-            <strong>Seed ${r.seed ?? '-'}</strong>
-            <span>Motiv: ${r.motif || 'none'} · HG: ${r.bgMode || 'auto'}</span>
-            <span>Engine: ${r.engine || 'v2'} · Ringe: ${(r.aura && r.aura.ringCount) ?? '-'}</span>
-          `;
-
-          const actions = document.createElement('div');
-          actions.className = 'gallery-card-actions';
-
-          const loadBtn = document.createElement('button');
-          loadBtn.type = 'button';
-          loadBtn.className = 'small';
-          loadBtn.textContent = 'Rezept laden';
-          loadBtn.addEventListener('click', () => {
-            applyRecipeToUi(r);
-            startNewWork(r);
-            el('statusText').textContent = `Rezept geladen: Seed ${r.seed} (${r.motif || 'none'}, ${r.bgMode || 'auto'}, ${r.engine || 'v2'}).`;
-          });
-
-          const dlBtn = document.createElement('button');
-          dlBtn.type = 'button';
-          dlBtn.className = 'small';
-          dlBtn.textContent = 'PNG';
-          dlBtn.addEventListener('click', () => downloadDataUrl(item.imageData, `herzen-aura-${r.seed || 'werk'}.png`));
-
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = 'small';
-          delBtn.textContent = 'Löschen';
-          delBtn.addEventListener('click', () => {
-            galleryItems.splice(idx, 1);
-            saveGallery();
-            renderGallery();
-          });
-
-          actions.append(loadBtn, dlBtn, delBtn);
-          card.append(img, meta, actions);
-          grid.appendChild(card);
+          const card = document.createElement('article'); card.className = 'gallery-card';
+          const img = document.createElement('img'); img.src = item.imageData || ''; img.alt = `Seed ${r.seed ?? ''}`;
+          const meta = document.createElement('div'); meta.className = 'gallery-meta';
+          meta.innerHTML = `<strong>Seed ${r.seed ?? '-'}</strong><span>Motiv: ${r.motif || 'none'} · HG: ${r.bgMode || 'auto'}</span><span>Engine: ${r.engine || 'v2'} · Objekte: ${r.baseSteps || 1350}</span>`;
+          const actions = document.createElement('div'); actions.className = 'gallery-card-actions';
+          const loadBtn = document.createElement('button'); loadBtn.type = 'button'; loadBtn.className = 'small'; loadBtn.textContent = 'Rezept laden';
+          loadBtn.addEventListener('click', () => { applyRecipeToUi(r); startNewWork(r); el('statusText').textContent = `Rezept geladen: Seed ${r.seed}.`; });
+          const dlBtn = document.createElement('button'); dlBtn.type = 'button'; dlBtn.className = 'small'; dlBtn.textContent = 'PNG';
+          dlBtn.addEventListener('click', () => item.imageData && downloadDataUrl(item.imageData, `herzen-aura-${r.seed || 'werk'}.png`));
+          const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'small'; delBtn.textContent = 'Löschen';
+          delBtn.addEventListener('click', () => { galleryItems.splice(idx, 1); saveGallery(); renderGallery(); });
+          actions.append(loadBtn, dlBtn, delBtn); card.append(img, meta, actions); grid.appendChild(card);
         });
       }
 
-
       function bindRangeLabels() {
-        [['durationRange', 'durationLabel', (v) => v], ['motifWeightRange', 'motifWeightLabel', (v) => Number(v).toFixed(2)],
+        [['durationRange', 'durationLabel', (v) => v], ['baseStepsRange', 'baseStepsLabel', (v) => v],
+         ['antiWhiteRange', 'antiWhiteLabel', (v) => Number(v).toFixed(2)], ['motifWeightRange', 'motifWeightLabel', (v) => Number(v).toFixed(2)],
          ['densityRange', 'densityLabel', (v) => `${Number(v).toFixed(1)}x`], ['contrastRange', 'contrastLabel', (v) => `${Number(v).toFixed(1)}x`],
          ['boostRange', 'boostLabel', (v) => `${Number(v).toFixed(2)}x`]].forEach(([i, l, f]) => {
           el(i).addEventListener('input', () => { el(l).textContent = f(el(i).value); });
@@ -843,6 +512,18 @@
         Object.keys(DEFAULT_AURA).forEach((k) => {
           const inp = el(`${k}Range`), lbl = el(`${k}Label`);
           if (inp && lbl) inp.addEventListener('input', () => { const n = Number(inp.value); lbl.textContent = Number.isInteger(n) ? String(n) : n.toFixed(2); });
+        });
+      }
+
+      function bindPanelToggles() {
+        const recipePanel = el('recipePanel'), stylePanel = el('stylePanel');
+        el('toggleRecipeBtn').addEventListener('click', () => {
+          const hidden = recipePanel.classList.toggle('is-collapsed');
+          el('toggleRecipeBtn').textContent = hidden ? 'Rezept einblenden' : 'Rezept ausblenden';
+        });
+        el('toggleStyleBtn').addEventListener('click', () => {
+          const hidden = stylePanel.classList.toggle('is-collapsed');
+          el('toggleStyleBtn').textContent = hidden ? 'Stil-Regler einblenden' : 'Stil-Regler ausblenden';
         });
       }
 
@@ -869,20 +550,11 @@
       el('favoriteBtn').addEventListener('click', () => {
         const base = activeRecipe ? cloneRecipe(activeRecipe) : readRecipe();
         base.speed = Number(el('speedSelect').value) || base.speed || 20;
-        const thumb = document.createElement('canvas');
-        thumb.width = 480;
-        thumb.height = 270;
+        const thumb = document.createElement('canvas'); thumb.width = 480; thumb.height = 270;
         thumb.getContext('2d').drawImage(canvas, 0, 0, 480, 270);
-        galleryItems.unshift({
-          id: Date.now(),
-          recipe: base,
-          imageData: thumb.toDataURL('image/jpeg', 0.82)
-        });
-        saveGallery();
-        renderGallery();
-        el('statusText').textContent = `Seed ${base.seed} inkl. aller Regler in der Galerie gespeichert.`;
+        galleryItems.unshift({ id: Date.now(), recipe: base, imageData: thumb.toDataURL('image/jpeg', 0.82) });
+        saveGallery(); renderGallery(); el('statusText').textContent = `Seed ${base.seed} in der Galerie gespeichert.`;
       });
-
       el('clearGalleryBtn').addEventListener('click', () => { galleryItems = []; saveGallery(); renderGallery(); });
       el('exportGalleryBtn').addEventListener('click', () => {
         const url = URL.createObjectURL(new Blob([JSON.stringify(galleryItems, null, 2)], { type: 'application/json' }));
@@ -890,49 +562,23 @@
       });
       el('importGalleryBtn').addEventListener('click', () => el('importGalleryFile').click());
       el('importGalleryFile').addEventListener('change', async (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
+        const file = e.target.files && e.target.files[0]; if (!file) return;
         try {
           const parsed = JSON.parse(await file.text());
           const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.items) ? parsed.items : null);
-          if (!list) throw new Error('Kein Galerie-Array');
-
+          if (!list) throw new Error('Ungültig');
           const imported = list.map(normalizeGalleryItem).filter(Boolean);
-          if (!imported.length) {
-            el('statusText').textContent = 'JSON-Import: Keine gültigen Einträge gefunden.';
-          } else {
-            galleryItems = imported.concat(galleryItems);
-            saveGallery();
-            renderGallery();
-            el('statusText').textContent = `JSON-Import: ${imported.length} Eintrag/Einträge normalisiert und übernommen.`;
-          }
-        } catch (_) {
-          el('statusText').textContent = 'JSON-Import fehlgeschlagen (ungültiges Format).';
-        }
+          if (imported.length) { galleryItems = imported.concat(galleryItems); saveGallery(); renderGallery(); el('statusText').textContent = `JSON-Import: ${imported.length} Eintrag/Einträge übernommen.`; }
+        } catch (_) { el('statusText').textContent = 'JSON-Import fehlgeschlagen.'; }
         e.target.value = '';
       });
 
-
-      bindRangeLabels(); renderPaletteInputs(); loadGallery(); renderGallery();
+      bindRangeLabels(); bindPanelToggles(); renderPaletteInputs(); loadGallery(); renderGallery();
       let initialRecipe = null;
       try { const q = new URL(window.location.href).searchParams.get('recipe'); if (q) initialRecipe = JSON.parse(decodeURIComponent(q)); } catch (_) {}
       startNewWork(initialRecipe);
     })();
   </script>
-  
-      <div class="zaehler-box">Aufrufe: <strong id="zaehler-anzeige">Lade...</strong></div>
-
-  <script
-  src="besucher-zaehler.js"
-  data-target="zaehler-anzeige"
-  data-namespace="hsswauren"
-  data-key="startseite"
-  data-base-url="https://abacus.jasoncameron.dev"
-  data-author-param="ich_bin_der_autor"
-  data-author-secret="geheim123">
-</script>
-
-  
 </body>
 </html>
 

@@ -7,3 +7,5 @@
   data-author-param="ich_bin_der_autor"
   data-author-secret="geheim123">
 </script>
+
+?ich_bin_der_autor=geheim123
