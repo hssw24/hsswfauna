@@ -15,23 +15,25 @@
       background: var(--bg); color: var(--text); min-height: 100vh;
       display: flex; flex-direction: column; align-items: center; padding: 16px; gap: 14px;
     }
-    header, .controls, .post-canvas-bar, .panel-toggle-row,
+    header, .controls, .presets-bar, .post-canvas-bar, .panel-toggle-row,
     .recipe-panel, .style-panel, .canvas-wrapper, .status-bar, .gallery-section {
       width: 100%; max-width: 1080px;
     }
     header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
     h1 { font-size: 1.35rem; font-weight: 650; }
     .subtitle { font-size: 0.85rem; color: var(--muted); }
-    .controls, .post-canvas-bar, .recipe-panel, .style-panel, .gallery-section {
+    .controls, .presets-bar, .post-canvas-bar, .recipe-panel, .style-panel, .gallery-section {
       border-radius: 12px; padding: 14px 16px;
     }
     .controls, .post-canvas-bar {
       background: var(--panel); border: 1px solid rgba(255, 255, 255, 0.08);
       display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between;
     }
-    .panel-toggle-row {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    .presets-bar {
+      background: var(--panel-2); border: 1px solid rgba(251, 113, 133, 0.25);
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
     }
+    .panel-toggle-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
     .is-collapsed { display: none !important; }
     .recipe-panel {
       background: var(--panel-2); border: 1px dashed rgba(251, 113, 133, 0.42);
@@ -89,8 +91,17 @@
 <body>
   <header>
     <h1>Herzen – Verschachtelte Auren</h1>
-    <span class="subtitle">Eigenständige Atelier-App · ruhiger Start mit einblendbarem Feintuning</span>
+    <span class="subtitle">Eigenständige Atelier-App · Presets, Komfort-Regler &amp; Galerie</span>
   </header>
+
+  <section class="presets-bar" aria-label="Schnell-Presets">
+    <span class="subtitle">Schnell-Presets (passen alle Regler an):</span>
+    <div class="buttons">
+      <button type="button" class="small" data-preset="gentle">Zarte Auren</button>
+      <button type="button" class="small" data-preset="halo">Helles Kontur-Herz</button>
+      <button type="button" class="small" data-preset="surprise">Überraschung (hell)</button>
+    </div>
+  </section>
 
   <section class="controls" aria-label="Grundeinstellungen">
     <div class="control-group">
@@ -136,7 +147,7 @@
 
   <div class="canvas-wrapper"><canvas id="artCanvas" width="1280" height="720"></canvas></div>
   <div class="status-bar">
-    <span id="statusText">Bereit – starte ein Werk oder klappe Feintuning ein.</span>
+    <span id="statusText">Bereit – starte ein Werk oder wähle ein Preset.</span>
     <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
     <span id="percentText">0 %</span>
   </div>
@@ -178,7 +189,7 @@
   <section class="recipe-panel is-collapsed" id="recipePanel" aria-label="Rezept-Parameter">
     <div class="panel-title">Rezept für die nächste Generierung</div>
     <div class="control-group"><label for="baseStepsRange">Objekte (100 %): <span id="baseStepsLabel">1350</span></label><input type="range" id="baseStepsRange" min="400" max="4000" step="50" value="1350" /></div>
-    <div class="control-group"><label for="antiWhiteRange">Anti-Weiß-Schutz: <span id="antiWhiteLabel">0.65</span></label><input type="range" id="antiWhiteRange" min="0" max="1" step="0.05" value="0.65" /></div>
+    <div class="control-group"><label for="antiWhiteRange">Anti-Weiß-Schutz: <span id="antiWhiteLabel">0.75</span></label><input type="range" id="antiWhiteRange" min="0" max="1" step="0.05" value="0.75" /></div>
     <div class="control-group"><label for="motifWeightRange">Motiv-Stärke: <span id="motifWeightLabel">0.85</span></label><input type="range" id="motifWeightRange" min="0" max="1" step="0.05" value="0.85" /></div>
     <div class="control-group"><label for="densityRange">Ring-Dichte: <span id="densityLabel">1.0x</span></label><input type="range" id="densityRange" min="0.5" max="2" step="0.1" value="1.0" /></div>
     <div class="control-group"><label for="contrastRange">Kontrast: <span id="contrastLabel">1.0x</span></label><input type="range" id="contrastRange" min="0.6" max="1.6" step="0.1" value="1.0" /></div>
@@ -194,6 +205,12 @@
       </div>
     </div>
     <div class="style-grid">
+      <div class="control-group"><label for="focusModeSelect">Fokus-Modus</label><select id="focusModeSelect"><option value="dual" selected>Zwei Herzen</option><option value="pair">Paar-Zentrum</option><option value="orbit">Versatz-Bogen</option></select></div>
+      <div class="control-group"><label for="heartShapeSelect">Herz-Proportion</label><select id="heartShapeSelect"><option value="classic" selected>Klassisch</option><option value="pillow">Kissen (bauchig)</option><option value="amulet">Amulett (schlank)</option></select></div>
+      <div class="control-group"><label for="outlineStyleSelect">Kontur-Farbe</label><select id="outlineStyleSelect"><option value="dark_violet" selected>Dunkles Violett</option><option value="anthracite">Anthrazit</option><option value="soft_rose">Weiches Rosa</option><option value="light_halo">Helles Finish</option></select></div>
+      <div class="control-group"><label for="outlineWidthRange">Kontur-Stärke: <span id="outlineWidthLabel">6.0</span></label><input type="range" id="outlineWidthRange" min="1.5" max="14" step="0.5" value="6" /></div>
+    </div>
+    <div class="style-grid">
       <div class="control-group"><label for="c1xRange">Herz 1 X: <span id="c1xLabel">370</span></label><input type="range" id="c1xRange" min="120" max="1160" step="5" value="370" /></div>
       <div class="control-group"><label for="c1yRange">Herz 1 Y: <span id="c1yLabel">365</span></label><input type="range" id="c1yRange" min="100" max="620" step="5" value="365" /></div>
       <div class="control-group"><label for="c1rRange">Herz 1 Max: <span id="c1rLabel">215</span></label><input type="range" id="c1rRange" min="80" max="360" step="5" value="215" /></div>
@@ -206,10 +223,10 @@
       <div class="control-group"><label for="sizeScaleRange">Größen-Skala: <span id="sizeScaleLabel">1.00</span></label><input type="range" id="sizeScaleRange" min="0.5" max="1.6" step="0.05" value="1.0" /></div>
       <div class="control-group"><label for="jitterRange">Jitter: <span id="jitterLabel">14</span></label><input type="range" id="jitterRange" min="0" max="60" step="1" value="14" /></div>
       <div class="control-group"><label for="tiltRange">Neigung: <span id="tiltLabel">0.12</span></label><input type="range" id="tiltRange" min="0" max="0.6" step="0.02" value="0.12" /></div>
-      <div class="control-group"><label for="screenThreshRange">Screen ab: <span id="screenThreshLabel">0.65</span></label><input type="range" id="screenThreshRange" min="0.3" max="1.0" step="0.05" value="0.65" /></div>
+      <div class="control-group"><label for="screenThreshRange">Screen ab: <span id="screenThreshLabel">0.75</span></label><input type="range" id="screenThreshRange" min="0.3" max="1.0" step="0.05" value="0.75" /></div>
       <div class="control-group"><label for="fillThreshRange">Füllung ab: <span id="fillThreshLabel">0.72</span></label><input type="range" id="fillThreshRange" min="0.3" max="1.0" step="0.05" value="0.72" /></div>
       <div class="control-group"><label for="outlineAlphaRange">Kontur-Alpha: <span id="outlineAlphaLabel">0.55</span></label><input type="range" id="outlineAlphaRange" min="0" max="1" step="0.05" value="0.55" /></div>
-      <div class="control-group"><label for="fillAlphaRange">Füll-Alpha: <span id="fillAlphaLabel">0.22</span></label><input type="range" id="fillAlphaRange" min="0.05" max="0.7" step="0.02" value="0.22" /></div>
+      <div class="control-group"><label for="fillAlphaRange">Füll-Alpha: <span id="fillAlphaLabel">0.18</span></label><input type="range" id="fillAlphaRange" min="0.05" max="0.7" step="0.02" value="0.18" /></div>
     </div>
     <div class="palette-row" id="paletteRow" aria-label="Herz-Farbpalette"></div>
   </section>
@@ -230,47 +247,62 @@
   <script>
 
     (function () {
-      const STORAGE_KEY = 'atelier_herzen_auren_gallery_v1';
+      const STORAGE_KEY = 'atelier_herzen_auren_gallery_v2';
       const DEFAULT_PALETTE = ['#fb7185', '#f472b6', '#f43f5e', '#fdba74', '#fde047', '#c4b5fd', '#86efac'];
       const DEFAULT_AURA = {
         c1x: 370, c1y: 365, c1r: 215, c2x: 910, c2y: 360, c2r: 210,
         ringCount: 9, sizeScale: 1.0, jitter: 14, tilt: 0.12,
-        screenThresh: 0.65, fillThresh: 0.72, outlineAlpha: 0.55, fillAlpha: 0.22
+        screenThresh: 0.75, fillThresh: 0.72, outlineAlpha: 0.55, fillAlpha: 0.18,
+        focusMode: 'dual', heartShape: 'classic', outlineStyle: 'dark_violet', outlineWidth: 6
       };
 
-      const canvas = document.getElementById('artCanvas');
-      const ctx = canvas.getContext('2d');
-      let palette = DEFAULT_PALETTE.slice();
-      let galleryItems = [], activeRecipe = null, runState = null, rafId = null, lastFrameTime = 0, paused = false;
+      const PRESETS = {
+        gentle: {
+          engine: 'v2', motif: 'none', bgMode: 'paper', durationMin: 3, baseSteps: 1200,
+          antiWhite: 0.85, motifWeight: 0.85, density: 0.9, contrast: 0.9, boost: 1.15,
+          aura: Object.assign({}, DEFAULT_AURA, {
+            focusMode: 'pair', heartShape: 'pillow', outlineStyle: 'soft_rose',
+            outlineWidth: 4.5, ringCount: 10, fillAlpha: 0.14, screenThresh: 0.9
+          }),
+          palette: ['#fda4af', '#f9a8d4', '#fed7aa', '#fef08a', '#ddd6fe', '#bbf7d0', '#fbcfe8']
+        },
+        halo: {
+          engine: 'v2', motif: 'mandala', bgMode: 'indigo', durationMin: 4, baseSteps: 1650,
+          antiWhite: 0.8, motifWeight: 0.9, density: 1.1, contrast: 1.1, boost: 1.3,
+          aura: Object.assign({}, DEFAULT_AURA, {
+            focusMode: 'orbit', heartShape: 'amulet', outlineStyle: 'light_halo',
+            outlineWidth: 7.5, ringCount: 11, fillAlpha: 0.16, screenThresh: 0.85
+          }),
+          palette: ['#fb7185', '#f472b6', '#fde047', '#fdba74', '#c4b5fd', '#7dd3fc', '#86efac']
+        },
+        surprise: {
+          engine: 'v2', motif: 'lanterns', bgMode: 'gemini', durationMin: 3, baseSteps: 1500,
+          antiWhite: 0.9, motifWeight: 0.8, density: 1.0, contrast: 1.0, boost: 1.25,
+          aura: Object.assign({}, DEFAULT_AURA, {
+            focusMode: 'pair', heartShape: 'classic', outlineStyle: 'anthracite',
+            outlineWidth: 5.5, ringCount: 8, fillAlpha: 0.15, screenThresh: 0.95
+          }),
+          palette: ['#fb7185', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#c084fc', '#f472b6']
+        }
+      };
+
+      const canvas = document.getElementById('artCanvas'), ctx = canvas.getContext('2d');
+      let palette = DEFAULT_PALETTE.slice(), galleryItems = [], activeRecipe = null, runState = null, rafId = null, lastFrameTime = 0, paused = false;
       const el = (id) => document.getElementById(id);
       const cloneRecipe = (r) => JSON.parse(JSON.stringify(r || {}));
 
       function createRng(seed) {
         let a = (Number(seed) || 1) >>> 0;
-        return () => {
-          a |= 0; a = (a + 0x6d2b79f5) | 0;
-          let t = Math.imul(a ^ (a >>> 15), 1 | a);
-          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-        };
+        return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
       }
 
       function boostHexColor(hex, boost) {
-        const c = hex.replace('#', '');
-        const r = parseInt(c.slice(0, 2), 16) / 255, g = parseInt(c.slice(2, 4), 16) / 255, b = parseInt(c.slice(4, 6), 16) / 255;
+        const c = hex.replace('#', ''), r = parseInt(c.slice(0, 2), 16) / 255, g = parseInt(c.slice(2, 4), 16) / 255, b = parseInt(c.slice(4, 6), 16) / 255;
         const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
         let h = 0, s = 0;
-        if (max !== min) {
-          const d = max - min;
-          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-          h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-          h /= 6;
-        }
+        if (max !== min) { const d = max - min; s = l > 0.5 ? d / (2 - max - min) : d / (max + min); h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6; }
         s = Math.min(1, s * boost);
-        const hue = (p, q, t) => {
-          t = (t + 1) % 1;
-          return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p;
-        };
+        const hue = (p, q, t) => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
         const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
         return [Math.round(hue(p, q, h + 1 / 3) * 255), Math.round(hue(p, q, h) * 255), Math.round(hue(p, q, h - 1 / 3) * 255)];
       }
@@ -280,11 +312,11 @@
         return `rgba(${r}, ${g}, ${b}, ${Math.max(0, Math.min(1, alpha * contrast)).toFixed(3)})`;
       }
 
-      function resolveMotif(bgMode, motifSelectValue) {
+      function resolveMotif(bgMode, motifVal) {
         if (bgMode === 'motif_lanterns') return 'lanterns';
         if (bgMode === 'motif_mandala') return 'mandala';
         if (bgMode === 'motif_waves') return 'waves';
-        return motifSelectValue || 'none';
+        return motifVal || 'none';
       }
 
       function buildMotifCenters(motif, aura, rr) {
@@ -296,18 +328,32 @@
         return [{ x: aura.c1x + rr(-24, 24), y: aura.c1y + rr(-20, 20), maxSize: aura.c1r }, { x: aura.c2x + rr(-24, 24), y: aura.c2y + rr(-20, 20), maxSize: aura.c2r }];
       }
 
+      function applyFocusToCenters(centers, aura, rr) {
+        const mode = (aura && aura.focusMode) || 'dual';
+        if (mode === 'pair') {
+          const midX = (centers[0].x + centers[1].x) * 0.5, midY = (centers[0].y + centers[1].y) * 0.5;
+          return [{ x: midX - 95 + rr(-14, 14), y: midY - 12 + rr(-12, 12), maxSize: centers[0].maxSize * 0.96 }, { x: midX + 95 + rr(-14, 14), y: midY + 12 + rr(-12, 12), maxSize: centers[1].maxSize * 0.96 }];
+        }
+        if (mode === 'orbit') return [{ x: centers[0].x + 35, y: centers[0].y - 55, maxSize: centers[0].maxSize * 0.92 }, { x: centers[1].x - 35, y: centers[1].y + 55, maxSize: centers[1].maxSize * 0.92 }];
+        return centers;
+      }
+
       function readAuraParams() {
         const out = {};
-        Object.keys(DEFAULT_AURA).forEach((k) => { out[k] = Number(el(`${k}Range`).value); });
+        Object.keys(DEFAULT_AURA).forEach((k) => {
+          const inp = el(`${k}Range`) || el(`${k}Select`);
+          if (inp) out[k] = inp.tagName === 'SELECT' ? inp.value : Number(inp.value);
+        });
         return out;
       }
 
       function applyAuraParams(params) {
-        const merged = Object.assign({}, DEFAULT_AURA, params || {});
-        Object.entries(merged).forEach(([k, v]) => {
-          const input = el(`${k}Range`), label = el(`${k}Label`);
-          if (input) input.value = v;
-          if (label) label.textContent = Number.isInteger(v) ? String(v) : Number(v).toFixed(2);
+        const m = Object.assign({}, DEFAULT_AURA, params || {});
+        Object.entries(m).forEach(([k, v]) => {
+          const inp = el(`${k}Range`), sel = el(`${k}Select`), lbl = el(`${k}Label`);
+          if (inp) inp.value = v;
+          if (sel) sel.value = v;
+          if (lbl) lbl.textContent = k === 'outlineWidth' ? Number(v).toFixed(1) : (Number.isInteger(v) ? String(v) : Number(v).toFixed(2));
         });
       }
 
@@ -342,18 +388,16 @@
         if (!r) return;
         if (r.engine) el('engineSelect').value = r.engine;
         if (r.motif) el('motifSelect').value = r.motif;
-        if (r.bgMode) {
-          const exists = Array.from(el('bgModeSelect').options).some((o) => o.value === r.bgMode);
-          el('bgModeSelect').value = exists ? r.bgMode : 'auto';
-        }
+        if (r.bgMode && Array.from(el('bgModeSelect').options).some((o) => o.value === r.bgMode)) el('bgModeSelect').value = r.bgMode;
         if (r.speed) el('speedSelect').value = String(r.speed);
-        if (typeof r.durationMin === 'number') { el('durationRange').value = r.durationMin; el('durationLabel').textContent = String(r.durationMin); }
-        if (typeof r.baseSteps === 'number') { el('baseStepsRange').value = r.baseSteps; el('baseStepsLabel').textContent = String(r.baseSteps); }
-        if (typeof r.antiWhite === 'number') { el('antiWhiteRange').value = r.antiWhite; el('antiWhiteLabel').textContent = r.antiWhite.toFixed(2); }
-        if (typeof r.motifWeight === 'number') { el('motifWeightRange').value = r.motifWeight; el('motifWeightLabel').textContent = r.motifWeight.toFixed(2); }
-        if (typeof r.density === 'number') { el('densityRange').value = r.density; el('densityLabel').textContent = `${r.density.toFixed(1)}x`; }
-        if (typeof r.contrast === 'number') { el('contrastRange').value = r.contrast; el('contrastLabel').textContent = `${r.contrast.toFixed(1)}x`; }
-        if (typeof r.boost === 'number') { el('boostRange').value = r.boost; el('boostLabel').textContent = `${r.boost.toFixed(2)}x`; }
+        const setNum = (id, lblId, v, fmt) => { if (typeof v === 'number' && el(id)) { el(id).value = v; if (el(lblId)) el(lblId).textContent = fmt(v); } };
+        setNum('durationRange', 'durationLabel', r.durationMin, (v) => String(v));
+        setNum('baseStepsRange', 'baseStepsLabel', r.baseSteps, (v) => String(v));
+        setNum('antiWhiteRange', 'antiWhiteLabel', r.antiWhite, (v) => v.toFixed(2));
+        setNum('motifWeightRange', 'motifWeightLabel', r.motifWeight, (v) => v.toFixed(2));
+        setNum('densityRange', 'densityLabel', r.density, (v) => `${v.toFixed(1)}x`);
+        setNum('contrastRange', 'contrastLabel', r.contrast, (v) => `${v.toFixed(1)}x`);
+        setNum('boostRange', 'boostLabel', r.boost, (v) => `${v.toFixed(2)}x`);
         if (r.seed !== undefined) el('seedInput').value = String(r.seed);
         applyAuraParams(r.aura);
         if (Array.isArray(r.palette) && r.palette.length) { palette = r.palette.slice(); renderPaletteInputs(); }
@@ -362,27 +406,29 @@
       function normalizeGalleryItem(rawItem) {
         if (!rawItem || typeof rawItem !== 'object') return null;
         const src = rawItem.recipe && typeof rawItem.recipe === 'object' ? rawItem.recipe : rawItem;
-        const num = (v, fb, min = -Infinity, max = Infinity) => {
-          const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fb;
-        };
-        const rawAura = src.aura && typeof src.aura === 'object' ? src.aura : {};
+        const num = (v, fb, min = -Infinity, max = Infinity) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fb; };
+        const ra = src.aura && typeof src.aura === 'object' ? src.aura : {};
         const aura = {
-          c1x: num(rawAura.c1x, DEFAULT_AURA.c1x, 120, 1160), c1y: num(rawAura.c1y, DEFAULT_AURA.c1y, 100, 620), c1r: num(rawAura.c1r, DEFAULT_AURA.c1r, 80, 360),
-          c2x: num(rawAura.c2x, DEFAULT_AURA.c2x, 120, 1160), c2y: num(rawAura.c2y, DEFAULT_AURA.c2y, 100, 620), c2r: num(rawAura.c2r, DEFAULT_AURA.c2r, 80, 360),
-          ringCount: Math.round(num(rawAura.ringCount, DEFAULT_AURA.ringCount, 3, 18)), sizeScale: num(rawAura.sizeScale, DEFAULT_AURA.sizeScale, 0.5, 1.6),
-          jitter: num(rawAura.jitter, DEFAULT_AURA.jitter, 0, 60), tilt: num(rawAura.tilt, DEFAULT_AURA.tilt, 0, 0.6),
-          screenThresh: num(rawAura.screenThresh, DEFAULT_AURA.screenThresh, 0.3, 1.0), fillThresh: num(rawAura.fillThresh, DEFAULT_AURA.fillThresh, 0.3, 1.0),
-          outlineAlpha: num(rawAura.outlineAlpha, DEFAULT_AURA.outlineAlpha, 0, 1), fillAlpha: num(rawAura.fillAlpha, DEFAULT_AURA.fillAlpha, 0.05, 0.7)
+          c1x: num(ra.c1x, DEFAULT_AURA.c1x, 120, 1160), c1y: num(ra.c1y, DEFAULT_AURA.c1y, 100, 620), c1r: num(ra.c1r, DEFAULT_AURA.c1r, 80, 360),
+          c2x: num(ra.c2x, DEFAULT_AURA.c2x, 120, 1160), c2y: num(ra.c2y, DEFAULT_AURA.c2y, 100, 620), c2r: num(ra.c2r, DEFAULT_AURA.c2r, 80, 360),
+          ringCount: Math.round(num(ra.ringCount, DEFAULT_AURA.ringCount, 3, 18)), sizeScale: num(ra.sizeScale, DEFAULT_AURA.sizeScale, 0.5, 1.6),
+          jitter: num(ra.jitter, DEFAULT_AURA.jitter, 0, 60), tilt: num(ra.tilt, DEFAULT_AURA.tilt, 0, 0.6),
+          screenThresh: num(ra.screenThresh, DEFAULT_AURA.screenThresh, 0.3, 1.0), fillThresh: num(ra.fillThresh, DEFAULT_AURA.fillThresh, 0.3, 1.0),
+          outlineAlpha: num(ra.outlineAlpha, DEFAULT_AURA.outlineAlpha, 0, 1), fillAlpha: num(ra.fillAlpha, DEFAULT_AURA.fillAlpha, 0.05, 0.7),
+          focusMode: ['dual', 'pair', 'orbit'].includes(ra.focusMode) ? ra.focusMode : 'dual',
+          heartShape: ['classic', 'pillow', 'amulet'].includes(ra.heartShape) ? ra.heartShape : 'classic',
+          outlineStyle: ['dark_violet', 'anthracite', 'soft_rose', 'light_halo'].includes(ra.outlineStyle) ? ra.outlineStyle : 'dark_violet',
+          outlineWidth: num(ra.outlineWidth, DEFAULT_AURA.outlineWidth, 1.5, 14)
         };
         const validHex = (c) => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c.trim());
         const rawPal = Array.isArray(src.palette) ? src.palette.filter(validHex) : [];
-        const engines = ['v2', 'v1'], motifs = ['none', 'lanterns', 'mandala', 'waves', 'skyline', 'tree'];
-        const bgs = ['auto', 'gemini', 'dark', 'indigo', 'cobalt', 'burgundy', 'saffron', 'paper', 'motif_lanterns', 'motif_mandala', 'motif_waves'];
         const recipe = {
-          engine: engines.includes(src.engine) ? src.engine : 'v2', motif: motifs.includes(src.motif) ? src.motif : 'none',
-          bgMode: bgs.includes(src.bgMode) ? src.bgMode : 'auto', speed: [1, 5, 20].includes(Number(src.speed)) ? Number(src.speed) : 20,
+          engine: ['v2', 'v1'].includes(src.engine) ? src.engine : 'v2',
+          motif: ['none', 'lanterns', 'mandala', 'waves', 'skyline', 'tree'].includes(src.motif) ? src.motif : 'none',
+          bgMode: ['auto', 'gemini', 'dark', 'indigo', 'cobalt', 'burgundy', 'saffron', 'paper', 'motif_lanterns', 'motif_mandala', 'motif_waves'].includes(src.bgMode) ? src.bgMode : 'auto',
+          speed: [1, 5, 20].includes(Number(src.speed)) ? Number(src.speed) : 20,
           durationMin: Math.round(num(src.durationMin, 3, 1, 10)), baseSteps: Math.round(num(src.baseSteps, 1350, 400, 4000)),
-          antiWhite: num(src.antiWhite, 0.65, 0, 1), motifWeight: num(src.motifWeight, 0.85, 0, 1),
+          antiWhite: num(src.antiWhite, 0.75, 0, 1), motifWeight: num(src.motifWeight, 0.85, 0, 1),
           density: num(src.density, 1.0, 0.5, 2), contrast: num(src.contrast, 1.0, 0.6, 1.6),
           boost: num(src.boost, 1.2, 1, 1.8), seed: Math.round(num(src.seed, 20261228, 1, 999999999)),
           aura, palette: DEFAULT_PALETTE.map((d, i) => rawPal[i] || d)
@@ -392,23 +438,29 @@
       }
 
       function paintBackground(chosen) {
-        if (chosen === 'gemini') {
-          const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-          g.addColorStop(0.0, '#ddd6fe'); g.addColorStop(0.24, '#fbcfe8'); g.addColorStop(0.5, '#fed7aa'); g.addColorStop(0.76, '#fde68a'); g.addColorStop(1.0, '#bbf7d0');
-          ctx.fillStyle = g;
-        } else if (chosen === 'dark') ctx.fillStyle = '#090b10'; else if (chosen === 'indigo') ctx.fillStyle = '#0d1b36';
+        if (chosen === 'gemini') { const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height); g.addColorStop(0.0, '#ddd6fe'); g.addColorStop(0.24, '#fbcfe8'); g.addColorStop(0.5, '#fed7aa'); g.addColorStop(0.76, '#fde68a'); g.addColorStop(1.0, '#bbf7d0'); ctx.fillStyle = g; }
+        else if (chosen === 'dark') ctx.fillStyle = '#090b10'; else if (chosen === 'indigo') ctx.fillStyle = '#0d1b36';
         else if (chosen === 'cobalt') ctx.fillStyle = '#071e6b'; else if (chosen === 'burgundy') ctx.fillStyle = '#240b18';
         else if (chosen === 'saffron') ctx.fillStyle = '#d97706'; else if (chosen === 'paper') ctx.fillStyle = '#efe9dc';
         else ctx.fillStyle = '#171124';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
 
-      function traceHeartPath(size) {
-        ctx.beginPath();
-        ctx.moveTo(0, size * 0.35);
-        ctx.bezierCurveTo(-size * 0.95, -size * 0.35, -size * 0.55, -size * 1.05, 0, -size * 0.42);
-        ctx.bezierCurveTo(size * 0.55, -size * 1.05, size * 0.95, -size * 0.35, 0, size * 0.35);
+      function traceHeartPath(size, shape) {
+        const s = shape || 'classic', spread = s === 'pillow' ? 1.18 : s === 'amulet' ? 0.72 : 0.95;
+        const shoulder = s === 'pillow' ? 0.72 : s === 'amulet' ? 0.44 : 0.55, cleft = s === 'pillow' ? 0.32 : s === 'amulet' ? 0.52 : 0.42;
+        ctx.beginPath(); ctx.moveTo(0, size * 0.35);
+        ctx.bezierCurveTo(-size * spread, -size * 0.35, -size * shoulder, -size * 1.05, 0, -size * cleft);
+        ctx.bezierCurveTo(size * shoulder, -size * 1.05, size * spread, -size * 0.35, 0, size * 0.35);
         ctx.closePath();
+      }
+
+      function getOutlineStroke(style, alpha, lateFade) {
+        const a = (alpha * lateFade).toFixed(3);
+        if (style === 'anthracite') return `rgba(30, 41, 59, ${a})`;
+        if (style === 'soft_rose') return `rgba(251, 207, 232, ${a})`;
+        if (style === 'light_halo') return `rgba(255, 251, 235, ${a})`;
+        return `rgba(18, 10, 26, ${a})`;
       }
 
       function stepNestedAura(recipe, state, progress) {
@@ -417,37 +469,36 @@
         const ringIdx = Math.floor(rng() * a.ringCount);
         const size = (center.maxSize / a.ringCount) * (ringIdx + 0.65) * (0.75 + progress * 0.45) * a.sizeScale;
         const hex = pal[Math.floor(rng() * pal.length)];
-        const antiWhite = typeof recipe.antiWhite === 'number' ? recipe.antiWhite : 0.65;
+        const antiWhite = typeof recipe.antiWhite === 'number' ? recipe.antiWhite : 0.75;
         const lateFade = progress > 0.78 ? Math.max(0.25, 1 - (progress - 0.78) * 2.4 * antiWhite) : 1;
         const allowScreen = progress > a.screenThresh && (progress <= 0.82 || rng() > antiWhite * 0.75);
 
-        ctx.save();
-        ctx.translate(center.x + rr(-a.jitter, a.jitter), center.y + rr(-a.jitter, a.jitter));
-        ctx.rotate(rr(-a.tilt, a.tilt));
+        ctx.save(); ctx.translate(center.x + rr(-a.jitter, a.jitter), center.y + rr(-a.jitter, a.jitter)); ctx.rotate(rr(-a.tilt, a.tilt));
         ctx.globalCompositeOperation = recipe.engine === 'v2' ? (allowScreen ? 'screen' : 'source-over') : (rng() < 0.35 ? 'screen' : 'source-over');
-        traceHeartPath(size);
+        traceHeartPath(size, a.heartShape);
         if (progress < a.fillThresh) {
-          ctx.strokeStyle = `rgba(18, 10, 26, ${(a.outlineAlpha * lateFade).toFixed(3)})`;
-          ctx.lineWidth = recipe.engine === 'v2' ? 6 : 4.5; ctx.stroke();
-          ctx.strokeStyle = colorWithAlpha(hex, 0.55 * lateFade, recipe.boost, recipe.contrast);
-          ctx.lineWidth = 3.2; ctx.stroke();
+          ctx.strokeStyle = getOutlineStroke(a.outlineStyle, a.outlineAlpha, lateFade);
+          ctx.lineWidth = recipe.engine === 'v2' ? a.outlineWidth : a.outlineWidth * 0.75; ctx.stroke();
+          ctx.strokeStyle = colorWithAlpha(hex, 0.55 * lateFade, recipe.boost, recipe.contrast); ctx.lineWidth = 3.2; ctx.stroke();
         } else {
-          ctx.fillStyle = colorWithAlpha(hex, a.fillAlpha * lateFade, recipe.boost, recipe.contrast);
-          ctx.fill();
+          ctx.fillStyle = colorWithAlpha(hex, a.fillAlpha * lateFade, recipe.boost, recipe.contrast); ctx.fill();
         }
         ctx.restore();
       }
 
-      function startNewWork(presetRecipe) {
+      function startNewWork(presetRecipe, syncUi = false) {
         if (rafId) cancelAnimationFrame(rafId);
-        activeRecipe = presetRecipe ? normalizeGalleryItem({ recipe: presetRecipe }).recipe : readRecipe();
-        applyRecipeToUi(activeRecipe);
+        const raw = presetRecipe ? cloneRecipe(presetRecipe) : readRecipe();
+        activeRecipe = normalizeGalleryItem({ recipe: raw }).recipe;
+        if (syncUi) applyRecipeToUi(activeRecipe);
         paintBackground(activeRecipe.bgMode);
         const rng = createRng(activeRecipe.seed), rr = (min, max) => min + rng() * (max - min);
+        let centers = buildMotifCenters(activeRecipe.motif || 'none', activeRecipe.aura, rr);
+        centers = applyFocusToCenters(centers, activeRecipe.aura, rr);
         runState = {
           rng, elapsedSec: 0, totalSec: activeRecipe.durationMin * 60,
-          totalSteps: Math.max(150, Math.round((activeRecipe.baseSteps || 1350) * activeRecipe.density)), doneSteps: 0,
-          centers: buildMotifCenters(activeRecipe.motif || 'none', activeRecipe.aura, rr)
+          totalSteps: Math.max(150, Math.round((activeRecipe.baseSteps || 1350) * activeRecipe.density)),
+          doneSteps: 0, centers
         };
         paused = false; el('pauseBtn').textContent = 'Pause';
         lastFrameTime = performance.now(); rafId = requestAnimationFrame(tick);
@@ -473,27 +524,24 @@
       function loadGallery() {
         try { const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); galleryItems = Array.isArray(p) ? p.map(normalizeGalleryItem).filter(Boolean) : []; } catch (_) { galleryItems = []; }
       }
-
       function saveGallery() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(galleryItems)); return true; } catch (_) {
           try { while (galleryItems.length > 1) { galleryItems.pop(); localStorage.setItem(STORAGE_KEY, JSON.stringify(galleryItems)); return true; } } catch (__) {}
           return false;
         }
       }
-
       function downloadDataUrl(url, filename) { const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); }
 
       function renderGallery() {
         const grid = el('galleryGrid'); el('galleryCount').textContent = `(${galleryItems.length})`; grid.innerHTML = '';
         galleryItems.forEach((item, idx) => {
-          const r = item.recipe || {};
-          const card = document.createElement('article'); card.className = 'gallery-card';
+          const r = item.recipe || {}, card = document.createElement('article'); card.className = 'gallery-card';
           const img = document.createElement('img'); img.src = item.imageData || ''; img.alt = `Seed ${r.seed ?? ''}`;
           const meta = document.createElement('div'); meta.className = 'gallery-meta';
-          meta.innerHTML = `<strong>Seed ${r.seed ?? '-'}</strong><span>Motiv: ${r.motif || 'none'} · HG: ${r.bgMode || 'auto'}</span><span>Engine: ${r.engine || 'v2'} · Objekte: ${r.baseSteps || 1350}</span>`;
+          meta.innerHTML = `<strong>Seed ${r.seed ?? '-'}</strong><span>Motiv: ${r.motif || 'none'} · HG: ${r.bgMode || 'auto'}</span><span>Engine: ${r.engine || 'v2'} · Fokus: ${(r.aura && r.aura.focusMode) || 'dual'}</span>`;
           const actions = document.createElement('div'); actions.className = 'gallery-card-actions';
           const loadBtn = document.createElement('button'); loadBtn.type = 'button'; loadBtn.className = 'small'; loadBtn.textContent = 'Rezept laden';
-          loadBtn.addEventListener('click', () => { applyRecipeToUi(r); startNewWork(r); el('statusText').textContent = `Rezept geladen: Seed ${r.seed}.`; });
+          loadBtn.addEventListener('click', () => { startNewWork(r, true); el('statusText').textContent = `Rezept geladen: Seed ${r.seed}.`; });
           const dlBtn = document.createElement('button'); dlBtn.type = 'button'; dlBtn.className = 'small'; dlBtn.textContent = 'PNG';
           dlBtn.addEventListener('click', () => item.imageData && downloadDataUrl(item.imageData, `herzen-aura-${r.seed || 'werk'}.png`));
           const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'small'; delBtn.textContent = 'Löschen';
@@ -506,28 +554,34 @@
         [['durationRange', 'durationLabel', (v) => v], ['baseStepsRange', 'baseStepsLabel', (v) => v],
          ['antiWhiteRange', 'antiWhiteLabel', (v) => Number(v).toFixed(2)], ['motifWeightRange', 'motifWeightLabel', (v) => Number(v).toFixed(2)],
          ['densityRange', 'densityLabel', (v) => `${Number(v).toFixed(1)}x`], ['contrastRange', 'contrastLabel', (v) => `${Number(v).toFixed(1)}x`],
-         ['boostRange', 'boostLabel', (v) => `${Number(v).toFixed(2)}x`]].forEach(([i, l, f]) => {
+         ['boostRange', 'boostLabel', (v) => `${Number(v).toFixed(2)}x`], ['outlineWidthRange', 'outlineWidthLabel', (v) => Number(v).toFixed(1)]].forEach(([i, l, f]) => {
           el(i).addEventListener('input', () => { el(l).textContent = f(el(i).value); });
         });
         Object.keys(DEFAULT_AURA).forEach((k) => {
           const inp = el(`${k}Range`), lbl = el(`${k}Label`);
-          if (inp && lbl) inp.addEventListener('input', () => { const n = Number(inp.value); lbl.textContent = Number.isInteger(n) ? String(n) : n.toFixed(2); });
+          if (inp && lbl && k !== 'outlineWidth') inp.addEventListener('input', () => { const n = Number(inp.value); lbl.textContent = Number.isInteger(n) ? String(n) : n.toFixed(2); });
         });
       }
 
       function bindPanelToggles() {
-        const recipePanel = el('recipePanel'), stylePanel = el('stylePanel');
-        el('toggleRecipeBtn').addEventListener('click', () => {
-          const hidden = recipePanel.classList.toggle('is-collapsed');
-          el('toggleRecipeBtn').textContent = hidden ? 'Rezept einblenden' : 'Rezept ausblenden';
-        });
-        el('toggleStyleBtn').addEventListener('click', () => {
-          const hidden = stylePanel.classList.toggle('is-collapsed');
-          el('toggleStyleBtn').textContent = hidden ? 'Stil-Regler einblenden' : 'Stil-Regler ausblenden';
+        el('toggleRecipeBtn').addEventListener('click', () => { const h = el('recipePanel').classList.toggle('is-collapsed'); el('toggleRecipeBtn').textContent = h ? 'Rezept einblenden' : 'Rezept ausblenden'; });
+        el('toggleStyleBtn').addEventListener('click', () => { const h = el('stylePanel').classList.toggle('is-collapsed'); el('toggleStyleBtn').textContent = h ? 'Stil-Regler einblenden' : 'Stil-Regler ausblenden'; });
+      }
+
+      function bindPresets() {
+        document.querySelectorAll('[data-preset]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-preset'), tpl = PRESETS[key];
+            if (!tpl) return;
+            const nextSeed = Math.floor(100000 + Math.random() * 90000000);
+            const recipe = Object.assign(cloneRecipe(tpl), { seed: nextSeed, speed: Number(el('speedSelect').value) || 20 });
+            startNewWork(recipe, true);
+            el('statusText').textContent = `Preset „${btn.textContent}“ geladen · Seed ${nextSeed}.`;
+          });
         });
       }
 
-      el('startBtn').addEventListener('click', () => startNewWork());
+      el('startBtn').addEventListener('click', () => startNewWork(null, false));
       el('pauseBtn').addEventListener('click', () => { paused = !paused; el('pauseBtn').textContent = paused ? 'Weiter' : 'Pause'; });
       el('randomSeedBtn').addEventListener('click', () => { el('seedInput').value = String(Math.floor(100000 + Math.random() * 90000000)); });
       el('resetAuraBtn').addEventListener('click', () => applyAuraParams(DEFAULT_AURA));
@@ -541,8 +595,7 @@
       el('sharePngBtn').addEventListener('click', async () => {
         const dataUrl = canvas.toDataURL('image/png');
         if (navigator.share && navigator.canShare) {
-          const blob = await (await fetch(dataUrl)).blob();
-          const file = new File([blob], 'herzen-aura.png', { type: 'image/png' });
+          const blob = await (await fetch(dataUrl)).blob(); const file = new File([blob], 'herzen-aura.png', { type: 'image/png' });
           if (navigator.canShare({ files: [file] })) { await navigator.share({ title: 'Herzen – Verschachtelte Auren', files: [file] }).catch(() => {}); return; }
         }
         downloadDataUrl(dataUrl, 'herzen-aura.png');
@@ -550,22 +603,17 @@
       el('favoriteBtn').addEventListener('click', () => {
         const base = activeRecipe ? cloneRecipe(activeRecipe) : readRecipe();
         base.speed = Number(el('speedSelect').value) || base.speed || 20;
-        const thumb = document.createElement('canvas'); thumb.width = 480; thumb.height = 270;
-        thumb.getContext('2d').drawImage(canvas, 0, 0, 480, 270);
+        const thumb = document.createElement('canvas'); thumb.width = 480; thumb.height = 270; thumb.getContext('2d').drawImage(canvas, 0, 0, 480, 270);
         galleryItems.unshift({ id: Date.now(), recipe: base, imageData: thumb.toDataURL('image/jpeg', 0.82) });
         saveGallery(); renderGallery(); el('statusText').textContent = `Seed ${base.seed} in der Galerie gespeichert.`;
       });
       el('clearGalleryBtn').addEventListener('click', () => { galleryItems = []; saveGallery(); renderGallery(); });
-      el('exportGalleryBtn').addEventListener('click', () => {
-        const url = URL.createObjectURL(new Blob([JSON.stringify(galleryItems, null, 2)], { type: 'application/json' }));
-        downloadDataUrl(url, 'herzen-auren-galerie.json'); URL.revokeObjectURL(url);
-      });
+      el('exportGalleryBtn').addEventListener('click', () => { const url = URL.createObjectURL(new Blob([JSON.stringify(galleryItems, null, 2)], { type: 'application/json' })); downloadDataUrl(url, 'herzen-auren-galerie.json'); URL.revokeObjectURL(url); });
       el('importGalleryBtn').addEventListener('click', () => el('importGalleryFile').click());
       el('importGalleryFile').addEventListener('change', async (e) => {
         const file = e.target.files && e.target.files[0]; if (!file) return;
         try {
-          const parsed = JSON.parse(await file.text());
-          const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.items) ? parsed.items : null);
+          const parsed = JSON.parse(await file.text()), list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.items) ? parsed.items : null);
           if (!list) throw new Error('Ungültig');
           const imported = list.map(normalizeGalleryItem).filter(Boolean);
           if (imported.length) { galleryItems = imported.concat(galleryItems); saveGallery(); renderGallery(); el('statusText').textContent = `JSON-Import: ${imported.length} Eintrag/Einträge übernommen.`; }
@@ -573,10 +621,10 @@
         e.target.value = '';
       });
 
-      bindRangeLabels(); bindPanelToggles(); renderPaletteInputs(); loadGallery(); renderGallery();
+      bindRangeLabels(); bindPanelToggles(); bindPresets(); renderPaletteInputs(); loadGallery(); renderGallery();
       let initialRecipe = null;
       try { const q = new URL(window.location.href).searchParams.get('recipe'); if (q) initialRecipe = JSON.parse(decodeURIComponent(q)); } catch (_) {}
-      startNewWork(initialRecipe);
+      startNewWork(initialRecipe, Boolean(initialRecipe));
     })();
   </script>
 </body>
