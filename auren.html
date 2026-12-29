@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Herzen – Verschachtelte Auren (Atelier)</title>
   <style>
+  canvas {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
     :root {
       --bg: #111318; --panel: #1b1f27; --panel-2: #151922;
       --text: #e8ecf2; --muted: #9aa4b2; --accent: #fb7185; --accent-2: #f472b6;
@@ -582,7 +587,19 @@
       }
 
       el('startBtn').addEventListener('click', () => startNewWork(null, false));
-      el('pauseBtn').addEventListener('click', () => { paused = !paused; el('pauseBtn').textContent = paused ? 'Weiter' : 'Pause'; });
+      function togglePause(sourceLabel = '') {
+  if (!runState) return;
+  paused = !paused;
+  el('pauseBtn').textContent = paused ? 'Weiter' : 'Pause';
+  el('statusText').textContent = paused
+    ? `Pausiert${sourceLabel} · Seed ${activeRecipe.seed}`
+    : `Fortgesetzt${sourceLabel} · Seed ${activeRecipe.seed}`;
+}
+
+el('pauseBtn').addEventListener('click', () => togglePause());
+canvas.addEventListener('click', () => togglePause(' (Bild)'));
+/*
+      el('pauseBtn').addEventListener('click', () => { paused = !paused; el('pauseBtn').textContent = paused ? 'Weiter' : 'Pause'; });*/
       el('randomSeedBtn').addEventListener('click', () => { el('seedInput').value = String(Math.floor(100000 + Math.random() * 90000000)); });
       el('resetAuraBtn').addEventListener('click', () => applyAuraParams(DEFAULT_AURA));
       el('resetPaletteBtn').addEventListener('click', () => { palette = DEFAULT_PALETTE.slice(); renderPaletteInputs(); });
