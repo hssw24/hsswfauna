@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>Markdown im Ausklappmenü</title>
+<script src="https://cdn.jsdelivr.net/npm/marked/lib/marked.umd.js"></script>
+  <style>
+    details {
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 10px 14px;
+      max-width: 700px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: bold;
+    }
+    #content {
+      margin-top: 12px;
+      border-top: 1px solid #eee;
+      padding-top: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <details>
+    Test
+    <summary>Dokumentation anzeigen</summary>
+    <div id="content">Lade Inhalt...</div>
+  </details>
+  <details>
+    Test
+    <summary>Dokumentation anzeigen</summary>
+    <div id="content">Lade Inhalt...</div>
+  </details>
+
+  <script>
+    fetch('./md-HILFE-HERZEN-AUREN.md')
+      .then((res) => {
+        if (!res.ok) throw new Error('Datei nicht gefunden');
+        return res.text();
+      })
+      .then((md) => {
+        document.getElementById('content').innerHTML = marked.parse(md);
+      })
+      .catch((err) => {
+        document.getElementById('content').textContent = err.message;
+      });
+  </script>
+
+</body>
+</html>
+

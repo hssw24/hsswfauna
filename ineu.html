@@ -202,6 +202,7 @@
             <option value="urwald">🌴 Urwald-Lichtung</option>
             <option value="lappland">🏔️❄️ Lappland (Blaueis)</option>
             <option value="tiefsee">🌊🐠 Tiefsee-Ozean</option>
+            <option value="suedsee">🏝️🌊 Südsee & Palmeninsel</option>
             <option value="weltraum">🚀👽 Weltraum & Mond</option>
             <!--option value="western">🤠🌵 Wilder Westen</option-->
             <option value="weihnachten">🎄✨ Heiligabend (Interaktiver Baum)</option>
@@ -218,6 +219,7 @@
             <option value="haustiere">🐕🐈‍⬛ Haustier-Bande</option>
             <option value="krabbler">🕷️🐞 Krabbel-Alarm</option>
             <option value="tiefsee">🌊🐙 Tiefsee-Expedition</option>
+            <option value="suedsee">🐋🐬 Südsee & Meer</option>
             <option value="weltraum">🛸👽 Weltraum-Mission</option>
             <!--option value="western">🤠🐍 Wilder Westen</option-->
         </select>
@@ -326,11 +328,11 @@
 <script src="tier-oktopus.js"></script>
 <script src="tier-biene.js"></script>
 <script src="tier-weihnachtsmann.js"></script>
-<!--
+
 <script src="western-kulisse.js"></script>
 <script src="tier-cowboy.js"></script>
 <script src="tier-klapperschlange.js"></script>
--->
+
 <script src="urwald-kulisse.js"></script>
 <script src="tier-tarzan.js"></script>
 <script src="tier-jane.js"></script>
@@ -353,12 +355,18 @@
 <script src="tier-rakete.js"></script>
 <script src="weihnachten-kulisse.js"></script>
 <script src="tier-iss.js"></script>
+
+<script src="suedsee-kulisse.js"></script>
+<script src="tier-wal.js"></script>
+<script src="tier-delfin.js"></script>
+<script src="tier-krabbe.js"></script>
+<script src="tier-moewe.js"></script>
 <!--
 <script src=""></script>
 <script src=""></script>
 <script src=""></script>
 <script src=""></script>
-<script src=""></script>
+
 -->
 <script src="floating-menu.js"></script>
 
@@ -366,6 +374,11 @@
 
 <script>
     const BESCHREIBUNGEN = {
+    'Blauwal': 'Schwimmt majestätisch durch die Wellen – tippe ihn an für eine hohe Wasserfontäne aus dem Blasloch!',
+     'Delfin': 'Gleitet verspielt durchs Meer und vollführt bei Berührung einen eleganten Salto-Sprung.',
+     'Strandkrabbe': 'Flitzt flink am Ufer entlang und klappert beim Antippen warnend mit ihren großen Scheren.',
+     'Silbermöwe': 'Segelt über den Südsee-Himmel und ruft fröhlich „Krah!“, wenn man sie antippt.',
+
      'Weltraum-Rakete': 'Saust mit flackerndem Feuerstrahl durch den Kosmos und zündet beim Antippen den Turbo!',
 /*     'Raumstation ISS': 'Zieht mit goldenen Solarpanelen durch den Orbit und blinkt bei Berührung ihr Funksignal.',
      'Cowboy': 'Schlendert durch die Prärie – tippe ihn an, damit er sein Lasso schwingt und „Yeehaw!“ ruft!',
@@ -592,6 +605,7 @@
         else if (wahl === 'tiefsee') { gruppeTiefsee(); }
         else if (wahl === 'weltraum') { gruppeWeltraum(); }
         else if (wahl === 'western') { gruppeWestern(); }
+        else if (wahl === 'suedsee') { gruppeSuedsee(); }
 
         // Auswahlfeld zurücksetzen, damit derselbe Eintrag erneut gewählt werden kann
         selectEl.value = '';
@@ -615,7 +629,7 @@
 
         // Alle Spezial-Modi zuerst sauber zurücksetzen
        // document.body.classList.remove('nachtmodus', 'urwaldmodus', 'lapplandmodus');
-        document.body.classList.remove('nachtmodus', 'urwaldmodus', 'lapplandmodus', 'tiefseemodus', 'weltraummodus', 'westernmodus', 'weihnachtsmodus');
+        document.body.classList.remove('nachtmodus', 'urwaldmodus', 'lapplandmodus', 'tiefseemodus', 'suedseemodus',  'weltraummodus', 'westernmodus', 'weihnachtsmodus');
         if (welt === 'nacht') {
             document.body.classList.add('nachtmodus');
         } else if (welt === 'urwald') {
@@ -623,6 +637,7 @@
         } else if (welt === 'lappland') {
             document.body.classList.add('lapplandmodus');
         } else if (welt === 'tiefsee') { document.body.classList.add('tiefseemodus'); 
+        } else if (welt === 'suedsee') { document.body.classList.add('suedseemodus'); 
             
         } else if (welt === 'weltraum') { document.body.classList.add('weltraummodus'); 
         } else if (welt === 'western') { document.body.classList.add('westernmodus'); 
@@ -649,6 +664,12 @@
     function gruppeKrabbler() {
         starteGruppe(['Spinne', 'Kugelspinne', 'Kreuzspinne', 'Vogelspinne', 'Kakerlake'], false, false);
     }
+    
+    function gruppeSuedsee() {
+        weltWechseln('suedsee', false);
+        starteGruppe(['Blauwal', 'Delfin', 'Strandkrabbe', 'Silbermöwe', 'Meeresschildkröte'], false, false);
+}
+
     
     function gruppeAfrika() {
         starteGruppe(['Giraffe', 'Elefant', 'Löwe'], false, false);
