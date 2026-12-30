@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>Markdown Anzeige</title>
+  <script src="https://jsdelivr.net"></script>
+</head>
+<body>
+  test
+  <div id="content"></div>
+
+  <script>
+    fetch('./readme.md')
+      .then((res) => {
+        if (!res.ok) throw new Error('Datei nicht gefunden');
+        return res.text();
+      })
+      .then((md) => {
+        document.getElementById('content').innerHTML = marked.parse(md);
+      })
+      .catch((err) => {
+        document.getElementById('content').textContent = err.message;
+      });
+  </script>
+</body>
+</html>
