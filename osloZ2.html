@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Oslo Himmelszauber</title>
+  <style>
+    :root {
+      --bg-dark: #070d1f;
+      --panel-bg: rgba(9, 15, 34, 0.92);
+      --panel-border: rgba(255, 255, 255, 0.2);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg-dark); color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      touch-action: none;
+    }
+    #canvas-container { position: fixed; inset: 0; z-index: 1; }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .hud {
+      position: fixed; top: calc(10px + env(safe-area-inset-top));
+      left: 10px; right: 10px; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      pointer-events: none;
+    }
+    .hud-title {
+      pointer-events: auto; padding: 6px 12px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700; white-space: nowrap;
+      background: rgba(9, 15, 34, 0.65); border: 1px solid var(--panel-border);
+      backdrop-filter: blur(10px);
+    }
+    .hud-actions { display: flex; gap: 6px; pointer-events: auto; }
+    .hud-btn {
+      border: 1px solid var(--panel-border); background: rgba(15, 23, 42, 0.76);
+      color: #f8fafc; border-radius: 999px; padding: 7px 10px;
+      font-size: 0.76rem; font-weight: 600; cursor: pointer; backdrop-filter: blur(10px);
+    }
+    .hud-btn.active { border-color: #fb923c; background: rgba(251, 146, 60, 0.28); }
+
+    .tap-hint {
+      position: fixed; left: 50%; top: 44%; transform: translate(-50%, -50%);
+      z-index: 15; pointer-events: none; transition: opacity 0.45s ease;
+      font-size: 0.78rem; color: rgba(248, 250, 252, 0.78); text-align: center;
+      padding: 7px 14px; border-radius: 999px; white-space: nowrap;
+      background: rgba(9, 15, 34, 0.52); border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(6px);
+    }
+    .backdrop {
+      position: fixed; inset: 0; z-index: 30;
+      background: rgba(2, 6, 23, 0.5);
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+    }
+    .backdrop.open { opacity: 1; pointer-events: auto; }
+    .sheet {
+      position: fixed; left: 10px; right: 10px;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      z-index: 40; max-width: 500px; margin: 0 auto;
+      background: var(--panel-bg); border: 1px solid var(--panel-border);
+      border-radius: 20px; padding: 14px 16px 16px; backdrop-filter: blur(16px);
+      transform: translateY(calc(100% + 30px));
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      max-height: 78dvh; overflow-y: auto;
+    }
+    .sheet.open { transform: translateY(0); }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .sheet-head h2 { font-size: 0.9rem; }
+    .close-btn {
+      border: 1px solid var(--panel-border); background: rgba(255,255,255,0.1);
+      color: #fff; border-radius: 999px; padding: 4px 11px; font-size: 0.76rem; cursor: pointer;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .chip {
+      border: 1px solid rgba(255,255,255,0.14); background: rgba(30,41,59,0.7);
+      color: #e2e8f0; border-radius: 10px; padding: 7px 5px;
+      font-size: 0.72rem; font-weight: 600; cursor: pointer; text-align: center;
+    }
+    .chip.active { border-color: #fde047; background: rgba(251, 146, 60, 0.28); color: #fff; }
+    .row { margin-bottom: 9px; }
+    .row label { display: flex; justify-content: space-between; font-size: 0.74rem; color: #cbd5e1; margin-bottom: 3px; }
+    .slider { width: 100%; height: 6px; border-radius: 999px; background: #1e293b; accent-color: #fb7185; }
+    .info-box { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.12); }
+    .info-box p { font-size: 0.74rem; line-height: 1.4; color: #cbd5e1; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"><canvas id="skyCanvas"></canvas></div>
+  <div class="hud">
+    <div class="hud-title">Oslo · Dez 2026</div>
+    <div class="hud-actions">
+      <button class="hud-btn" id="btnStorm" type="button">Sturm ✨</button>
+      <button class="hud-btn active" id="btnMeteors" type="button">☄️</button>
+      <button class="hud-btn" id="btnOverlay" type="button">Regler</button>
+    </div>
+  </div>
+  <div class="tap-hint" id="tapHint">Tippen oder wischen für Lichtwellen</div>
+  <div class="backdrop" id="backdrop"></div>
+  <section class="sheet" id="sheet" aria-label="Einstellungen">
+    <div class="sheet-head"><h2>Farben & Simulation</h2><button class="close-btn" id="btnClose" type="button">Fertig</button></div>
+    <div class="grid-3">
+      <button class="chip active" data-preset="mix" type="button">Kombiniert</button>
+      <button class="chip" data-preset="psc" type="button">Perlmutt</button>
+      <button class="chip" data-preset="aurora" type="button">Polarlicht</button>
+    </div>
+    <div class="grid-3">
+      <button class="chip active" data-focus="neon" type="button">Rosa/Gelb/Rot</button>
+      <button class="chip" data-focus="gold" type="button">Gold-Orange</button>
+      <button class="chip" data-focus="berry" type="button">Magenta-Cyan</button>
+    </div>
+    <div class="row"><label>Farb-Leuchtkraft <span id="vBoost">135%</span></label><input class="slider" id="sBoost" type="range" min="60" max="200" value="135"></div>
+    <div class="row"><label>Perlmuttwolken <span id="vPerl">85%</span></label><input class="slider" id="sPerl" type="range" min="0" max="100" value="85"></div>
+    <div class="row"><label>Polarlichter <span id="vAur">72%</span></label><input class="slider" id="sAur" type="range" min="0" max="100" value="72"></div>
+    <div class="row"><label>Dämmerung & Zeit <span id="vTime">Spät-Dämmerung</span></label><input class="slider" id="sTime" type="range" min="0" max="100" value="55"></div>
+    <div class="row"><label>Windgeschwindigkeit <span id="vWind">48%</span></label><input class="slider" id="sWind" type="range" min="10" max="100" value="48"></div>
+    <div class="info-box">
+      <div class="grid-3" style="margin-bottom:0;">
+        <button class="chip active" data-info="0" type="button">Perlmutt</button>
+        <button class="chip" data-info="1" type="button">Polarlicht</button>
+        <button class="chip" data-info="2" type="button">Oslo</button>
+      </div>
+      <p id="infoText">Polare Stratosphärenwolken (15–25 km) brechen Licht in leuchtendem Rosa, Gelb, Rotorange und Türkis.<div style="font-size: 4px", class="zaehler-box">Aufrufe: <strong id="zaehler-anzeige">Lade...</strong>
+  </div></p>
+    </div>
+  </section>
+
+  <script>
+    const canvas = document.getElementById('skyCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = 0, H = 0, t = 0, stars = [], meteors = [], ripples = [], trails = [], meteorsOn = true, dragging = false, lastMove = 0;
+
+    const FOCUS = {
+      neon:  { p1: '255, 64, 156',  p2: '255, 224, 48',  p3: '255, 108, 36',  p4: '34, 238, 255',  a1: '16, 255, 168', a2: '255, 92, 198' },
+      gold:  { p1: '255, 102, 28',  p2: '255, 232, 64',  p3: '255, 66, 128',  p4: '255, 184, 72',  a1: '74, 255, 196', a2: '255, 148, 48' },
+      berry: { p1: '255, 42, 178',  p2: '0, 245, 255',   p3: '255, 214, 52',  p4: '188, 82, 255',  a1: '52, 255, 184', a2: '255, 64, 164' }
+    };
+    const st = { focus: FOCUS.neon, boost: 1.35, perl: 0.85, aur: 0.72, time: 0.55, wind: 0.48, storm: 0, swipeX: 0, swipeY: 0 };
+    const infos = [
+      'Polare Stratosphärenwolken (15–25 km) brechen Licht in leuchtendem Rosa, Gelb, Rotorange und Türkis.',
+      'Polarlichter (100–300 km) tanzen als grüne und violette Vorhänge über dem Oslofjord.',
+      'Links die Oper am Fjord, mittig Akershus und rechts die beleuchtete Holmenkollen-Schanze.'
+    ];
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth; H = window.innerHeight;
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      stars = Array.from({ length: Math.min(140, Math.floor((W * H) / 6000)) }, () => ({
+        x: Math.random() * W, y: Math.random() * H * 0.65, r: 0.6 + Math.random() * 1.4, p: Math.random() * 6.28
+      }));
+    }
+
+    const backdrop = document.getElementById('backdrop'), sheet = document.getElementById('sheet'), hint = document.getElementById('tapHint');
+    const toggleSheet = open => { backdrop.classList.toggle('open', open); sheet.classList.toggle('open', open); };
+    document.getElementById('btnOverlay').addEventListener('click', () => toggleSheet(true));
+    document.getElementById('btnClose').addEventListener('click', () => toggleSheet(false));
+    backdrop.addEventListener('click', () => toggleSheet(false));
+
+    function bindChips(selector, cb) {
+      const btns = Array.from(document.querySelectorAll(selector));
+      btns.forEach(b => b.addEventListener('click', () => { btns.forEach(x => x.classList.remove('active')); b.classList.add('active'); cb(b); }));
+    }
+    bindChips('[data-preset]', b => {
+      const m = b.dataset.preset;
+      if (m === 'mix') { st.perl = 0.85; st.aur = 0.72; st.time = 0.55; }
+      if (m === 'psc') { st.perl = 1.0;  st.aur = 0.2;  st.time = 0.25; }
+      if (m === 'aurora') { st.perl = 0.2; st.aur = 1.0; st.time = 0.88; }
+      syncUI();
+    });
+    bindChips('[data-focus]', b => { st.focus = FOCUS[b.dataset.focus] || FOCUS.neon; });
+    bindChips('[data-info]', b => { document.getElementById('infoText').textContent = infos[Number(b.dataset.info)] || infos[0]; });
+
+    function bindSlider(id, lblId, key, fmt) {
+      const el = document.getElementById(id), lbl = document.getElementById(lblId);
+      el.addEventListener('input', () => { st[key] = el.value / 100; lbl.textContent = fmt ? fmt(el.value) : el.value + '%'; });
+    }
+    function syncUI() {
+      const set = (id, lbl, v, txt) => { document.getElementById(id).value = v; document.getElementById(lbl).textContent = txt || (v + '%'); };
+      set('sBoost', 'vBoost', Math.round(st.boost * 100)); set('sPerl', 'vPerl', Math.round(st.perl * 100)); set('sAur', 'vAur', Math.round(st.aur * 100));
+      const tv = Math.round(st.time * 100);
+      set('sTime', 'vTime', tv, tv >= 75 ? 'Nacht' : (tv > 40 ? 'Spät-Dämmerung' : 'Dämmerung'));
+      set('sWind', 'vWind', Math.round(st.wind * 100));
+    }
+    bindSlider('sBoost', 'vBoost', 'boost'); bindSlider('sPerl', 'vPerl', 'perl'); bindSlider('sAur', 'vAur', 'aur');
+    bindSlider('sTime', 'vTime', 'time', v => v >= 75 ? 'Nacht' : (v > 40 ? 'Spät-Dämmerung' : 'Dämmerung'));
+    bindSlider('sWind', 'vWind', 'wind');
+
+    function spawnMeteor(x = Math.random() * W * 0.85) {
+      meteors.push({ x, y: H * (0.04 + Math.random() * 0.14), vx: 5 + Math.random() * 5, vy: 2.2 + Math.random() * 2.5, life: 1 });
+    }
+    document.getElementById('btnStorm').addEventListener('click', () => { st.storm = 1.25; for (let i = 0; i < 4; i++) setTimeout(() => spawnMeteor(), i * 280); });
+    document.getElementById('btnMeteors').addEventListener('click', e => { meteorsOn = !meteorsOn; e.currentTarget.classList.toggle('active', meteorsOn); });
+
+    canvas.addEventListener('pointerdown', e => {
+      dragging = true; hint.style.opacity = '0';
+      const col = Math.random() > 0.5 ? st.focus.p1 : st.focus.p2;
+      ripples.push({ x: e.clientX, y: e.clientY, r: 6, maxR: Math.min(W, H) * 0.32, a: 0.9, col });
+      if (meteorsOn && Math.random() > 0.55) spawnMeteor(e.clientX);
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const now = performance.now();
+      st.swipeX = Math.max(-1.2, Math.min(1.2, st.swipeX + (e.movementX || 0) * 0.015));
+      st.swipeY = Math.max(-0.8, Math.min(0.8, st.swipeY + (e.movementY || 0) * 0.01));
+      if (now - lastMove > 28) {
+        lastMove = now;
+        trails.push({ x: e.clientX, y: e.clientY, r: 16, life: 0.85, col: trails.length % 2 ? st.focus.p2 : st.focus.p3 });
+      }
+    });
+    ['pointerup', 'pointercancel'].forEach(ev => canvas.addEventListener(ev, () => { dragging = false; }));
+
+    function drawSky() {
+      const g = ctx.createLinearGradient(0, 0, 0, H * 0.72);
+      if (st.time < 0.4) { g.addColorStop(0, '#12223d'); g.addColorStop(0.55, '#47365c'); g.addColorStop(1, '#9c4c57'); }
+      else if (st.time < 0.75) { g.addColorStop(0, '#091329'); g.addColorStop(0.55, '#1d2d52'); g.addColorStop(1, '#58344c'); }
+      else { g.addColorStop(0, '#030612'); g.addColorStop(0.6, '#091329'); g.addColorStop(1, '#141e3b'); }
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * 0.74);
+      stars.forEach(s => { ctx.fillStyle = '#fff'; ctx.globalAlpha = (0.25 + 0.65 * st.time) * (0.4 + 0.6 * Math.sin(t * 2.2 + s.p)); ctx.fillRect(s.x, s.y, s.r, s.r); });
+      ctx.globalAlpha = 1;
+    }
+
+    function drawAurora() {
+      const amp = st.aur * (1 + st.storm * 0.85) * Math.min(1.6, st.boost);
+      if (amp < 0.05) return;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (let c = 0; c < 3; c++) {
+        const y0 = H * (0.11 + c * 0.065) + st.swipeY * 24, segs = 56, step = W / segs;
+        const pts = [];
+        for (let i = 0; i <= segs; i++) {
+          const x = i * step;
+          const y = y0 + Math.sin(i * 0.14 + t * (0.9 + st.wind) + st.swipeX * 2 + c) * 34 + Math.cos(i * 0.07 - t * 0.5) * 22;
+          pts.push({ x, y });
+        }
+        // [FIX] Band zuerst komplett zeichnen, bevor Strahlen gemalt werden
+        const g = ctx.createLinearGradient(0, y0 - 45, 0, y0 + 135);
+        g.addColorStop(0, 'rgba(' + st.focus.a2 + ', 0)');
+        g.addColorStop(0.45, 'rgba(' + (c === 1 ? st.focus.a2 : st.focus.a1) + ', ' + Math.min(0.55, 0.24 * amp) + ')');
+        g.addColorStop(1, 'rgba(' + st.focus.a1 + ', 0)');
+        ctx.strokeStyle = g;
+        ctx.lineWidth = Math.max(16, W * 0.04) * (1 - c * 0.18);
+        ctx.beginPath();
+        pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.stroke();
+
+        // [FIX] Feine Vorhang-Strahlen in eigener Schleife ohne den Band-Pfad zu killen
+        ctx.strokeStyle = 'rgba(' + st.focus.a1 + ', ' + Math.min(0.26, 0.11 * amp) + ')';
+        ctx.lineWidth = 1.3;
+        for (let i = 0; i < pts.length; i += 4) {
+          const p = pts[i];
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y - 18);
+          ctx.lineTo(p.x + st.swipeX * 14, p.y + 78);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawPerlmutt() {
+      const amp = st.perl * st.boost;
+      if (amp < 0.05) return;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const cols = [st.focus.p1, st.focus.p2, st.focus.p3, st.focus.p4];
+      for (let l = 0; l < 3; l++) {
+        const baseY = H * (0.23 + l * 0.075) + st.swipeY * 18, segs = 44, step = W / segs;
+        for (let pass = 0; pass < 2; pass++) {
+          const col = cols[(l * 2 + pass) % cols.length];
+          const g = ctx.createLinearGradient(0, 0, W, 0); // [FIX] Sauberer Verlauf über volle Breite
+          g.addColorStop(0, 'rgba(' + col + ', 0)');
+          g.addColorStop(0.22, 'rgba(' + st.focus.p1 + ', ' + Math.min(0.62, 0.32 * amp) + ')');
+          g.addColorStop(0.50, 'rgba(' + st.focus.p2 + ', ' + Math.min(0.68, 0.36 * amp) + ')');
+          g.addColorStop(0.78, 'rgba(' + st.focus.p3 + ', ' + Math.min(0.62, 0.32 * amp) + ')');
+          g.addColorStop(1, 'rgba(' + col + ', 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          for (let i = 0; i <= segs; i++) {
+            const x = i * step, y = baseY + pass * 10 + Math.sin(x * 0.009 + t * (0.4 + st.wind) + st.swipeX + l) * 24;
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          for (let i = segs; i >= 0; i--) {
+            const x = i * step, thick = 28 + Math.sin(x * 0.013 - t * 0.5 + pass) * 18;
+            ctx.lineTo(x, baseY + pass * 10 + Math.sin(x * 0.009 + t * (0.4 + st.wind) + st.swipeX + l) * 24 + thick);
+          }
+          ctx.closePath(); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawOsloAndFjord() {
+      const h = H * 0.72;
+      ctx.fillStyle = '#070d1f';
+      ctx.beginPath();
+      ctx.moveTo(0, h); ctx.lineTo(0, h - 24); ctx.quadraticCurveTo(W * 0.14, h - 42, W * 0.24, h - 20);
+      ctx.lineTo(W * 0.34, h - 44); ctx.lineTo(W * 0.45, h - 18); ctx.lineTo(W * 0.54, h - 38);
+      ctx.lineTo(W * 0.62, h - 20); ctx.lineTo(W * 0.81, h - 64); ctx.lineTo(W * 0.90, h - 28);
+      ctx.lineTo(W, h - 22); ctx.lineTo(W, h); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(255, 224, 130, 0.92)';
+      ctx.fillRect(W * 0.31, h - 26, W * 0.11, 5); ctx.fillRect(W * 0.555, h - 34, 4, 5); ctx.fillRect(W * 0.805, h - 68, 6, 12);
+      ctx.fillStyle = '#0b1228';
+      ctx.fillRect(W * 0.11, h - 12, 26, 8); ctx.fillRect(W * 0.72, h - 11, 28, 7);
+      ctx.fillStyle = '#ef4444'; ctx.fillRect(W * 0.132, h - 10, 2, 2);
+      ctx.fillStyle = '#34d399'; ctx.fillRect(W * 0.744, h - 9, 2, 2);
+
+      const wg = ctx.createLinearGradient(0, h, 0, H);
+      wg.addColorStop(0, '#162842'); wg.addColorStop(1, '#040814');
+      ctx.fillStyle = wg; ctx.fillRect(0, h, W, H - h);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const refCols = [st.focus.p1, st.focus.p2, st.focus.p3, st.focus.a1];
+      for (let i = 0; i < 6; i++) {
+        const y = h + 10 + i * ((H - h) / 6.5);
+        ctx.fillStyle = 'rgba(' + refCols[i % refCols.length] + ', ' + Math.min(0.36, 0.15 * st.perl * st.boost) + ')';
+        ctx.fillRect(W * 0.08, y, W * 0.84, 4 + Math.sin(t * 2.4 + i) * 2);
+      }
+      ctx.restore();
+    }
+
+    function loop(now) {
+      t = now * 0.001;
+      st.storm = Math.max(0, st.storm - 0.01);
+      st.swipeX *= 0.96; st.swipeY *= 0.95;
+      drawSky(); drawAurora(); drawPerlmutt(); drawOsloAndFjord();
+
+      if (meteorsOn && Math.random() < 0.014 && meteors.length < 5) spawnMeteor();
+      meteors.forEach((m, i) => {
+        m.x += m.vx; m.y += m.vy; m.life -= 0.024;
+        if (m.life <= 0) { meteors.splice(i, 1); return; }
+        ctx.strokeStyle = 'rgba(255, 232, 140, ' + m.life + ')'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - m.vx * 7, m.y - m.vy * 7); ctx.stroke();
+      });
+      trails.forEach((tr, i) => {
+        tr.r += 1.4; tr.life -= 0.035;
+        if (tr.life <= 0) { trails.splice(i, 1); return; }
+        ctx.fillStyle = 'rgba(' + tr.col + ', ' + (tr.life * 0.25) + ')';
+        ctx.beginPath(); ctx.arc(tr.x, tr.y, tr.r, 0, 6.28); ctx.fill();
+      });
+      ripples.forEach((r, i) => {
+        r.r += (r.maxR - r.r) * 0.08; r.a -= 0.016;
+        if (r.a <= 0) { ripples.splice(i, 1); return; }
+        ctx.strokeStyle = 'rgba(' + r.col + ', ' + r.a + ')'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, 6.28); ctx.stroke();
+      });
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+    requestAnimationFrame(loop);
+  </script>
+  
+      <script
+  src="besucher-zaehler.js"
+  data-target="zaehler-anzeige"
+  data-namespace="hsswoslo"
+  data-key="startseite"
+  data-base-url="https://abacus.jasoncameron.dev"
+  data-author-param="ich_bin_der_autor"
+  data-author-secret="geheim123">
+</script>
+
+
+</body>
+</html>
+
