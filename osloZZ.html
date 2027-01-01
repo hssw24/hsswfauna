@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Perlmuttwolken & Polarlichter über Oslo</title>
+  <style>
+    :root {
+      --bg-dark: #050714;
+      --panel-bg: rgba(9, 15, 34, 0.92);
+      --panel-border: rgba(255, 255, 255, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #f1f5f9;
+      touch-action: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hud {
+      position: fixed;
+      top: calc(10px + env(safe-area-inset-top));
+      left: 10px;
+      right: 10px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .hud-title {
+      pointer-events: auto;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(9, 15, 34, 0.68);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      max-width: 48vw;
+    }
+
+    .hud-title strong {
+      font-size: 0.82rem;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: linear-gradient(135deg, #34ffd2, #ff99ee, #ffd269);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hud-title span {
+      font-size: 0.66rem;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-actions {
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .hud-btn {
+      border: 1px solid var(--panel-border);
+      background: rgba(15, 23, 42, 0.78);
+      color: #f8fafc;
+      border-radius: 999px;
+      padding: 8px 11px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .hud-btn.active {
+      border-color: #fb923c;
+      background: rgba(251, 146, 60, 0.28);
+    }
+
+    .tap-hint {
+      position: fixed;
+      left: 50%;
+      top: 46%;
+      transform: translate(-50%, -50%);
+      z-index: 15;
+      pointer-events: none;
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.78);
+      text-align: center;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(5, 7, 20, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(6px);
+      transition: opacity 0.45s ease;
+      animation: hintPulse 2.6s ease-in-out infinite;
+    }
+
+    @keyframes hintPulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.9; }
+    }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(2, 6, 23, 0.52);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      z-index: 40;
+      max-width: 520px;
+      margin: 0 auto;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 20px;
+      padding: 15px 16px 16px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.65);
+      transform: translateY(calc(100% + 36px));
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      max-height: 80dvh;
+      overflow-y: auto;
+    }
+
+    .sheet.open {
+      transform: translateY(0);
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .sheet-head h2 {
+      font-size: 0.92rem;
+      letter-spacing: 0.4px;
+      color: #e2e8f0;
+    }
+
+    .close-btn {
+      border: 1px solid var(--panel-border);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chip {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(30, 41, 59, 0.68);
+      color: #cbd5e1;
+      border-radius: 10px;
+      padding: 7px 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.18s ease;
+    }
+
+    .chip.active {
+      border-color: #fde047;
+      background: rgba(251, 146, 60, 0.28);
+      color: #ffffff;
+    }
+
+    .row {
+      margin-bottom: 10px;
+    }
+
+    .row label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+
+    .row label span.val {
+      color: #7dd3fc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .slider {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      accent-color: #fb7185;
+      cursor: pointer;
+    }
+
+    .info-box {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .info-box h4 {
+      font-size: 0.8rem;
+      color: #7dd3fc;
+      margin-top: 8px;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .info-box p {
+      font-size: 0.76rem;
+      line-height: 1.45;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container">
+    <canvas id="skyCanvas"></canvas>
+  </div>
+
+  <div class="hud">
+    <div class="hud-title">
+      <strong>Oslo Himmelszauber</strong>
+      <span>PSC &amp; Polarlichter · Dez 2026</span>
+    </div>
+    <div class="hud-actions">
+      <button class="hud-btn" id="btnStorm" type="button">Sturm ✨</button>
+      <button class="hud-btn active" id="btnMeteors" type="button">☄️</button>
+      <button class="hud-btn" id="btnOverlay" type="button">Regler</button>
+    </div>
+  </div>
+
+  <div class="tap-hint" id="tapHint">Tippen oder wischen, um Lichtwellen zu erzeugen</div>
+
+  <div class="backdrop" id="backdrop"></div>
+  <section class="sheet" id="sheet" aria-label="Simulation und Einstellungen">
+    <div class="sheet-head">
+      <h2>Simulation, Farben &amp; Info</h2>
+      <button class="close-btn" id="btnClose" type="button">Fertig</button>
+    </div>
+
+    <div class="grid-3">
+      <button class="chip active" data-preset="mix" type="button">Kombiniert</button>
+      <button class="chip" data-preset="psc" type="button">Perlmutt</button>
+      <button class="chip" data-preset="aurora" type="button">Polarlicht</button>
+    </div>
+
+    <div class="grid-3">
+      <button class="chip active" data-focus="neon" type="button">Rosa/Gelb/Rot</button>
+      <button class="chip" data-focus="gold" type="button">Gold-Orange</button>
+      <button class="chip" data-focus="berry" type="button">Magenta-Cyan</button>
+    </div>
+
+    <div class="row">
+      <label>Farb-Leuchtkraft <span class="val" id="val-boost">135%</span></label>
+      <input class="slider" id="slider-boost" type="range" min="60" max="200" value="135">
+    </div>
+    <div class="row">
+      <label>Polarlichter (Aurora) <span class="val" id="val-aurora">70%</span></label>
+      <input class="slider" id="slider-aurora" type="range" min="0" max="100" value="70">
+    </div>
+    <div class="row">
+      <label>Perlmuttwolken (PSC) <span class="val" id="val-perlmutt">80%</span></label>
+      <input class="slider" id="slider-perlmutt" type="range" min="0" max="100" value="80">
+    </div>
+    <div class="row">
+      <label>Dämmerung &amp; Zeit <span class="val" id="val-time">Spät-Dämmerung</span></label>
+      <input class="slider" id="slider-time" type="range" min="0" max="100" value="60">
+    </div>
+    <div class="row">
+      <label>Windgeschwindigkeit <span class="val" id="val-wind">Normal</span></label>
+      <input class="slider" id="slider-wind" type="range" min="10" max="100" value="48">
+    </div>
+
+    <div class="info-box">
+      <div class="grid-3" style="margin-bottom:0;">
+        <button class="chip active" data-info="0" type="button">Perlmuttwolken</button>
+        <button class="chip" data-info="1" type="button">Polarlichter</button>
+        <button class="chip" data-info="2" type="button">Oslo-Blick</button>
+      </div>
+      <h4 id="info-title">Perlmuttwolken (PSC)</h4>
+      <p id="info-text">
+        Polare Stratosphärenwolken entstehen in 15–25 km Höhe bei extremer Kälte (unter -78 °C) und brechen das Licht in leuchtendem Rosa, Gelb, Rotorange, Türkis und Violett.
+      </p>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var canvas = document.getElementById('skyCanvas');
+      var ctx = canvas.getContext('2d');
+
+      var width = 0;
+      var height = 0;
+      var time = 0;
+      var particles = [];
+      var meteors = [];
+      var ripplePoints = [];
+      var swipeTrails = [];
+      var meteorsEnabled = true;
+      var dragging = false;
+      var lastTrailTime = 0;
+
+      var FOCUS = {
+        neon: {
+          p1: '255, 64, 156',
+          p2: '255, 224, 48',
+          p3: '255, 108, 36',
+          p4: '34, 238, 255',
+          a1: '16, 255, 168',
+          a2: '255, 92, 198',
+          a3: '56, 224, 255'
+        },
+        gold: {
+          p1: '255, 102, 28',
+          p2: '255, 232, 64',
+          p3: '255, 66, 128',
+          p4: '255, 184, 72',
+          a1: '74, 255, 196',
+          a2: '255, 148, 48',
+          a3: '255, 226, 110'
+        },
+        berry: {
+          p1: '255, 42, 178',
+          p2: '0, 245, 255',
+          p3: '255, 214, 52',
+          p4: '188, 82, 255',
+          a1: '52, 255, 184',
+          a2: '255, 64, 164',
+          a3: '168, 85, 247'
+        }
+      };
+
+      var params = {
+        focus: FOCUS.neon,
+        boost: 1.35,
+        auroraStrength: 0.70,
+        perlmuttStrength: 0.80,
+        timeOfDay: 0.60,
+        windSpeed: 0.48,
+        stormPulse: 0,
+        swipeX: 0,
+        swipeY: 0
+      };
+
+      var infoTexts = [
+        {
+          title: 'Perlmuttwolken (PSC)',
+          text: 'Entstehen in 15–25 km Höhe bei extremer Kälte (unter -78 °C) in der Stratosphäre. Winzige Eiskristalle beugen das Sonnenlicht in leuchtenden Perlmuttfarben (Rosa, Gelb, Rotorange, Türkis und Violett).'
+        },
+        {
+          title: 'Polarlichter (Aurora Borealis)',
+          text: 'Entstehen in 100–300 km Höhe in der Ionosphäre, wenn geladene Sonnenwind-Teilchen auf das Erdmagnetfeld treffen. Sie tanzen in grünen, cyanfarbenen und violetten Vorhängen.'
+        },
+        {
+          title: 'Wahrzeichen von Oslo',
+          text: 'Links die begehbare weiße Osloer Oper am Fjord, mittig die historische Festung Akershus, dazu Schiffe mit Positionslichtern und rechts auf dem Hügel die Skisprungschanze Holmenkollen.'
+        }
+      ];
+
+      function initStars() {
+        particles = [];
+        var starCount = Math.min(220, Math.floor((width * height) / 4200));
+        for (var i = 0; i < starCount; i++) {
+          particles.push({
+            x: Math.random() * width,
+            y: Math.random() * (height * 0.66),
+            size: 0.5 + Math.random() * 1.4,
+            alpha: 0.25 + Math.random() * 0.75,
+            twinkle: 0.02 + Math.random() * 0.05
+          });
+        }
+      }
+
+      function resize() {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        initStars();
+      }
+
+      var backdrop = document.getElementById('backdrop');
+      var sheet = document.getElementById('sheet');
+      var tapHint = document.getElementById('tapHint');
+
+      function setSheetOpen(open) {
+        backdrop.classList.toggle('open', open);
+        sheet.classList.toggle('open', open);
+      }
+
+      document.getElementById('btnOverlay').addEventListener('click', function () { setSheetOpen(true); });
+      document.getElementById('btnClose').addEventListener('click', function () { setSheetOpen(false); });
+      backdrop.addEventListener('click', function () { setSheetOpen(false); });
+
+      function bindChipGroup(selector, handler) {
+        var btns = Array.prototype.slice.call(document.querySelectorAll(selector));
+        btns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            btns.forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            handler(btn);
+          });
+        });
+      }
+
+      function formatTimeLabel(v) {
+        if (v >= 75) return 'Nacht';
+        if (v > 40) return 'Spät-Dämmerung';
+        return 'Dämmerung';
+      }
+
+      function formatWindLabel(v) {
+        if (v > 85) return 'Stürmisch';
+        if (v > 65) return 'Frisch';
+        if (v > 35) return 'Normal';
+        return 'Ruhig';
+      }
+
+      function syncSliders() {
+        var boostPct = Math.round(params.boost * 100);
+        var aurPct = Math.round(params.auroraStrength * 100);
+        var perlPct = Math.round(params.perlmuttStrength * 100);
+        var timePct = Math.round(params.timeOfDay * 100);
+        var windPct = Math.round(params.windSpeed * 100);
+
+        document.getElementById('slider-boost').value = boostPct;
+        document.getElementById('slider-aurora').value = aurPct;
+        document.getElementById('slider-perlmutt').value = perlPct;
+        document.getElementById('slider-time').value = timePct;
+        document.getElementById('slider-wind').value = windPct;
+
+        document.getElementById('val-boost').textContent = boostPct + '%';
+        document.getElementById('val-aurora').textContent = aurPct + '%';
+        document.getElementById('val-perlmutt').textContent = perlPct + '%';
+        document.getElementById('val-time').textContent = formatTimeLabel(timePct);
+        document.getElementById('val-wind').textContent = formatWindLabel(windPct);
+      }
+
+      bindChipGroup('[data-preset]', function (btn) {
+        var mode = btn.getAttribute('data-preset');
+        if (mode === 'mix') {
+          params.auroraStrength = 0.70;
+          params.perlmuttStrength = 0.80;
+          params.timeOfDay = 0.60;
+        } else if (mode === 'psc') {
+          params.auroraStrength = 0.18;
+          params.perlmuttStrength = 1.00;
+          params.timeOfDay = 0.25;
+        } else if (mode === 'aurora') {
+          params.auroraStrength = 0.98;
+          params.perlmuttStrength = 0.18;
+          params.timeOfDay = 0.90;
+        }
+        syncSliders();
+      });
+
+      bindChipGroup('[data-focus]', function (btn) {
+        var key = btn.getAttribute('data-focus');
+        params.focus = FOCUS[key] || FOCUS.neon;
+      });
+
+      bindChipGroup('[data-info]', function (btn) {
+        var idx = Number(btn.getAttribute('data-info')) || 0;
+        var item = infoTexts[idx] || infoTexts[0];
+        document.getElementById('info-title').textContent = item.title;
+        document.getElementById('info-text').textContent = item.text;
+      });
+
+      document.getElementById('slider-boost').addEventListener('input', function (e) {
+        params.boost = e.target.value / 100;
+        document.getElementById('val-boost').textContent = e.target.value + '%';
+      });
+      document.getElementById('slider-aurora').addEventListener('input', function (e) {
+        params.auroraStrength = e.target.value / 100;
+        document.getElementById('val-aurora').textContent = e.target.value + '%';
+      });
+      document.getElementById('slider-perlmutt').addEventListener('input', function (e) {
+        params.perlmuttStrength = e.target.value / 100;
+        document.getElementById('val-perlmutt').textContent = e.target.value + '%';
+      });
+      document.getElementById('slider-time').addEventListener('input', function (e) {
+        params.timeOfDay = e.target.value / 100;
+        document.getElementById('val-time').textContent = formatTimeLabel(Number(e.target.value));
+      });
+      document.getElementById('slider-wind').addEventListener('input', function (e) {
+        params.windSpeed = e.target.value / 100;
+        document.getElementById('val-wind').textContent = formatWindLabel(Number(e.target.value));
+      });
+
+      function spawnMeteor(startX) {
+        var x = typeof startX === 'number' ? startX : Math.random() * width * 0.85;
+        meteors.push({
+          x: x,
+          y: Math.random() * height * 0.2,
+          dx: 4 + Math.random() * 6,
+          dy: 2 + Math.random() * 3,
+          length: 60 + Math.random() * 90,
+          life: 1.0,
+          decay: 0.02 + Math.random() * 0.02
+        });
+      }
+
+      document.getElementById('btnStorm').addEventListener('click', function () {
+        params.stormPulse = 1.2;
+        for (var i = 0; i < 4; i++) {
+          (function (delay) {
+            setTimeout(function () { spawnMeteor(); }, delay);
+          })(i * 320);
+        }
+      });
+
+      document.getElementById('btnMeteors').addEventListener('click', function (e) {
+        meteorsEnabled = !meteorsEnabled;
+        e.currentTarget.classList.toggle('active', meteorsEnabled);
+      });
+
+      canvas.addEventListener('pointerdown', function (e) {
+        dragging = true;
+        tapHint.style.opacity = '0';
+        var col = Math.random() > 0.5 ? params.focus.a1 : params.focus.p1;
+        ripplePoints.push({
+          x: e.clientX,
+          y: e.clientY,
+          radius: 6,
+          maxRadius: 180 + Math.random() * 120,
+          alpha: 0.92,
+          color: 'rgba(' + col + ', 0.55)'
+        });
+        if (meteorsEnabled && Math.random() > 0.55) spawnMeteor(e.clientX);
+      });
+
+      canvas.addEventListener('pointermove', function (e) {
+        if (!dragging) return;
+        params.swipeX = Math.max(-1.4, Math.min(1.4, params.swipeX + (e.movementX || 0) * 0.016));
+        params.swipeY = Math.max(-0.9, Math.min(0.9, params.swipeY + (e.movementY || 0) * 0.012));
+        var now = performance.now();
+        if (now - lastTrailTime > 26) {
+          lastTrailTime = now;
+          swipeTrails.push({
+            x: e.clientX,
+            y: e.clientY,
+            r: 14,
+            life: 0.85,
+            col: swipeTrails.length % 2 === 0 ? params.focus.p2 : params.focus.p1
+          });
+        }
+      });
+
+      ['pointerup', 'pointercancel'].forEach(function (ev) {
+        canvas.addEventListener(ev, function () { dragging = false; });
+      });
+
+      function drawAurora(timeOffset) {
+        var strength = params.auroraStrength * (1.0 + params.stormPulse * 0.8) * Math.min(1.65, params.boost);
+        if (strength < 0.05) return;
+
+        var count = 3;
+        for (var c = 0; c < count; c++) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+
+          var t = timeOffset * (0.6 + c * 0.2) * params.windSpeed + params.swipeX * 1.4;
+          var opacity = (0.22 + (count - c) * 0.11) * strength;
+          var ribbonYOffset = height * (0.12 + c * 0.075) + params.swipeY * 24;
+          var segments = 60;
+          var step = width / segments;
+          var pts = [];
+
+          for (var i = 0; i <= segments; i++) {
+            var x = i * step;
+            var wave1 = Math.sin(i * 0.12 + t * 0.8) * 42;
+            var wave2 = Math.cos(i * 0.06 - t * 0.4) * 28;
+            var wave3 = Math.sin(i * 0.03 + t * 0.2) * 52;
+            pts.push({ x: x, y: ribbonYOffset + wave1 + wave2 + wave3 });
+          }
+
+          var grad = ctx.createLinearGradient(0, ribbonYOffset - 50, 0, ribbonYOffset + 160);
+          if (c === 0) {
+            grad.addColorStop(0, 'rgba(' + params.focus.a3 + ', 0)');
+            grad.addColorStop(0.25, 'rgba(' + params.focus.a2 + ', ' + Math.min(0.55, opacity * 0.8) + ')');
+            grad.addColorStop(0.6, 'rgba(' + params.focus.a3 + ', ' + Math.min(0.62, opacity) + ')');
+            grad.addColorStop(0.8, 'rgba(' + params.focus.a1 + ', ' + Math.min(0.68, opacity * 1.1) + ')');
+            grad.addColorStop(1, 'rgba(' + params.focus.a1 + ', 0)');
+          } else if (c === 1) {
+            grad.addColorStop(0, 'rgba(' + params.focus.a2 + ', 0)');
+            grad.addColorStop(0.3, 'rgba(' + params.focus.p1 + ', ' + Math.min(0.55, opacity * 0.65) + ')');
+            grad.addColorStop(0.62, 'rgba(' + params.focus.a1 + ', ' + Math.min(0.7, opacity * 1.15) + ')');
+            grad.addColorStop(1, 'rgba(' + params.focus.a1 + ', 0)');
+          } else {
+            grad.addColorStop(0, 'rgba(' + params.focus.a1 + ', 0)');
+            grad.addColorStop(0.45, 'rgba(' + params.focus.a1 + ', ' + Math.min(0.65, opacity * 0.95) + ')');
+            grad.addColorStop(0.75, 'rgba(' + params.focus.a3 + ', ' + Math.min(0.55, opacity * 0.75) + ')');
+            grad.addColorStop(1, 'rgba(' + params.focus.a3 + ', 0)');
+          }
+
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 14 + c * 8;
+          ctx.beginPath();
+          for (var j = 0; j < pts.length; j++) {
+            if (j === 0) ctx.moveTo(pts[j].x, pts[j].y);
+            else ctx.lineTo(pts[j].x, pts[j].y);
+          }
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(' + params.focus.a1 + ', ' + Math.min(0.34, opacity * 0.45) + ')';
+          ctx.lineWidth = 1.4;
+          for (var k = 0; k < pts.length; k += 3) {
+            ctx.beginPath();
+            ctx.moveTo(pts[k].x, pts[k].y - 36);
+            ctx.lineTo(pts[k].x + params.swipeX * 14, pts[k].y + 125);
+            ctx.stroke();
+          }
+
+          ctx.restore();
+        }
+      }
+
+      function drawPerlmuttwolken(timeOffset) {
+        var strength = params.perlmuttStrength * Math.min(1.65, params.boost);
+        if (strength < 0.05) return;
+
+        var t = timeOffset * 0.35 * params.windSpeed + params.swipeX * 0.8;
+        var baseOpacity = 0.55 * strength;
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+
+        var cloudLayers = [
+          { y: height * 0.25, amp: 26, scale: 0.005 },
+          { y: height * 0.34, amp: 34, scale: 0.007 },
+          { y: height * 0.42, amp: 22, scale: 0.009 }
+        ];
+
+        cloudLayers.forEach(function (layer, idx) {
+          var segments = 46;
+          var step = width / segments;
+          var op = baseOpacity * (1.0 - idx * 0.14);
+          var baseY = layer.y + params.swipeY * 18;
+
+          for (var pass = 0; pass < 3; pass++) {
+            var passOffset = pass * 11;
+            var grad = ctx.createLinearGradient(0, 0, width, 0);
+            grad.addColorStop(0.00, 'rgba(' + params.focus.p1 + ', 0)');
+            grad.addColorStop(0.18, 'rgba(' + params.focus.p1 + ', ' + Math.min(0.68, op * 0.65) + ')');
+            grad.addColorStop(0.38, 'rgba(' + params.focus.p4 + ', ' + Math.min(0.72, op * 0.78) + ')');
+            grad.addColorStop(0.56, 'rgba(' + params.focus.p2 + ', ' + Math.min(0.78, op * 0.85) + ')');
+            grad.addColorStop(0.76, 'rgba(' + params.focus.p3 + ', ' + Math.min(0.72, op * 0.78) + ')');
+            grad.addColorStop(0.92, 'rgba(' + params.focus.p1 + ', ' + Math.min(0.62, op * 0.55) + ')');
+            grad.addColorStop(1.00, 'rgba(' + params.focus.p3 + ', 0)');
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+
+            for (var i = 0; i <= segments; i++) {
+              var x = i * step;
+              var wx = x * layer.scale;
+              var h1 = Math.sin(wx * 3 + t + pass) * layer.amp;
+              var h2 = Math.cos(wx * 1.5 - t * 0.7) * (layer.amp * 0.6);
+              var h3 = Math.sin(wx * 6 + t * 1.2) * 9;
+              var y = baseY + h1 + h2 + h3 + passOffset;
+              if (i === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+
+            for (var j = segments; j >= 0; j--) {
+              var x2 = j * step;
+              var wx2 = x2 * layer.scale;
+              var h1b = Math.sin(wx2 * 3 + t + pass) * layer.amp;
+              var h2b = Math.cos(wx2 * 1.5 - t * 0.7) * (layer.amp * 0.6);
+              var thick = 34 + Math.sin(wx2 * 2 + t * 0.5) * 22 + Math.cos(j * 0.2) * 10;
+              ctx.lineTo(x2, baseY + h1b + h2b + thick + passOffset);
+            }
+
+            ctx.closePath();
+            ctx.fill();
+          }
+        });
+
+        ctx.restore();
+      }
+
+      function drawOsloSkyline() {
+        var baseLine = height * 0.72;
+        ctx.save();
+
+        ctx.fillStyle = '#06091c';
+        ctx.beginPath();
+        ctx.moveTo(0, baseLine);
+        ctx.lineTo(0, baseLine - 30);
+        ctx.quadraticCurveTo(width * 0.15, baseLine - 50, width * 0.35, baseLine - 25);
+        ctx.quadraticCurveTo(width * 0.55, baseLine - 35, width * 0.72, baseLine - 55);
+        var hkX = width * 0.81;
+        var hkY = baseLine - 65;
+        ctx.lineTo(hkX - 45, baseLine - 45);
+        ctx.lineTo(hkX, hkY);
+        ctx.lineTo(hkX + 35, baseLine - 40);
+        ctx.lineTo(width, baseLine - 35);
+        ctx.lineTo(width, baseLine);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(255, 245, 210, 0.92)';
+        ctx.fillRect(hkX - 4, hkY - 14, 8, 14);
+        ctx.strokeStyle = 'rgba(180, 230, 255, 0.75)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(hkX, hkY);
+        ctx.lineTo(hkX + 25, baseLine - 40);
+        ctx.stroke();
+
+        for (var i = 0; i < 36; i++) {
+          var lx = width * (0.65 + (i * 0.009) % 0.32);
+          var ly = baseLine - 22 - ((i * 7) % 24);
+          ctx.fillStyle = i % 2 === 0 ? '#ffdf99' : '#aaccff';
+          ctx.fillRect(lx, ly, 1.6, 1.6);
+        }
+
+        var fortX = width * 0.52;
+        ctx.fillStyle = '#080d22';
+        ctx.beginPath();
+        ctx.moveTo(fortX - 60, baseLine);
+        ctx.lineTo(fortX - 50, baseLine - 22);
+        ctx.lineTo(fortX - 25, baseLine - 22);
+        ctx.lineTo(fortX - 20, baseLine - 35);
+        ctx.lineTo(fortX - 10, baseLine - 35);
+        ctx.lineTo(fortX - 5, baseLine - 20);
+        ctx.lineTo(fortX + 30, baseLine - 25);
+        ctx.lineTo(fortX + 40, baseLine - 42);
+        ctx.lineTo(fortX + 55, baseLine - 42);
+        ctx.lineTo(fortX + 60, baseLine - 20);
+        ctx.lineTo(fortX + 110, baseLine - 16);
+        ctx.lineTo(fortX + 130, baseLine);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.88)';
+        ctx.fillRect(fortX - 17, baseLine - 31, 3, 4);
+        ctx.fillRect(fortX + 45, baseLine - 36, 4, 5);
+        ctx.fillRect(fortX + 52, baseLine - 36, 3, 5);
+
+        var opX = width * 0.22;
+        ctx.fillStyle = '#0d132b';
+        ctx.beginPath();
+        ctx.moveTo(opX - 160, baseLine);
+        ctx.lineTo(opX - 120, baseLine - 22);
+        ctx.lineTo(opX - 60, baseLine - 16);
+        ctx.lineTo(opX - 55, baseLine - 36);
+        ctx.lineTo(opX + 30, baseLine - 36);
+        ctx.lineTo(opX + 45, baseLine - 12);
+        ctx.lineTo(opX + 120, baseLine - 2);
+        ctx.lineTo(opX + 140, baseLine);
+        ctx.closePath();
+        ctx.fill();
+
+        var glassGrad = ctx.createLinearGradient(opX - 50, baseLine - 35, opX + 30, baseLine - 12);
+        glassGrad.addColorStop(0, 'rgba(254, 215, 170, 0.88)');
+        glassGrad.addColorStop(1, 'rgba(253, 186, 116, 0.42)');
+        ctx.fillStyle = glassGrad;
+        ctx.beginPath();
+        ctx.moveTo(opX - 52, baseLine - 34);
+        ctx.lineTo(opX + 28, baseLine - 34);
+        ctx.lineTo(opX + 38, baseLine - 16);
+        ctx.lineTo(opX - 52, baseLine - 16);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#050818';
+        ctx.fillRect(0, baseLine - 2, width, height - baseLine + 2);
+
+        ctx.fillStyle = '#0b0f24';
+        ctx.fillRect(opX - 140, baseLine - 16, 36, 12);
+        ctx.fillRect(opX - 132, baseLine - 24, 16, 9);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(opX - 110, baseLine - 15, 2.5, 2.5);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(opX - 128, baseLine - 21, 2, 3);
+
+        var shipRX = width * 0.72;
+        ctx.fillStyle = '#0a0e22';
+        ctx.fillRect(shipRX, baseLine - 14, 40, 12);
+        ctx.fillRect(shipRX + 10, baseLine - 22, 18, 9);
+        ctx.fillStyle = '#10b981';
+        ctx.fillRect(shipRX + 34, baseLine - 13, 2.5, 2.5);
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(shipRX + 14, baseLine - 19, 3, 3);
+
+        for (var k = 0; k < 14; k++) {
+          var qx = width * (0.04 + k * 0.072);
+          ctx.fillStyle = '#ffaa33';
+          ctx.fillRect(qx, baseLine - 6, 2.5, 2.5);
+        }
+
+        ctx.restore();
+      }
+
+      function drawWaterReflection(timeOffset) {
+        var baseLine = height * 0.72;
+        var waterHeight = height - baseLine;
+        if (waterHeight <= 0) return;
+
+        ctx.save();
+        var waterGrad = ctx.createLinearGradient(0, baseLine, 0, height);
+        waterGrad.addColorStop(0, params.timeOfDay > 0.7 ? '#040614' : 'rgba(12, 18, 42, 0.92)');
+        waterGrad.addColorStop(1, '#02030a');
+        ctx.fillStyle = waterGrad;
+        ctx.fillRect(0, baseLine, width, waterHeight);
+
+        ctx.globalCompositeOperation = 'lighter';
+
+        if (params.auroraStrength > 0.05) {
+          var opA = params.auroraStrength * Math.min(1.5, params.boost) * 0.16;
+          for (var i = 0; i < 4; i++) {
+            var y = baseLine + 10 + i * (waterHeight / 4);
+            var rGrad = ctx.createLinearGradient(0, y, width, y);
+            rGrad.addColorStop(0, 'rgba(' + params.focus.a1 + ', 0)');
+            rGrad.addColorStop(0.35, 'rgba(' + params.focus.a1 + ', ' + (opA * (1 - i * 0.18)) + ')');
+            rGrad.addColorStop(0.65, 'rgba(' + params.focus.a3 + ', ' + (opA * 0.75) + ')');
+            rGrad.addColorStop(1, 'rgba(' + params.focus.a1 + ', 0)');
+            ctx.fillStyle = rGrad;
+            ctx.beginPath();
+            ctx.ellipse(width * 0.5, y, width * 0.46, 6 + Math.sin(timeOffset * 2 + i) * 3, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        if (params.perlmuttStrength > 0.05) {
+          var opP = params.perlmuttStrength * Math.min(1.6, params.boost) * 0.22;
+          for (var j = 0; j < 4; j++) {
+            var py = baseLine + 8 + j * (waterHeight * 0.22);
+            var col = j % 2 === 0 ? params.focus.p1 : params.focus.p2;
+            var pGrad = ctx.createLinearGradient(0, py, width, py);
+            pGrad.addColorStop(0.1, 'rgba(' + col + ', 0)');
+            pGrad.addColorStop(0.45, 'rgba(' + params.focus.p1 + ', ' + (opP * 0.8) + ')');
+            pGrad.addColorStop(0.7, 'rgba(' + params.focus.p2 + ', ' + (opP * 0.85) + ')');
+            pGrad.addColorStop(0.92, 'rgba(' + col + ', 0)');
+            ctx.fillStyle = pGrad;
+            ctx.beginPath();
+            ctx.ellipse(width * 0.48, py, width * 0.44, 5 + Math.cos(timeOffset * 1.5 + j) * 2.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        for (var k = 0; k < 16; k++) {
+          var rx = width * (0.05 + k * 0.062);
+          var rWidth = 4 + Math.sin(timeOffset * 3 + k) * 2;
+          var rGrad2 = ctx.createLinearGradient(rx, baseLine, rx, baseLine + 52);
+          rGrad2.addColorStop(0, 'rgba(251, 191, 36, 0.72)');
+          rGrad2.addColorStop(0.45, 'rgba(245, 158, 11, 0.35)');
+          rGrad2.addColorStop(1, 'rgba(245, 158, 11, 0)');
+          ctx.fillStyle = rGrad2;
+          ctx.fillRect(rx - rWidth / 2, baseLine, rWidth, 52);
+        }
+
+        ctx.restore();
+      }
+
+      function render(timestamp) {
+        time = timestamp * 0.001;
+        if (params.stormPulse > 0) params.stormPulse = Math.max(0, params.stormPulse - 0.007);
+        params.swipeX *= 0.96;
+        params.swipeY *= 0.95;
+
+        var skyGrad = ctx.createLinearGradient(0, 0, 0, height * 0.72);
+        var v = params.timeOfDay;
+        if (v < 0.4) {
+          skyGrad.addColorStop(0, '#0a1630');
+          skyGrad.addColorStop(0.45, '#1d2b54');
+          skyGrad.addColorStop(0.8, '#58385c');
+          skyGrad.addColorStop(1, '#964e5a');
+        } else if (v < 0.75) {
+          skyGrad.addColorStop(0, '#040819');
+          skyGrad.addColorStop(0.45, '#0c1636');
+          skyGrad.addColorStop(0.8, '#281d44');
+          skyGrad.addColorStop(1, '#58324b');
+        } else {
+          skyGrad.addColorStop(0, '#01030a');
+          skyGrad.addColorStop(0.45, '#040818');
+          skyGrad.addColorStop(0.8, '#091229');
+          skyGrad.addColorStop(1, '#141d3b');
+        }
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.fillStyle = '#ffffff';
+        particles.forEach(function (p) {
+          p.alpha = Math.max(0.12, Math.min(1.0, p.alpha + Math.sin(time * 5 * p.twinkle) * 0.04));
+          ctx.globalAlpha = p.alpha * (v * 0.7 + 0.3);
+          ctx.fillRect(p.x, p.y, p.size, p.size);
+        });
+        ctx.globalAlpha = 1.0;
+
+        drawAurora(time);
+        drawPerlmuttwolken(time);
+
+        if (meteorsEnabled && Math.random() < 0.015 && meteors.length < 5) {
+          spawnMeteor();
+        }
+
+        ctx.save();
+        for (var i = meteors.length - 1; i >= 0; i--) {
+          var m = meteors[i];
+          m.x += m.dx;
+          m.y += m.dy;
+          m.life -= m.decay;
+          if (m.life <= 0) {
+            meteors.splice(i, 1);
+            continue;
+          }
+          var mGrad = ctx.createLinearGradient(m.x, m.y, m.x - m.length, m.y - m.length * 0.5);
+          mGrad.addColorStop(0, 'rgba(255, 255, 255, ' + m.life + ')');
+          mGrad.addColorStop(0.35, 'rgba(255, 224, 120, ' + (m.life * 0.75) + ')');
+          mGrad.addColorStop(1, 'rgba(0, 255, 160, 0)');
+          ctx.strokeStyle = mGrad;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(m.x - m.length, m.y - m.length * 0.5);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (var j = swipeTrails.length - 1; j >= 0; j--) {
+          var tr = swipeTrails[j];
+          tr.r += 1.5;
+          tr.life -= 0.032;
+          if (tr.life <= 0) {
+            swipeTrails.splice(j, 1);
+            continue;
+          }
+          ctx.fillStyle = 'rgba(' + tr.col + ', ' + (tr.life * 0.24) + ')';
+          ctx.beginPath();
+          ctx.arc(tr.x, tr.y, tr.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        ctx.save();
+        for (var k = ripplePoints.length - 1; k >= 0; k--) {
+          var r = ripplePoints[k];
+          r.radius += (r.maxRadius - r.radius) * 0.06;
+          r.alpha -= 0.013;
+          if (r.alpha <= 0 || r.radius >= r.maxRadius - 1) {
+            ripplePoints.splice(k, 1);
+            continue;
+          }
+          ctx.strokeStyle = r.color;
+          ctx.globalAlpha = r.alpha;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        drawOsloSkyline();
+        drawWaterReflection(time);
+
+        requestAnimationFrame(render);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
