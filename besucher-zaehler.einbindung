@@ -9,3 +9,20 @@
 </script>
 
 ?ich_bin_der_autor=geheim123
+
+
+  <div class="zaehler-box">Aufrufe: <strong id="zaehler-anzeige">Lade...</strong>
+  </div>
+
+  <div style="font-size: 4px", class="zaehler-box">Aufrufe: <strong id="zaehler-anzeige">Lade...</strong>
+  </div>
+
+  <script
+  src="besucher-zaehler.js"
+  data-target="zaehler-anzeige"
+  data-namespace="hsswxxxx"
+  data-key="startseite"
+  data-base-url="https://abacus.jasoncameron.dev"
+  data-author-param="ich_bin_der_autor"
+  data-author-secret="geheim123">
+</script>

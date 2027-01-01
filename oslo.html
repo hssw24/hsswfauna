@@ -274,7 +274,9 @@
   <header class="top-bar overlay">
     <div class="title-group">
       <h1>Oslo Himmelszauber</h1>
-      <p>Perlmuttwolken (PSC) & Polarlichter über dem Oslofjord</p>
+      <p>Perlmuttwolken (PSC) & Polarlichter über dem Oslofjord  <div style="font-size: 4px", class="zaehler-box">Aufrufe: <strong id="zaehler-anzeige">Lade...</strong>
+  </div>
+</p>
     </div>
     <div class="button-group interactive">
       <button class="btn btn-primary" onclick="triggerAuroraStorm()"><span>Sonnensturm auslösen</span> ✨</button>
@@ -302,6 +304,7 @@
       <label>Windgeschwindigkeit <span class="val" id="val-wind">Normal</span></label>
       <input type="range" class="slider" id="slider-wind" min="10" max="100" value="45">
     </div>
+    
     <div class="mode-selector">
       <button class="mode-btn active" id="btn-mix" onclick="setPreset('mix')">Kombiniert</button>
       <button class="mode-btn" id="btn-psc" onclick="setPreset('psc')">Perlmutt</button>
@@ -535,6 +538,19 @@
     resize();
     requestAnimationFrame(render);
   </script>
+  
+
+
+  <script
+  src="besucher-zaehler.js"
+  data-target="zaehler-anzeige"
+  data-namespace="hsswoslo"
+  data-key="startseite"
+  data-base-url="https://abacus.jasoncameron.dev"
+  data-author-param="ich_bin_der_autor"
+  data-author-secret="geheim123">
+</script>
+
 </body>
 </html>
 
