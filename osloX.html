@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Oslo Himmelszauber (Mobil)</title>
+  <style>
+    :root {
+      --bg-dark: #0b1224;
+      --panel-bg: rgba(11, 18, 36, 0.90);
+      --panel-border: rgba(255, 255, 255, 0.18);
+      --accent: #7dd3fc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg-dark); color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      touch-action: none;
+    }
+    #canvas-container { position: fixed; inset: 0; z-index: 1; }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .hud {
+      position: fixed;
+      top: calc(10px + env(safe-area-inset-top));
+      left: 10px; right: 10px; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      pointer-events: none;
+    }
+    .hud-pill {
+      pointer-events: auto;
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(11, 18, 36, 0.62);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(10px);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.78rem; font-weight: 600; color: #f8fafc;
+    }
+    .hud-title {
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      max-width: 42vw; padding: 6px 12px;
+      background: linear-gradient(90deg, rgba(15,23,42,0.65), rgba(30,41,59,0.55));
+    }
+    .hud-btn {
+      pointer-events: auto;
+      border: 1px solid var(--panel-border);
+      background: rgba(15, 23, 42, 0.72);
+      color: #f8fafc; border-radius: 999px;
+      padding: 7px 11px; font-size: 0.78rem; font-weight: 600;
+      cursor: pointer; backdrop-filter: blur(10px);
+    }
+    .hud-btn.active { border-color: #fda4af; background: rgba(244, 114, 182, 0.25); }
+
+    .backdrop {
+      position: fixed; inset: 0; z-index: 30;
+      background: rgba(2, 6, 23, 0.45);
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+    }
+    .backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .sheet {
+      position: fixed; left: 10px; right: 10px;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      z-index: 40; max-width: 480px; margin: 0 auto;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 20px; padding: 14px 16px 16px;
+      backdrop-filter: blur(16px);
+      transform: translateY(calc(100% + 28px));
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      max-height: 76dvh; overflow-y: auto;
+    }
+    .sheet.open { transform: translateY(0); }
+
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .sheet-head h2 { font-size: 0.92rem; letter-spacing: 0.3px; }
+    .close-btn {
+      border: 1px solid var(--panel-border); background: rgba(255,255,255,0.08);
+      color: #fff; border-radius: 999px; padding: 4px 10px; font-size: 0.78rem; cursor: pointer;
+    }
+    .preset-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .preset-btn {
+      border: 1px solid rgba(255,255,255,0.14); background: rgba(30,41,59,0.65);
+      color: #e2e8f0; border-radius: 10px; padding: 8px 6px; font-size: 0.74rem; font-weight: 600; cursor: pointer;
+    }
+    .preset-btn.active { border-color: #fde047; background: rgba(250, 204, 21, 0.2); color: #fff; }
+    .row { margin-bottom: 10px; }
+    .row label { display: flex; justify-content: space-between; font-size: 0.76rem; color: #cbd5e1; margin-bottom: 4px; }
+    .slider { width: 100%; height: 6px; border-radius: 999px; background: #1e293b; accent-color: #f9a8d4; }
+    .note { font-size: 0.72rem; color: #94a3b8; line-height: 1.35; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"><canvas id="skyCanvas"></canvas></div>
+
+  <div class="hud">
+    <div class="hud-pill hud-title">Oslo · Dez 2026</div>
+    <div style="display:flex;gap:6px;pointer-events:auto;">
+      <button class="hud-btn" id="btnStorm" type="button">Sturm ✨</button>
+      <button class="hud-btn active" id="btnOverlay" type="button">Regler</button>
+    </div>
+  </div>
+
+  <div class="backdrop" id="backdrop"></div>
+  <section class="sheet" id="sheet" aria-label="Einstellungen">
+    <div class="sheet-head">
+      <h2>Farben & Himmel</h2>
+      <button class="close-btn" id="btnClose" type="button">Fertig</button>
+    </div>
+    <div class="preset-row">
+      <button class="preset-btn active" data-preset="oslo26" type="button">Oslo Rosa/Gelb</button>
+      <button class="preset-btn" data-preset="frisch" type="button">Frisch & Hell</button>
+      <button class="preset-btn" data-preset="nacht" type="button">Nordlicht</button>
+    </div>
+    <div class="row"><label>Perlmutt (Rosa/Gelb) <span id="vPerl">88%</span></label><input class="slider" id="sPerl" type="range" min="0" max="100" value="88"></div>
+    <div class="row"><label>Polarlicht (Grün) <span id="vAur">62%</span></label><input class="slider" id="sAur" type="range" min="0" max="100" value="62"></div>
+    <div class="row"><label>Himmel-Helligkeit <span id="vSky">68%</span></label><input class="slider" id="sSky" type="range" min="10" max="100" value="68"></div>
+    <div class="row"><label>Wind <span id="vWind">42%</span></label><input class="slider" id="sWind" type="range" min="5" max="100" value="42"></div>
+    <p class="note">Tipp: Zum Anschauen „Fertig“ tippen. Ein Tipp auf den Himmel erzeugt Lichtwellen. <div style="font-size: 4px", class="zaehler-box">Aufrufe: <strong id="zaehler-anzeige">Lade...</strong>
+  </div></p>
+  </section>
+
+  <script>
+    const canvas = document.getElementById('skyCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = 0, H = 0, t = 0, stars = [], ripples = [], meteors = [];
+
+    const PALETTES = {
+      oslo26: {
+        skyTop: '#3b5878', skyMid: '#6b849e', skyBot: '#c9b8bd',
+        psc1: '255, 166, 206', psc2: '255, 238, 168', psc3: '150, 238, 242',
+        aur1: '110, 231, 183', aur2: '167, 243, 208'
+      },
+      frisch: {
+        skyTop: '#4a6b8c', skyMid: '#8aa4be', skyBot: '#e7d2cf',
+        psc1: '255, 182, 213', psc2: '254, 240, 138', psc3: '186, 230, 253',
+        aur1: '134, 239, 172', aur2: '253, 224, 71'
+      },
+      nacht: {
+        skyTop: '#071124', skyMid: '#132846', skyBot: '#293956',
+        psc1: '244, 114, 182', psc2: '253, 224, 71', psc3: '103, 232, 249',
+        aur1: '52, 211, 153', aur2: '192, 132, 252'
+      }
+    };
+
+    const state = { pal: PALETTES.oslo26, perl: 0.88, aur: 0.62, sky: 0.68, wind: 0.42, storm: 0 };
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth; H = window.innerHeight;
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      stars = Array.from({ length: Math.min(90, Math.floor((W * H) / 9000)) }, () => ({
+        x: Math.random() * W, y: Math.random() * H * 0.58, r: 0.6 + Math.random() * 1.2, p: Math.random() * 6.28
+      }));
+    }
+
+    const backdrop = document.getElementById('backdrop');
+    const sheet = document.getElementById('sheet');
+    function setSheet(open) {
+      backdrop.classList.toggle('open', open);
+      sheet.classList.toggle('open', open);
+    }
+    document.getElementById('btnOverlay').addEventListener('click', () => setSheet(true));
+    document.getElementById('btnClose').addEventListener('click', () => setSheet(false));
+    backdrop.addEventListener('click', () => setSheet(false));
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const key = btn.dataset.preset;
+        state.pal = PALETTES[key] || PALETTES.oslo26;
+        if (key === 'nacht') { state.sky = 0.25; state.aur = 0.9; state.perl = 0.55; }
+        else if (key === 'frisch') { state.sky = 0.88; state.aur = 0.4; state.perl = 0.95; }
+        else { state.sky = 0.68; state.aur = 0.62; state.perl = 0.88; }
+        syncSliders();
+      });
+    });
+
+    function bindSlider(id, valId, key) {
+      const el = document.getElementById(id), lbl = document.getElementById(valId);
+      el.addEventListener('input', () => { state[key] = el.value / 100; lbl.textContent = el.value + '%'; });
+    }
+    function syncSliders() {
+      const map = [['sPerl','vPerl','perl'],['sAur','vAur','aur'],['sSky','vSky','sky'],['sWind','vWind','wind']];
+      map.forEach(([i,v,k]) => {
+        const pct = Math.round(state[k] * 100);
+        document.getElementById(i).value = pct;
+        document.getElementById(v).textContent = pct + '%';
+      });
+    }
+    bindSlider('sPerl', 'vPerl', 'perl');
+    bindSlider('sAur', 'vAur', 'aur');
+    bindSlider('sSky', 'vSky', 'sky');
+    bindSlider('sWind', 'vWind', 'wind');
+
+    document.getElementById('btnStorm').addEventListener('click', () => {
+      state.storm = 1;
+      for (let i = 0; i < 3; i++) {
+        meteors.push({ x: Math.random() * W, y: H * 0.08, vx: 4 + Math.random() * 4, vy: 2 + Math.random() * 2, life: 1 });
+      }
+    });
+
+    canvas.addEventListener('pointerdown', e => {
+      ripples.push({ x: e.clientX, y: e.clientY, r: 6, maxR: Math.min(W, H) * 0.28, a: 0.75 });
+    });
+
+    function drawSky() {
+      const g = ctx.createLinearGradient(0, 0, 0, H * 0.72);
+      g.addColorStop(0, state.pal.skyTop);
+      g.addColorStop(0.55, state.pal.skyMid);
+      g.addColorStop(1, state.pal.skyBot);
+      ctx.globalAlpha = 0.45 + state.sky * 0.55;
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H * 0.74);
+      ctx.globalAlpha = (1 - state.sky) * 0.75;
+      stars.forEach(s => {
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r * (0.7 + 0.3 * Math.sin(t * 2 + s.p)), 0, 6.28); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    function drawAurora() {
+      const amp = state.aur * (1 + state.storm * 0.7);
+      if (amp < 0.04) return;
+      ctx.save(); ctx.globalCompositeOperation = 'screen';
+      for (let b = 0; b < 2; b++) {
+        const yBase = H * (0.14 + b * 0.07);
+        const grad = ctx.createLinearGradient(0, yBase - 40, 0, yBase + 110);
+        grad.addColorStop(0, 'rgba(' + state.pal.aur1 + ', 0)');
+        grad.addColorStop(0.5, 'rgba(' + (b ? state.pal.aur2 : state.pal.aur1) + ', ' + (0.26 * amp) + ')');
+        grad.addColorStop(1, 'rgba(' + state.pal.aur1 + ', 0)');
+        ctx.strokeStyle = grad; ctx.lineWidth = Math.max(18, W * 0.045);
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 24) {
+          const y = yBase + Math.sin(x * 0.008 + t * (0.8 + state.wind) + b * 2) * 26;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawPerlmutt() {
+      if (state.perl < 0.04) return;
+      ctx.save(); ctx.globalCompositeOperation = 'screen';
+      const bands = [
+        { y: H * 0.25, c: state.pal.psc1, w: W * 0.42 },
+        { y: H * 0.30, c: state.pal.psc2, w: W * 0.36 },
+        { y: H * 0.34, c: state.pal.psc3, w: W * 0.30 }
+      ];
+      bands.forEach((b, i) => {
+        const cx = W * 0.48 + Math.sin(t * 0.25 * (0.6 + state.wind) + i) * W * 0.08;
+        const cy = b.y + Math.cos(t * 0.4 + i) * 10;
+        const rg = ctx.createRadialGradient(cx, cy, 8, cx, cy, b.w);
+        rg.addColorStop(0, 'rgba(' + b.c + ', ' + (0.58 * state.perl) + ')');
+        rg.addColorStop(0.6, 'rgba(' + b.c + ', ' + (0.22 * state.perl) + ')');
+        rg.addColorStop(1, 'rgba(' + b.c + ', 0)');
+        ctx.fillStyle = rg;
+        ctx.beginPath(); ctx.ellipse(cx, cy, b.w, Math.max(24, H * 0.065), -0.05, 0, 6.28); ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function drawOsloAndFjord() {
+      const horizon = H * 0.72;
+      ctx.fillStyle = '#1f2d3d';
+      ctx.beginPath();
+      ctx.moveTo(0, H); ctx.lineTo(0, horizon - 14);
+      ctx.lineTo(W * 0.24, horizon - 10); ctx.lineTo(W * 0.35, horizon - 38); // Opernhaus-Schräge
+      ctx.lineTo(W * 0.48, horizon - 14); ctx.lineTo(W * 0.62, horizon - 30); // Akershus
+      ctx.lineTo(W * 0.84, horizon - 54); ctx.lineTo(W * 0.90, horizon - 22); // Holmenkollen
+      ctx.lineTo(W, horizon - 16); ctx.lineTo(W, H); ctx.closePath();
+      ctx.fill();
+
+      // Warmes Licht an Oper & Schanze
+      ctx.fillStyle = 'rgba(254, 226, 165, 0.85)';
+      ctx.fillRect(W * 0.33, horizon - 22, W * 0.11, 5);
+      ctx.fillRect(W * 0.835, horizon - 58, 5, 10);
+
+      // Fjord mit weicher Perlmutt-/Lichtspiegelung
+      const wg = ctx.createLinearGradient(0, horizon, 0, H);
+      wg.addColorStop(0, '#2a4158'); wg.addColorStop(1, '#0d1726');
+      ctx.fillStyle = wg; ctx.fillRect(0, horizon, W, H - horizon);
+
+      ctx.save(); ctx.globalCompositeOperation = 'screen';
+      for (let i = 0; i < 5; i++) {
+        const y = horizon + 12 + i * ((H - horizon) / 5.5);
+        const col = i % 2 === 0 ? state.pal.psc1 : state.pal.psc2;
+        ctx.fillStyle = 'rgba(' + col + ', ' + (0.16 * state.perl) + ')';
+        ctx.fillRect(W * 0.14, y, W * 0.72, 4 + Math.sin(t * 2 + i) * 2);
+      }
+      ctx.restore();
+    }
+
+    function loop(now) {
+      t = now * 0.001;
+      state.storm = Math.max(0, state.storm - 0.008);
+      drawSky();
+      drawAurora();
+      drawPerlmutt();
+      drawOsloAndFjord();
+
+      meteors.forEach((m, i) => {
+        m.x += m.vx; m.y += m.vy; m.life -= 0.025;
+        if (m.life <= 0) { meteors.splice(i, 1); return; }
+        ctx.strokeStyle = 'rgba(255, 245, 210, ' + m.life + ')'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - m.vx * 6, m.y - m.vy * 6); ctx.stroke();
+      });
+
+      ripples.forEach((r, i) => {
+        r.r += (r.maxR - r.r) * 0.08; r.a -= 0.018;
+        if (r.a <= 0) { ripples.splice(i, 1); return; }
+        ctx.strokeStyle = 'rgba(255, 232, 185, ' + r.a + ')'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, 6.28); ctx.stroke();
+      });
+
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+    requestAnimationFrame(loop);
+  </script>
+  
+    <script
+  src="besucher-zaehler.js"
+  data-target="zaehler-anzeige"
+  data-namespace="hsswoslo"
+  data-key="startseite"
+  data-base-url="https://abacus.jasoncameron.dev"
+  data-author-param="ich_bin_der_autor"
+  data-author-secret="geheim123">
+</script>
+
+
+</body>
+</html>
+
