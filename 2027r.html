@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Frohes Neues Jahr 2027 – Interaktiver Hintergrund</title>
+  <!-- Tailwind CSS für saubere responsive Utility-Klassen -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Elegante Schriftarten: Playfair Display (Gold-Titel) & Inter (UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --gold-hell: #fef3c7;
+      --gold: #f5d076;
+      --gold-tief: #c79a3b;
+      --himmel-oben: #050814;
+      --himmel-mitte: #0b132b;
+      --himmel-unten: #182038;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 75% 18%, rgba(254, 243, 199, 0.08) 0%, transparent 45%),
+                  radial-gradient(ellipse at 30% 25%, rgba(56, 189, 248, 0.08) 0%, transparent 55%),
+                  radial-gradient(ellipse at 70% 40%, rgba(167, 139, 250, 0.07) 0%, transparent 50%),
+                  linear-gradient(180deg, var(--himmel-oben) 0%, var(--himmel-mitte) 58%, var(--himmel-unten) 100%);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--gold-hell);
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    /* Sanfter Polarlicht-/Sternenstaub-Schimmer */
+    .polarlicht {
+      position: fixed;
+      inset: -10%;
+      pointer-events: none;
+      z-index: 1;
+      background:
+        radial-gradient(ellipse 60% 30% at 25% 28%, rgba(52, 211, 153, 0.06), transparent 70%),
+        radial-gradient(ellipse 55% 28% at 72% 24%, rgba(192, 132, 252, 0.07), transparent 70%),
+        radial-gradient(ellipse 45% 20% at 50% 62%, rgba(245, 208, 118, 0.06), transparent 75%);
+      animation: polarlichtDrift 22s ease-in-out infinite alternate;
+    }
+
+    @keyframes polarlichtDrift {
+      0%   { transform: translate3d(-2%, 0, 0) scale(1); opacity: 0.75; }
+      100% { transform: translate3d(2%, -1.5%, 0) scale(1.06); opacity: 1; }
+    }
+
+    /* Haupt-Canvas für Sterne, Raketen, Funken, Konfetti & Sternschnuppen */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 5;
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+
+    /* Elegante Hintergrund-Typografie */
+    .titel-wrap {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 18vh;
+      pointer-events: none;
+      z-index: 3;
+      text-align: center;
+    }
+
+    .neujahr-untertitel {
+      font-family: 'Inter', sans-serif;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      font-size: clamp(0.68rem, 1.5vw, 0.92rem);
+      color: rgba(254, 243, 199, 0.62);
+      margin-bottom: 0.45rem;
+    }
+
+    .neujahr-titel {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 700;
+      font-size: clamp(2.1rem, 6.2vw, 4.9rem);
+      line-height: 1.08;
+      margin: 0;
+      background: linear-gradient(120deg, #c79a3b 0%, #fef3c7 30%, #f5d076 52%, #fffbeb 72%, #b8892c 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 6px 24px rgba(245, 208, 118, 0.22));
+      animation: goldSchimmer 7s linear infinite;
+      opacity: 0.88;
+    }
+
+    @keyframes goldSchimmer {
+      to { background-position: 220% center; }
+    }
+
+    /* Dezenter Nebelschleier über dem Wasser */
+    .winternebel {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 8vh;
+      height: 14vh;
+      pointer-events: none;
+      z-index: 4;
+      background: linear-gradient(180deg, transparent 0%, rgba(203, 213, 225, 0.06) 55%, rgba(15, 23, 42, 0.22) 100%);
+    }
+
+    /* Stadtsilhouette & spiegelndes Gewässer am unteren Rand */
+    .skyline-container {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 22vh;
+      min-height: 120px;
+      max-height: 220px;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* Sensitiver Mond oben rechts */
+    .hotspot {
+      position: fixed;
+      z-index: 12;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+    }
+
+    .hotspot:hover {
+      transform: scale(1.08);
+    }
+
+    .hotspot:active {
+      transform: scale(0.94);
+    }
+
+    .mond-btn {
+      top: max(18px, 4vh);
+      right: max(18px, 4vw);
+      width: clamp(66px, 9.5vw, 104px);
+      height: clamp(66px, 9.5vw, 104px);
+      filter: drop-shadow(0 0 22px rgba(254, 243, 199, 0.45));
+    }
+
+    .mond-btn:hover {
+      filter: drop-shadow(0 0 34px rgba(254, 243, 199, 0.78));
+    }
+
+    /* Unten positionierte Aktions-Hotspots */
+    .aktion-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 12px;
+      border-radius: 18px;
+      background: rgba(11, 19, 43, 0.42);
+      border: 1px solid rgba(245, 208, 118, 0.22);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+    }
+
+    .aktion-badge:hover {
+      border-color: rgba(245, 208, 118, 0.58);
+      background: rgba(15, 23, 42, 0.62);
+    }
+
+    .aktion-label {
+      font-size: 0.66rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(254, 243, 199, 0.82);
+      white-space: nowrap;
+      transition: opacity 0.3s ease;
+    }
+
+    .ui-hinweis-aus .aktion-label,
+    .ui-hinweis-aus #tipp-banner {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Kurze, aufsteigende Fest-Schriftzüge wie „Prost 2027!“ */
+    .toast-text {
+      position: fixed;
+      z-index: 20;
+      pointer-events: none;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.35rem, 3.6vw, 2.2rem);
+      font-weight: 700;
+      color: #fef3c7;
+      text-shadow: 0 0 18px rgba(245, 208, 118, 0.85), 0 4px 12px rgba(0, 0, 0, 0.6);
+      transform: translate(-50%, 0);
+      animation: toastAufstieg 2.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes toastAufstieg {
+      0%   { opacity: 0; transform: translate(-50%, 16px) scale(0.86); }
+      18%  { opacity: 1; transform: translate(-50%, -6px) scale(1.04); }
+      70%  { opacity: 1; transform: translate(-50%, -34px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -64px) scale(0.96); }
+    }
+
+    /* Dezente Steuerleiste oben links */
+    .steuerleiste {
+      position: fixed;
+      top: max(14px, 2.5vh);
+      left: max(14px, 2.5vw);
+      z-index: 15;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 208, 118, 0.25);
+      background: rgba(11, 19, 43, 0.5);
+      color: rgba(254, 243, 199, 0.9);
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: all 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .ctrl-btn:hover {
+      border-color: rgba(245, 208, 118, 0.6);
+      background: rgba(15, 23, 42, 0.72);
+    }
+
+    .ctrl-btn.aktiv {
+      background: rgba(245, 208, 118, 0.2);
+      border-color: rgba(245, 208, 118, 0.75);
+      color: #fffbeb;
+      box-shadow: 0 0 16px rgba(245, 208, 118, 0.25);
+    }
+
+    .status-punkt {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.7);
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .ctrl-btn.aktiv .status-punkt {
+      background: #fde047;
+      box-shadow: 0 0 8px #fde047;
+    }
+
+    /* Sanfter Tipp-Hinweis unter dem Titel */
+    #tipp-banner {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22vh + 10px);
+      transform: translateX(-50%);
+      z-index: 6;
+      pointer-events: none;
+      font-size: clamp(0.68rem, 1.4vw, 0.82rem);
+      color: rgba(226, 232, 240, 0.62);
+      background: rgba(11, 19, 43, 0.35);
+      border: 1px solid rgba(254, 243, 199, 0.14);
+      padding: 5px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: opacity 0.35s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Dezentes Polarlicht im Hintergrund -->
+  <div class="polarlicht" aria-hidden="true"></div>
+
+  <!-- Elegante Typografie leicht im Hintergrund -->
+  <header class="titel-wrap" aria-hidden="true">
+    <p class="neujahr-untertitel">Willkommen im neuen Jahr</p>
+    <h1 class="neujahr-titel">Frohes Neues Jahr<br />2027</h1>
+  </header>
+
+  <!-- Kurzer Bedienhinweis (über Steuerleiste ausblendbar) -->
+  <div id="tipp-banner">Tippe in den Himmel für Raketen oder auf die Symbole</div>
+
+  <!-- Nebel & Stadtsilhouette mit warmen Fenstern und Wasserspiegelung -->
+  <div class="winternebel" aria-hidden="true"></div>
+  <div class="skyline-container" aria-hidden="true">
+    <svg id="skyline-svg" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice" width="100%" height="100%">
+      <defs>
+        <linearGradient id="wasserGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0f172a" stop-opacity="0.92" />
+          <stop offset="100%" stop-color="#040711" stop-opacity="1" />
+        </linearGradient>
+        <linearGradient id="stadtGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#111827" />
+          <stop offset="100%" stop-color="#050814" />
+        </linearGradient>
+      </defs>
+
+      <!-- Stadtsilhouette / Dachlandschaft -->
+      <path fill="url(#stadtGrad)" d="
+        M0,150 L0,122 L38,122 L38,94 L72,94 L72,118 L108,118 L108,82 L128,62 L148,82 L148,115
+        L192,115 L192,88 L236,88 L236,125 L268,125 L268,74 L305,74 L305,112 L348,112 L348,96
+        L395,96 L395,124 L432,124 L432,68 L452,68 L452,44 L460,44 L460,68 L478,68 L478,118
+        L528,118 L528,90 L578,90 L578,122 L620,122 L620,78 L665,78 L665,116 L706,116 L706,62
+        L744,62 L744,108 L792,108 L792,84 L840,84 L840,120 L884,120 L884,72 L912,48 L940,72
+        L940,118 L992,118 L992,92 L1042,92 L1042,122 L1088,122 L1088,76 L1132,76 L1132,114
+        L1182,114 L1182,95 L1228,95 L1228,124 L1270,124 L1270,82 L1312,82 L1312,116 L1360,116
+        L1360,92 L1405,92 L1405,120 L1440,120 L1440,150 Z" />
+
+      <!-- Warm leuchtende Fenster (werden per JS befüllt, damit es aufgeräumt bleibt) -->
+      <g id="stadt-fenster"></g>
+
+      <!-- Ruhiges, spiegelndes Gewässer -->
+      <rect x="0" y="150" width="1440" height="70" fill="url(#wasserGrad)" />
+      <g id="wasser-spiegel" opacity="0.35"></g>
+    </svg>
+  </div>
+
+  <!-- Haupt-Canvas für alle Licht- und Partikeleffekte -->
+  <canvas id="fx-canvas" aria-label="Interaktiver Silvester-Himmel"></canvas>
+
+  <!-- Dezente Steuerleiste oben links -->
+  <nav class="steuerleiste" aria-label="Hintergrund-Steuerung">
+    <button id="btn-auto" type="button" class="ctrl-btn aktiv" title="Automatisches Feuerwerk umschalten">
+      <span class="status-punkt"></span>
+      <span>Auto-Feuerwerk</span>
+    </button>
+    <button id="btn-hinweis" type="button" class="ctrl-btn" title="Hinweise ein- oder ausblenden">
+      <span>Hinweis ausblenden</span>
+    </button>
+  </nav>
+
+  <!-- 5. Mond (oben rechts): Sternschnuppen-Kette & silberne Goldstaub-Welle -->
+  <button id="hotspot-mond" type="button" class="hotspot mond-btn" aria-label="Mond antippen für Sternschnuppen">
+    <svg viewBox="0 0 120 120" width="100%" height="100%">
+      <defs>
+        <radialGradient id="mondGlow" cx="38%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#fffdf4" />
+          <stop offset="65%" stop-color="#f7e7b4" />
+          <stop offset="100%" stop-color="#d4b46a" />
+        </radialGradient>
+        <mask id="mondSichel">
+          <rect x="0" y="0" width="120" height="120" fill="white" />
+          <circle cx="80" cy="44" r="36" fill="black" />
+        </mask>
+      </defs>
+      <circle cx="60" cy="60" r="46" fill="url(#mondGlow)" mask="url(#mondSichel)" />
+      <!-- Feine Glitzersterne am Mond -->
+      <path d="M90 22 L92 27 L97 29 L92 31 L90 36 L88 31 L83 29 L88 27 Z" fill="#fef3c7" opacity="0.9" />
+      <circle cx="101" cy="44" r="1.8" fill="#fef3c7" opacity="0.75" />
+    </svg>
+  </button>
+
+  <!-- 2. Sektgläser / Champagner-Ecke (unten links) -->
+  <button id="hotspot-sekt" type="button" class="hotspot aktion-badge left-3 sm:left-6 bottom-3 sm:bottom-5" aria-label="Sektgläser antippen für Prost 2027">
+    <svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-12 sm:h-12" fill="none">
+      <!-- Linkes Glas -->
+      <g transform="rotate(-14 26 36)">
+        <path d="M18 14 L30 14 L28 32 C27.5 36 24.5 38 24 38 C23.5 38 20.5 36 20 32 Z" fill="rgba(245,208,118,0.28)" stroke="#f5d076" stroke-width="2" stroke-linejoin="round" />
+        <path d="M19.3 22 L28.7 22 L27.6 32 C27 35 25 36.8 24 36.8 C23 36.8 21 35 20.4 32 Z" fill="#fde68a" opacity="0.75" />
+        <line x1="24" y1="38" x2="24" y2="52" stroke="#f5d076" stroke-width="2" stroke-linecap="round" />
+        <line x1="18" y1="52" x2="30" y2="52" stroke="#f5d076" stroke-width="2" stroke-linecap="round" />
+      </g>
+      <!-- Rechtes Glas -->
+      <g transform="rotate(14 38 36)">
+        <path d="M34 14 L46 14 L44 32 C43.5 36 40.5 38 40 38 C39.5 38 36.5 36 36 32 Z" fill="rgba(245,208,118,0.28)" stroke="#f5d076" stroke-width="2" stroke-linejoin="round" />
+        <path d="M35.3 22 L44.7 22 L43.6 32 C43 35 41 36.8 40 36.8 C39 36.8 37 35 36.4 32 Z" fill="#fde68a" opacity="0.75" />
+        <line x1="40" y1="38" x2="40" y2="52" stroke="#f5d076" stroke-width="2" stroke-linecap="round" />
+        <line x1="34" y1="52" x2="46" y2="52" stroke="#f5d076" stroke-width="2" stroke-linecap="round" />
+      </g>
+      <!-- Funken beim Anstoßen -->
+      <circle cx="32" cy="11" r="2" fill="#fffbeb" />
+      <circle cx="26" cy="7" r="1.4" fill="#fde047" />
+      <circle cx="38" cy="7" r="1.4" fill="#fde047" />
+    </svg>
+    <span class="aktion-label">Prost</span>
+  </button>
+
+  <!-- 4. Wunderkerze (unten Mitte) -->
+  <button id="hotspot-wunderkerze" type="button" class="hotspot aktion-badge left-1/2 -translate-x-1/2 bottom-3 sm:bottom-5" aria-label="Wunderkerze anzünden">
+    <svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-12 sm:h-12" fill="none">
+      <!-- Stiel -->
+      <line x1="20" y1="50" x2="42" y2="24" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round" />
+      <!-- Brennender Kopf -->
+      <line x1="36" y1="31" x2="42" y2="24" stroke="#f5d076" stroke-width="4" stroke-linecap="round" />
+      <!-- Funkenstern -->
+      <g stroke="#fef08a" stroke-width="1.8" stroke-linecap="round">
+        <line x1="42" y1="24" x2="42" y2="12" />
+        <line x1="42" y1="24" x2="54" y2="24" />
+        <line x1="42" y1="24" x2="50" y2="15" />
+        <line x1="42" y1="24" x2="50" y2="33" />
+        <line x1="42" y1="24" x2="34" y2="16" />
+      </g>
+      <circle cx="42" cy="24" r="3.8" fill="#fffbeb" />
+    </svg>
+    <span class="aktion-label">Wunderkerze</span>
+  </button>
+
+  <!-- 3. Kleeblatt / Glücksbringer (unten rechts) -->
+  <button id="hotspot-klee" type="button" class="hotspot aktion-badge right-3 sm:right-6 bottom-3 sm:bottom-5" aria-label="Kleeblatt antippen für Glücksregen">
+    <svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-12 sm:h-12" fill="none">
+      <g transform="translate(32,29)">
+        <!-- Vier herzförmige Blätter -->
+        <path d="M0 0 C-10 -2 -16 -12 -9 -19 C-4 -24 2 -16 0 -8 C-2 -16 4 -24 9 -19 C16 -12 10 -2 0 0 Z" fill="#34d399" stroke="#a7f3d0" stroke-width="1.2" transform="rotate(0)" />
+        <path d="M0 0 C-10 -2 -16 -12 -9 -19 C-4 -24 2 -16 0 -8 C-2 -16 4 -24 9 -19 C16 -12 10 -2 0 0 Z" fill="#10b981" stroke="#a7f3d0" stroke-width="1.2" transform="rotate(90)" />
+        <path d="M0 0 C-10 -2 -16 -12 -9 -19 C-4 -24 2 -16 0 -8 C-2 -16 4 -24 9 -19 C16 -12 10 -2 0 0 Z" fill="#34d399" stroke="#a7f3d0" stroke-width="1.2" transform="rotate(180)" />
+        <path d="M0 0 C-10 -2 -16 -12 -9 -19 C-4 -24 2 -16 0 -8 C-2 -16 4 -24 9 -19 C16 -12 10 -2 0 0 Z" fill="#10b981" stroke="#a7f3d0" stroke-width="1.2" transform="rotate(270)" />
+        <circle cx="0" cy="0" r="3" fill="#fef3c7" />
+      </g>
+      <path d="M32 32 C32 42 29 48 25 53" stroke="#6ee7b7" stroke-width="2.5" stroke-linecap="round" />
+    </svg>
+    <span class="aktion-label">Renate</span>
+  </button>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. GRUNDLAGEN & CANVAS-EINRICHTUNG
+         ===================================================================== */
+      const canvas = document.getElementById('fx-canvas');
+      const ctx = canvas.getContext('2d');
+      let breite = window.innerWidth;
+      let hoehe = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Partikel-Sammlungen für flüssige Darstellung
+      const sterne = [];
+      const raketen = [];
+      const partikel = [];
+      const sternschnuppen = [];
+      const wellen = [];
+      const wunderkerzen = [];
+
+      // Steuerungs-Zustand
+      let autoFeuerwerkAktiv = true;
+      let hinweiseSichtbar = true;
+      let letztesAutoFeuerwerk = 0;
+
+      // Festliche Farbpaletten für Raketen
+      const PALETTEN = [
+        ['#fef3c7', '#f5d076', '#f59e0b'], // Champagner & Gold
+        ['#fda4af', '#f43f5e', '#fef3c7'], // Rosé & Gold
+        ['#bae6fd', '#38bdf8', '#e0f2fe'], // Eisblau & Silber
+        ['#d8b4fe', '#a855f7', '#fde68a'], // Lavendel & Gold
+        ['#6ee7b7', '#10b981', '#fef3c7']  // Smaragd & Champagner
+      ];
+
+      function groesseAnpassen() {
+        breite = window.innerWidth;
+        hoehe = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(breite * dpr);
+        canvas.height = Math.floor(hoehe * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        erzeugeSterne();
+      }
+
+      /* =====================================================================
+         2. STERNE & WARME STADTFENSTER
+         ===================================================================== */
+      function erzeugeSterne() {
+        sterne.length = 0;
+        const anzahl = Math.min(140, Math.floor((breite * hoehe) / 9500));
+        for (let i = 0; i < anzahl; i++) {
+          sterne.push({
+            x: Math.random() * breite,
+            y: Math.random() * (hoehe * 0.72),
+            r: 0.6 + Math.random() * 1.6,
+            basisAlpha: 0.25 + Math.random() * 0.65,
+            tempo: 0.8 + Math.random() * 2.2,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function baueStadtFenster() {
+        const fensterGroup = document.getElementById('stadt-fenster');
+        const wasserGroup = document.getElementById('wasser-spiegel');
+        if (!fensterGroup || !wasserGroup) return;
+
+        const gebaeude = [
+          { x: 45,  y: 102, b: 22, h: 38 },
+          { x: 114, y: 90,  b: 28, h: 52 },
+          { x: 198, y: 96,  b: 32, h: 42 },
+          { x: 274, y: 82,  b: 25, h: 58 },
+          { x: 438, y: 76,  b: 32, h: 64 },
+          { x: 536, y: 98,  b: 34, h: 42 },
+          { x: 626, y: 86,  b: 32, h: 54 },
+          { x: 712, y: 70,  b: 26, h: 70 },
+          { x: 800, y: 92,  b: 32, h: 46 },
+          { x: 892, y: 80,  b: 40, h: 60 },
+          { x: 1000,y: 100, b: 34, h: 40 },
+          { x: 1096,y: 84,  b: 30, h: 56 },
+          { x: 1278,y: 90,  b: 26, h: 50 },
+          { x: 1368,y: 99,  b: 30, h: 42 }
+        ];
+
+        const svgNS = 'http://www.w3.org/2000/svg';
+        gebaeude.forEach((g) => {
+          for (let wy = g.y; wy < g.y + g.h - 6; wy += 10) {
+            for (let wx = g.x; wx < g.x + g.b - 4; wx += 8) {
+              if (Math.random() < 0.42) {
+                const warm = Math.random() < 0.78 ? '#fde68a' : '#fed7aa';
+                const r = document.createElementNS(svgNS, 'rect');
+                r.setAttribute('x', wx);
+                r.setAttribute('y', wy);
+                r.setAttribute('width', '3.5');
+                r.setAttribute('height', '5');
+                r.setAttribute('rx', '0.8');
+                r.setAttribute('fill', warm);
+                r.setAttribute('opacity', (0.35 + Math.random() * 0.5).toFixed(2));
+                fensterGroup.appendChild(r);
+
+                // Ruhige Spiegelung im Wasser
+                if (Math.random() < 0.55) {
+                  const sp = document.createElementNS(svgNS, 'rect');
+                  sp.setAttribute('x', wx - 1);
+                  sp.setAttribute('y', 156 + (148 - wy) * 0.6);
+                  sp.setAttribute('width', '5');
+                  sp.setAttribute('height', '2');
+                  sp.setAttribute('rx', '1');
+                  sp.setAttribute('fill', warm);
+                  sp.setAttribute('opacity', (0.12 + Math.random() * 0.25).toFixed(2));
+                  wasserGroup.appendChild(sp);
+                }
+              }
+            }
+          }
+        });
+      }
+
+      /* =====================================================================
+         3. HILFSFUNKTIONEN (TOAST-SCHRIFTZUG, ZUFALL)
+         ===================================================================== */
+      function zeigeFestText(text, x, y) {
+        const el = document.createElement('div');
+        el.className = 'toast-text';
+        el.textContent = text;
+        el.style.left = Math.max(90, Math.min(breite - 90, x)) + 'px';
+        el.style.top = Math.max(80, Math.min(hoehe - 100, y)) + 'px';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2200);
+      }
+
+      function zufallsPalette() {
+        return PALETTEN[Math.floor(Math.random() * PALETTEN.length)];
+      }
+
+      /* =====================================================================
+         4. SIMULATION 1: SILVESTERRAKETEN & FEUERWERK-MUSTER
+         ===================================================================== */
+      function starteRakete(zielX, zielY) {
+        const startX = zielX + (Math.random() - 0.5) * 90;
+        const startY = hoehe - 12;
+        const palette = zufallsPalette();
+        const flugDauer = 0.55 + Math.random() * 0.25;
+
+        raketen.push({
+          x: startX,
+          y: startY,
+          vx: (zielX - startX) / flugDauer,
+          vy: (zielY - startY) / flugDauer,
+          zielY: Math.max(40, Math.min(hoehe * 0.72, zielY)),
+          farbe: palette[0],
+          palette,
+          schweif: []
+        });
+      }
+
+      function explodiereFeuerwerk(x, y, palette) {
+        const muster = ['chrysantheme', 'weide', 'ring', 'herz'][Math.floor(Math.random() * 4)];
+        const farbe = () => palette[Math.floor(Math.random() * palette.length)];
+
+        if (muster === 'herz') {
+          const anzahl = 72;
+          for (let i = 0; i < anzahl; i++) {
+            const t = (i / anzahl) * Math.PI * 2;
+            const hx = 16 * Math.pow(Math.sin(t), 3);
+            const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+            const speed = 7 + Math.random() * 2;
+            partikel.push({
+              typ: 'funke',
+              x, y,
+              vx: hx * speed,
+              vy: hy * speed,
+              groesse: 2.2 + Math.random() * 1.4,
+              farbe: farbe(),
+              alpha: 1,
+              abfall: 0.55 + Math.random() * 0.25,
+              schwerkraft: 95,
+              reibung: 0.982
+            });
+          }
+        } else if (muster === 'ring') {
+          const anzahl = 60;
+          const basisTempo = 150 + Math.random() * 50;
+          for (let i = 0; i < anzahl; i++) {
+            const winkel = (i / anzahl) * Math.PI * 2;
+            const speed = basisTempo + (Math.random() - 0.5) * 16;
+            partikel.push({
+              typ: 'funke',
+              x, y,
+              vx: Math.cos(winkel) * speed,
+              vy: Math.sin(winkel) * speed,
+              groesse: 2.4 + Math.random() * 1.2,
+              farbe: farbe(),
+              alpha: 1,
+              abfall: 0.65 + Math.random() * 0.2,
+              schwerkraft: 110,
+              reibung: 0.975
+            });
+          }
+        } else if (muster === 'weide') {
+          const anzahl = 76;
+          for (let i = 0; i < anzahl; i++) {
+            const winkel = Math.random() * Math.PI * 2;
+            const speed = 45 + Math.random() * 135;
+            partikel.push({
+              typ: 'weide',
+              x, y,
+              vx: Math.cos(winkel) * speed,
+              vy: Math.sin(winkel) * speed - 35,
+              groesse: 2 + Math.random() * 1.3,
+              farbe: Math.random() < 0.75 ? '#f5d076' : farbe(),
+              alpha: 1,
+              abfall: 0.36 + Math.random() * 0.2,
+              schwerkraft: 165,
+              reibung: 0.985,
+              schweif: []
+            });
+          }
+        } else {
+          // Chrysantheme (klassisch, dicht & prachtvoll)
+          const anzahl = 84;
+          for (let i = 0; i < anzahl; i++) {
+            const winkel = Math.random() * Math.PI * 2;
+            const speed = 55 + Math.random() * 195;
+            partikel.push({
+              typ: 'funke',
+              x, y,
+              vx: Math.cos(winkel) * speed,
+              vy: Math.sin(winkel) * speed,
+              groesse: 1.8 + Math.random() * 1.8,
+              farbe: farbe(),
+              alpha: 1,
+              abfall: 0.55 + Math.random() * 0.35,
+              schwerkraft: 120,
+              reibung: 0.972
+            });
+          }
+        }
+
+        // Lichtblitz in der Mitte
+        wellen.push({
+          x, y,
+          r: 6,
+          maxR: 95,
+          farbe: palette[0],
+          alpha: 0.55,
+          tempo: 220
+        });
+      }
+
+      /* =====================================================================
+         5. SIMULATION 2: SEKTGLÄSER (PERLEN, BLASEN & „PROST 2027!“)
+         ===================================================================== */
+      function loeseSektEffektAus(el) {
+        const rect = el.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + 14;
+
+        zeigeFestText('Prost 2027!', cx + 28, cy - 36);
+
+        // Goldene Sektperlen-Fontäne
+        for (let i = 0; i < 65; i++) {
+          const winkel = -Math.PI / 2 + (Math.random() - 0.5) * 0.95;
+          const speed = 120 + Math.random() * 240;
+          partikel.push({
+            typ: 'funke',
+            x: cx, y: cy,
+            vx: Math.cos(winkel) * speed,
+            vy: Math.sin(winkel) * speed,
+            groesse: 1.8 + Math.random() * 2.4,
+            farbe: ['#fffbeb', '#fef3c7', '#f5d076', '#fde047'][i % 4],
+            alpha: 1,
+            abfall: 0.48 + Math.random() * 0.25,
+            schwerkraft: 210,
+            reibung: 0.985
+          });
+        }
+
+        // Leicht nach oben steigende Champagner-Blubberblasen
+        for (let i = 0; i < 28; i++) {
+          partikel.push({
+            typ: 'blase',
+            x: cx + (Math.random() - 0.5) * 60,
+            y: cy + (Math.random() - 0.5) * 18,
+            vx: (Math.random() - 0.5) * 45,
+            vy: -(45 + Math.random() * 85),
+            groesse: 3 + Math.random() * 5.5,
+            farbe: '#fef3c7',
+            alpha: 0.85,
+            abfall: 0.28 + Math.random() * 0.16,
+            schwerkraft: -25,
+            reibung: 0.992,
+            wobble: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      /* =====================================================================
+         6. SIMULATION 3: KLEEBLATT (GLÜCKSREGEN AUS STERNEN, KLEE & KONFETTI)
+         ===================================================================== */
+      function loeseGluecksRegenAus(el) {
+        const rect = el.getBoundingClientRect();
+        zeigeFestText('Viel Glück 2027!', rect.left + rect.width / 2 - 20, rect.top - 32);
+
+        const farben = ['#34d399', '#10b981', '#fde047', '#f5d076', '#fef3c7', '#fda4af'];
+        for (let i = 0; i < 62; i++) {
+          const typ = i % 5 === 0 ? 'klee' : (i % 3 === 0 ? 'stern' : 'konfetti');
+          partikel.push({
+            typ,
+            x: Math.random() * breite,
+            y: -15 - Math.random() * 140,
+            vx: (Math.random() - 0.5) * 70,
+            vy: 65 + Math.random() * 110,
+            groesse: typ === 'klee' ? 9 + Math.random() * 5 : 4 + Math.random() * 4.5,
+            farbe: typ === 'klee' ? '#34d399' : farben[i % farben.length],
+            alpha: 1,
+            abfall: 0.14 + Math.random() * 0.08,
+            schwerkraft: 35,
+            reibung: 0.995,
+            drehung: Math.random() * Math.PI * 2,
+            drehTempo: (Math.random() - 0.5) * 4.5,
+            wobble: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      /* =====================================================================
+         7. SIMULATION 4: WUNDERKERZE (SPRÜHENDE FUNKEN FÜR EINIGE SEKUNDEN)
+         ===================================================================== */
+      function zuendeWunderkerze(el) {
+        const rect = el.getBoundingClientRect();
+        wunderkerzen.push({
+          x: rect.left + rect.width / 2,
+          y: rect.top - 6,
+          restZeit: 4.5
+        });
+      }
+
+      /* =====================================================================
+         8. SIMULATION 5: MOND (STERNSCHNUPPEN-KETTE & GOLDSTAUB-WELLE)
+         ===================================================================== */
+      function loeseMondEffektAus(el) {
+        const rect = el.getBoundingClientRect();
+        const mx = rect.left + rect.width / 2;
+        const my = rect.top + rect.height / 2;
+
+        // Silberne & goldene Lichtwelle vom Mond
+        wellen.push({ x: mx, y: my, r: 22, maxR: Math.max(breite, hoehe) * 0.42, farbe: '#fef3c7', alpha: 0.45, tempo: 210 });
+        wellen.push({ x: mx, y: my, r: 10, maxR: Math.max(breite, hoehe) * 0.28, farbe: '#e2e8f0', alpha: 0.35, tempo: 165 });
+
+        // Kette aus 6 ruhigen Sternschnuppen
+        for (let i = 0; i < 6; i++) {
+          setTimeout(() => {
+            const startX = breite * (0.55 + Math.random() * 0.45);
+            const startY = hoehe * (0.04 + Math.random() * 0.26);
+            const speed = 340 + Math.random() * 140;
+            const winkel = Math.PI * (0.76 + Math.random() * 0.14);
+            sternschnuppen.push({
+              x: startX,
+              y: startY,
+              vx: Math.cos(winkel) * speed,
+              vy: Math.sin(winkel) * speed,
+              laenge: 95 + Math.random() * 75,
+              alpha: 1,
+              abfall: 0.65 + Math.random() * 0.25
+            });
+          }, i * 240);
+        }
+      }
+
+      /* =====================================================================
+         9. ZEICHEN-HILFEN FÜR STERNE & KLEEBLÄTTER
+         ===================================================================== */
+      function zeichneStern(x, y, radius, farbe, alpha, drehung) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(drehung || 0);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = farbe;
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const a = (i * 4 * Math.PI) / 5 - Math.PI / 2;
+          const px = Math.cos(a) * radius;
+          const py = Math.sin(a) * radius;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function zeichneKleeblatt(x, y, r, farbe, alpha, drehung) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(drehung || 0);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = farbe;
+        for (let i = 0; i < 4; i++) {
+          ctx.rotate(Math.PI / 2);
+          ctx.beginPath();
+          ctx.arc(0, -r * 0.48, r * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#fef3c7';
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      /* =====================================================================
+         10. HAUPTSCHLEIFE (requestAnimationFrame)
+         ===================================================================== */
+      let letzteZeit = performance.now();
+
+      function schleife(jetzt) {
+        const dt = Math.min(0.05, (jetzt - letzteZeit) / 1000);
+        letzteZeit = jetzt;
+
+        ctx.clearRect(0, 0, breite, hoehe);
+
+        // 1. Funkelnde Sterne
+        for (let i = 0; i < sterne.length; i++) {
+          const s = sterne[i];
+          const alpha = s.basisAlpha * (0.6 + 0.4 * Math.sin(jetzt * 0.001 * s.tempo + s.phase));
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = '#fefce8';
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // 2. Automatisches Hintergrund-Feuerwerk
+        if (autoFeuerwerkAktiv && jetzt - letztesAutoFeuerwerk > 1800 + Math.random() * 1600) {
+          letztesAutoFeuerwerk = jetzt;
+          const zielX = breite * (0.12 + Math.random() * 0.76);
+          const zielY = hoehe * (0.14 + Math.random() * 0.38);
+          starteRakete(zielX, zielY);
+        }
+
+        // 3. Lichtwellen (Explosion & Mond)
+        for (let i = wellen.length - 1; i >= 0; i--) {
+          const w = wellen[i];
+          w.r += w.tempo * dt;
+          const fortschritt = w.r / w.maxR;
+          if (fortschritt >= 1) {
+            wellen.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = w.alpha * (1 - fortschritt);
+          ctx.strokeStyle = w.farbe;
+          ctx.lineWidth = 2.2 * (1 - fortschritt) + 0.4;
+          ctx.beginPath();
+          ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 4. Sternschnuppen
+        for (let i = sternschnuppen.length - 1; i >= 0; i--) {
+          const sn = sternschnuppen[i];
+          sn.x += sn.vx * dt;
+          sn.y += sn.vy * dt;
+          sn.alpha -= sn.abfall * dt;
+
+          if (sn.alpha <= 0) {
+            sternschnuppen.splice(i, 1);
+            continue;
+          }
+          const len = sn.laenge;
+          const norm = Math.hypot(sn.vx, sn.vy) || 1;
+          const tx = sn.x - (sn.vx / norm) * len;
+          const ty = sn.y - (sn.vy / norm) * len;
+
+          const grad = ctx.createLinearGradient(sn.x, sn.y, tx, ty);
+          grad.addColorStop(0, `rgba(255, 251, 235, ${sn.alpha})`);
+          grad.addColorStop(0.35, `rgba(245, 208, 118, ${sn.alpha * 0.65})`);
+          grad.addColorStop(1, 'rgba(245, 208, 118, 0)');
+
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 2.4;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(sn.x, sn.y);
+          ctx.lineTo(tx, ty);
+          ctx.stroke();
+        }
+
+        // 5. Aktive Wunderkerzen
+        for (let i = wunderkerzen.length - 1; i >= 0; i--) {
+          const wk = wunderkerzen[i];
+          wk.restZeit -= dt;
+          if (wk.restZeit <= 0) {
+            wunderkerzen.splice(i, 1);
+            continue;
+          }
+          // Funken sprühen in alle Richtungen
+          const spruehAnzahl = 5;
+          for (let j = 0; j < spruehAnzahl; j++) {
+            const winkel = Math.random() * Math.PI * 2;
+            const speed = 70 + Math.random() * 190;
+            partikel.push({
+              typ: 'funke',
+              x: wk.x,
+              y: wk.y,
+              vx: Math.cos(winkel) * speed,
+              vy: Math.sin(winkel) * speed - 30,
+              groesse: 1.4 + Math.random() * 1.8,
+              farbe: Math.random() < 0.6 ? '#fffbeb' : '#fde047',
+              alpha: 1,
+              abfall: 1.9 + Math.random() * 0.9,
+              schwerkraft: 240,
+              reibung: 0.96
+            });
+          }
+          // Heller Kern der Wunderkerze
+          ctx.save();
+          ctx.globalAlpha = 0.75 + Math.random() * 0.25;
+          ctx.fillStyle = '#fffbeb';
+          ctx.shadowColor = '#fde047';
+          ctx.shadowBlur = 18;
+          ctx.beginPath();
+          ctx.arc(wk.x, wk.y, 4.5 + Math.random() * 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 6. Aufsteigende Silvesterraketen
+        for (let i = raketen.length - 1; i >= 0; i--) {
+          const r = raketen[i];
+          r.schweif.push({ x: r.x, y: r.y });
+          if (r.schweif.length > 10) r.schweif.shift();
+
+          r.x += r.vx * dt;
+          r.y += r.vy * dt;
+
+          // Schweif zeichnen
+          for (let j = 0; j < r.schweif.length; j++) {
+            const pt = r.schweif[j];
+            const ratio = (j + 1) / r.schweif.length;
+            ctx.globalAlpha = ratio * 0.6;
+            ctx.fillStyle = r.farbe;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 1.2 + ratio * 1.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Raketenkopf
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = '#fffbeb';
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (r.y <= r.zielY) {
+            explodiereFeuerwerk(r.x, r.y, r.palette);
+            raketen.splice(i, 1);
+          }
+        }
+
+        // 7. Partikel (Funken, Weide, Blasen, Konfetti, Sterne, Kleeblätter)
+        for (let i = partikel.length - 1; i >= 0; i--) {
+          const p = partikel[i];
+
+          if (p.typ === 'weide') {
+            p.schweif.push({ x: p.x, y: p.y });
+            if (p.schweif.length > 5) p.schweif.shift();
+          }
+
+          p.vx *= Math.pow(p.reibung || 0.98, dt * 60);
+          p.vy *= Math.pow(p.reibung || 0.98, dt * 60);
+          p.vy += (p.schwerkraft || 100) * dt;
+
+          if (p.wobble !== undefined) {
+            p.wobble += dt * 4;
+            p.x += Math.sin(p.wobble) * 18 * dt;
+          }
+
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.alpha -= p.abfall * dt;
+
+          if (p.drehung !== undefined) {
+            p.drehung += (p.drehTempo || 0) * dt;
+          }
+
+          if (p.alpha <= 0 || p.y > hoehe + 40) {
+            partikel.splice(i, 1);
+            continue;
+          }
+
+          if (p.typ === 'weide') {
+            ctx.strokeStyle = p.farbe;
+            ctx.lineWidth = p.groesse * 0.85;
+            ctx.globalAlpha = p.alpha * 0.75;
+            ctx.beginPath();
+            for (let j = 0; j < p.schweif.length; j++) {
+              const s = p.schweif[j];
+              if (j === 0) ctx.moveTo(s.x, s.y);
+              else ctx.lineTo(s.x, s.y);
+            }
+            ctx.lineTo(p.x, p.y);
+            ctx.stroke();
+          } else if (p.typ === 'blase') {
+            ctx.save();
+            ctx.globalAlpha = p.alpha;
+            ctx.strokeStyle = p.farbe;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.groesse, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          } else if (p.typ === 'konfetti') {
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.drehung || 0);
+            ctx.globalAlpha = p.alpha;
+            ctx.fillStyle = p.farbe;
+            ctx.fillRect(-p.groesse * 0.6, -p.groesse * 0.35, p.groesse * 1.2, p.groesse * 0.7);
+            ctx.restore();
+          } else if (p.typ === 'stern') {
+            zeichneStern(p.x, p.y, p.groesse, p.farbe, p.alpha, p.drehung);
+          } else if (p.typ === 'klee') {
+            zeichneKleeblatt(p.x, p.y, p.groesse, p.farbe, p.alpha, p.drehung);
+          } else {
+            ctx.globalAlpha = p.alpha;
+            ctx.fillStyle = p.farbe;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.groesse, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.globalAlpha = 1;
+
+        requestAnimationFrame(schleife);
+      }
+
+      /* =====================================================================
+         11. INTERAKTION & STEUERLEISTE
+         ===================================================================== */
+      // 1. Himmel / Freifläche antippen -> Rakete genau dort hin starten
+      canvas.addEventListener('pointerdown', (e) => {
+        starteRakete(e.clientX, e.clientY);
+      });
+
+      // 2. Sektgläser
+      document.getElementById('hotspot-sekt').addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        loeseSektEffektAus(e.currentTarget);
+      });
+
+      // 3. Kleeblatt
+      document.getElementById('hotspot-klee').addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        loeseGluecksRegenAus(e.currentTarget);
+      });
+
+      // 4. Wunderkerze
+      document.getElementById('hotspot-wunderkerze').addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        zuendeWunderkerze(e.currentTarget);
+      });
+
+      // 5. Mond
+      document.getElementById('hotspot-mond').addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        loeseMondEffektAus(e.currentTarget);
+      });
+
+      // Steuerleiste: Auto-Feuerwerk
+      const btnAuto = document.getElementById('btn-auto');
+      btnAuto.addEventListener('click', () => {
+        autoFeuerwerkAktiv = !autoFeuerwerkAktiv;
+        btnAuto.classList.toggle('aktiv', autoFeuerwerkAktiv);
+      });
+
+      // Steuerleiste: Hinweise ein-/ausblenden
+      const btnHinweis = document.getElementById('btn-hinweis');
+      btnHinweis.addEventListener('click', () => {
+        hinweiseSichtbar = !hinweiseSichtbar;
+        document.body.classList.toggle('ui-hinweis-aus', !hinweiseSichtbar);
+        btnHinweis.querySelector('span').textContent = hinweiseSichtbar
+          ? 'Hinweis ausblenden'
+          : 'Hinweis anzeigen';
+      });
+
+      window.addEventListener('resize', groesseAnpassen);
+
+      // Start
+      groesseAnpassen();
+      baueStadtFenster();
+      // Zur Begrüßung sofort eine erste Rakete in den Himmel schicken
+      setTimeout(() => starteRakete(breite * 0.5, hoehe * 0.28), 350);
+      requestAnimationFrame(schleife);
+    })();
+  </script>
+</body>
+</html>
+
