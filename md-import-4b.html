@@ -1,0 +1,82 @@
+<!-- Marked.js zum Umwandeln von Markdown in HTML -->
+<script src="https://cdn.jsdelivr.net/npm/marked/lib/marked.umd.js"></script>
+
+
+
+<style>
+  .md-toggle-box {
+    max-width: 600px;
+    font-family: sans-serif;
+    border: 1px solid #ddd;
+    padding: 15px;
+    border-radius: 8px;
+  }
+  .toggle-btn {
+    background: #0066cc;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  /* Sanfte Animation über CSS Grid */
+  .accordion-wrapper {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.35s ease-out;
+  }
+  .accordion-wrapper.is-open {
+    grid-template-rows: 1fr;
+  }
+  .accordion-inner {
+    overflow: hidden;
+  }
+  .md-content {
+    padding-top: 15px;
+    color: #333;
+    line-height: 1.6;
+  }
+</style>
+
+<div class="md-toggle-box">
+  <button class="toggle-btn" onclick="toggleMarkdown(this, 'md-HILFE-HERZEN-AUREN.md')">Details anzeigen</button>
+  
+  <div class="accordion-wrapper">
+    <div class="accordion-inner">
+      <div class="md-content"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  async function toggleMarkdown(btn, fileUrl) {
+    const wrapper = btn.nextElementSibling;
+    const contentDiv = wrapper.querySelector('.md-content');
+    const isCurrentlyOpen = wrapper.classList.contains('is-open');
+
+    if (isCurrentlyOpen) {
+      // Sanft zuklappen
+      wrapper.classList.remove('is-open');
+      btn.textContent = 'Details anzeigen';
+      return;
+    }
+
+    // Datei nur laden, wenn sie noch nicht im Container liegt
+    if (!contentDiv.dataset.loaded) {
+      try {
+        const response = await fetch(fileUrl);
+        if (!response.ok) throw new Error('Datei nicht gefunden');
+        const mdText = await response.text();
+        contentDiv.innerHTML = marked.parse(mdText);
+        contentDiv.dataset.loaded = 'true';
+      } catch (error) {
+        contentDiv.innerHTML = `<p style="color:red;">Fehler beim Laden von <b>${fileUrl}</b>.</p>`;
+      }
+    }
+
+    // Sanft aufklappen
+    wrapper.classList.add('is-open');
+    btn.textContent = 'Details ausblenden';
+  }
+</script>

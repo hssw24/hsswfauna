@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>Markdown Anzeige</title>
+  
+  <style>
+  .toggle-box {
+    max-width: 500px;
+    font-family: sans-serif;
+    border: 1px solid #ddd;
+    padding: 15px;
+    border-radius: 8px;
+  }
+  .toggle-content {
+    display: none;
+    margin-top: 10px;
+    color: #333;
+    line-height: 1.5;
+  }
+  .toggle-content.is-open {
+    display: block;
+  }
+  .toggle-btn {
+    background: #0066cc;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+</style>
+
+  
+<script src="https://cdn.jsdelivr.net/npm/marked/lib/marked.umd.js"></script>
+<!--
+  <script src="https://jsdelivr.net"></script>
+-->
+</head>
+<body>
+  <div class="toggle-box">
+  <button class="toggle-btn" onclick="toggleText(this)">Mehr anzeigen</button>
+  <div class="toggle-content">
+    <p>Hier steht der ausführliche Zusatztext. Durch einen erneuten Klick auf den Button oben verschwindet dieser Bereich wieder sauber.</p>
+  </div>
+</div>
+
+<script>
+  function toggleText(btn) {
+    const content = btn.nextElementSibling;
+    const isOpen = content.classList.toggle('is-open');
+    btn.textContent = isOpen ? 'Weniger anzeigen' : 'Mehr anzeigen';
+            document.getElementById('content').innerHTML = marked.parse(md);
+  }
+</script>
+
+<!--md holen -->
+  <div id="content"></div>
+
+  <script>
+    fetch('./md-HILFE-HERZEN-AUREN.md')
+      .then((res) => {
+        if (!res.ok) throw new Error('Datei nicht gefunden');
+        return res.text();
+      })
+      .then((md) => {
+ //       document.getElementById('content').innerHTML = marked.parse(md);
+      })
+      .catch((err) => {
+        document.getElementById('content').textContent = err.message;
+      });
+  </script>
+</body>
+</html>

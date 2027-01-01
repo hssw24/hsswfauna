@@ -1,0 +1,108 @@
+<script src="https://cdn.jsdelivr.net/npm/marked/lib/marked.umd.js"></script>
+
+<style>
+  .fullwidth-md-wrapper {
+    width: 100%;
+    font-family: sans-serif;
+  }
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 14px 20px;
+    background: #f4f4f4;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 15px;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover {
+    background: #eaeaea;
+  }
+  .tab-btn.active {
+    border-color: #0066cc;
+    background: #e6f0fa;
+    color: #004c99;
+  }
+  /* Sanfte Animation über die volle Breite */
+  .fullwidth-accordion {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.35s ease-out;
+    width: 100%;
+  }
+  .fullwidth-accordion.is-open {
+    grid-template-rows: 1fr;
+  }
+  .fullwidth-inner {
+    overflow: hidden;
+  }
+  .fullwidth-output {
+    padding: 20px;
+    background: #fafafa;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    line-height: 1.6;
+    margin-top: 5px;
+  }
+</style>
+
+<div class="fullwidth-md-wrapper">
+  <!-- Buttons nebeneinander -->
+  <div class="btn-row">
+    <button class="tab-btn" onclick="loadFullWidthMd(this, 'md-kapitel1.md')">Kapitel 1</button>
+    <button class="tab-btn" onclick="loadFullWidthMd(this, 'md-kapitel2.md')">Kapitel 2</button>
+    <button class="tab-btn" onclick="loadFullWidthMd(this, 'md-kapitel3.md')">Kapitel 3</button>
+  </div>
+
+  <!-- Ausgabebereich über die volle Breite -->
+  <div id="fw-accordion" class="fullwidth-accordion">
+    <div class="fullwidth-inner">
+      <div id="fw-output" class="fullwidth-output"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let activeFile = null;
+  const mdCache = {}; // Speichert bereits geladene Dateien zwischen
+
+  async function loadFullWidthMd(btn, fileUrl) {
+    const accordion = document.getElementById('fw-accordion');
+    const output = document.getElementById('fw-output');
+    const allBtns = document.querySelectorAll('.tab-btn');
+
+    // Klick auf aktiven Button -> sanft schließen
+    if (activeFile === fileUrl) {
+      accordion.classList.remove('is-open');
+      btn.classList.remove('active');
+      activeFile = null;
+      return;
+    }
+
+    // Button-Status aktualisieren
+    allBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFile = fileUrl;
+
+    // Datei aus Cache holen oder neu laden
+    if (!mdCache[fileUrl]) {
+      try {
+        const res = await fetch(fileUrl);
+        if (!res.ok) throw new Error('Datei nicht gefunden');
+        const rawMd = await res.text();
+        mdCache[fileUrl] = marked.parse(rawMd);
+      } catch (err) {
+        mdCache[fileUrl] = `<p style="color:red;">Konnte <b>${fileUrl}</b> nicht laden.</p>`;
+      }
+    }
+
+    output.innerHTML = mdCache[fileUrl];
+    accordion.classList.add('is-open');
+  }
+</script>

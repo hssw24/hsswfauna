@@ -1,0 +1,41 @@
+<style>
+  .toggle-box {
+    max-width: 500px;
+    font-family: sans-serif;
+    border: 1px solid #ddd;
+    padding: 15px;
+    border-radius: 8px;
+  }
+  .toggle-content {
+    display: none;
+    margin-top: 10px;
+    color: #333;
+    line-height: 1.5;
+  }
+  .toggle-content.is-open {
+    display: block;
+  }
+  .toggle-btn {
+    background: #0066cc;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+</style>
+
+<div class="toggle-box">
+  <button class="toggle-btn" onclick="toggleText(this)">Mehr anzeigen</button>
+  <div class="toggle-content">
+    <p>Hier steht der ausführliche Zusatztext. Durch einen erneuten Klick auf den Button oben verschwindet dieser Bereich wieder sauber.</p>
+  </div>
+</div>
+
+<script>
+  function toggleText(btn) {
+    const content = btn.nextElementSibling;
+    const isOpen = content.classList.toggle('is-open');
+    btn.textContent = isOpen ? 'Weniger anzeigen' : 'Mehr anzeigen';
+  }
+</script>

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Wichtig für Smartphones: Passt die Breite an das Display an -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Markdown Vergleich für Anfänger</title>
+
+  <!-- Lädt das Werkzeug "marked", das Markdown (# Titel) in HTML (<h1>Titel</h1>) umwandelt -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/lib/marked.umd.js"></script>
+
+  <style>
+    /* --- GRUNDLAGEN FÜR DIE GESAMTE SEITE --- */
+    * {
+      box-sizing: border-box; /* Sorgt dafür, dass Rahmen & Innenabstände die Breite nicht sprengen */
+    }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #f4f6f8;
+      color: #1e293b;
+      margin: 0;
+      padding: 16px;
+      line-height: 1.5;
+    }
+    h1 {
+      text-align: center;
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+    }
+    .einleitung {
+      text-align: center;
+      color: #475569;
+      max-width: 700px;
+      margin: 0 auto 24px auto;
+      font-size: 0.95rem;
+    }
+
+    /* --- RASTER FÜR DEN DIREKTEN VERGLEICH --- */
+    .vergleichs-raster {
+      display: grid;
+      /* Auf großen Bildschirmen 3 Spalten nebeneinander, auf dem Handy automatisch untereinander */
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* Jede Beispiel-Karte */
+    .karte {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+    .karte h2 {
+      margin-top: 0;
+      font-size: 1.15rem;
+      color: #0f172a;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+    .erklaerung {
+      font-size: 0.9rem;
+      color: #475569;
+      background: #f8fafc;
+      padding: 10px;
+      border-left: 4px solid #3b82f6;
+      border-radius: 4px;
+      margin-bottom: 14px;
+    }
+
+    /* --- DESIGN FÜR AUSKLAPPMENÜS (<details> & <summary>) --- */
+    details {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #ffffff;
+    }
+    summary {
+      cursor: pointer; /* Zeigt eine Hand als Mauszeiger */
+      font-weight: bold;
+      color: #2563eb;
+    }
+    .md-inhalt {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    /* --- DESIGN FÜR VARIANTE 2: DROPDOWN (<select>) --- */
+    select {
+      width: 100%;
+      padding: 10px;
+      font-size: 1rem;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      background-color: #f8fafc;
+      margin-bottom: 12px;
+    }
+    .box-inhalt {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 80px;
+    }
+
+    /* --- DESIGN FÜR VARIANTE 3: ZWEI MENÜS NEBENEINANDER --- */
+    .nebeneinander {
+      display: flex; /* Stellt die Kind-Elemente in eine Reihe nebeneinander */
+      gap: 10px;     /* Abstand zwischen den beiden Boxen */
+      align-items: flex-start; /* Verhindert, dass sich die geschlossene Box mitstreckt */
+    }
+    .nebeneinander details {
+      flex: 1; /* Beide Boxen bekommen exakt gleich viel Platz (je 50 %) */
+      min-width: 0; /* Wichtig auf Handys, damit Text sauber umbricht */
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Markdown-Einbindung im direkten Vergleich</h1>
+  <p class="einleitung">
+    Hier siehst du drei verschiedene Wege, wie <strong>.md-Dateien</strong> in HTML angezeigt werden können.
+    <em>Hinweis: Damit das Laden echter Dateien funktioniert, muss die Seite über einen Webserver (z. B. Vercel oder Live Server) laufen.</em>
+  </p>
+
+  <div class="vergleichs-raster">
+
+    <!-- =====================================================================
+         VARIANTE 1: DIE BISHERIGE LÖSUNG (EIN EINFACHES AUSKLAPPMENÜ)
+         ===================================================================== -->
+    <section class="karte">
+      <h2>1. Bisherige Lösung (Einzel-Menü)</h2>
+      <div class="erklaerung">
+        <strong>So funktioniert's:</strong> Mit <code>&lt;details&gt;</code> und <code>&lt;summary&gt;</code> baut der Browser ein Ausklappmenü ganz ohne JavaScript. Das Skript lädt beim Seitenstart genau eine feste Datei (<code>readme.md</code>).
+      </div>
+
+      <details>
+        <summary>📄 readme.md anzeigen</summary>
+        <div id="inhalt-1" class="md-inhalt">Lade Inhalt...</div>
+      </details>
+    </section>
+
+
+    <!-- =====================================================================
+         VARIANTE 2: DROPDOWN-MENÜ FÜR VERSCHIEDENE .MD-DATEIEN
+         ===================================================================== -->
+    <section class="karte">
+      <h2>2. Dropdown für mehrere Dateien</h2>
+      <div class="erklaerung">
+        <strong>So funktioniert's:</strong> Ein <code>&lt;select&gt;</code>-Feld bietet eine Auswahlliste. Sobald du einen Eintrag wählst (<code>onchange</code>), holt eine universelle JavaScript-Funktion genau diese Datei und zeigt sie darunter an.
+      </div>
+
+      <!-- Das Dropdown-Menü: Der "value" ist jeweils der echte Dateiname -->
+      <label for="datei-auswahl" style="font-size: 0.85rem; font-weight: bold;">Datei auswählen:</label>
+      <select id="datei-auswahl" onchange="ladeMarkdownInBox(this.value, 'inhalt-2')">
+        <option value="md-readme.md">1. Einführung (readme.md)</option>
+        <option value="md-anleitung.md">2. Anleitung (anleitung.md)</option>
+        <option value="md-notizen.md">3. Meine Notizen (notizen.md)</option>
+      </select>
+
+      <div id="inhalt-2" class="box-inhalt">Lade ausgewählte Datei...</div>
+    </section>
+
+
+    <!-- =====================================================================
+         VARIANTE 3: ZWEI DETAILS/SUMMARY NEBENEINANDER
+         ===================================================================== -->
+    <section class="karte">
+      <h2>3. Zwei Menüs nebeneinander</h2>
+      <div class="erklaerung">
+        <strong>So funktioniert's:</strong> Durch CSS-Flexbox (<code>display: flex</code>) stehen zwei <code>&lt;details&gt;</code>-Blöcke direkt nebeneinander. So kannst du zwei Dokumente gleichzeitig aufklappen und vergleichen.
+      </div>
+
+      <div class="nebeneinander">
+        <details>
+          <summary>📘 Teil A</summary>
+          <div id="inhalt-3a" class="md-inhalt">Lade Teil A...</div>
+        </details>
+
+        <details>
+          <summary>📗 Teil B</summary>
+          <div id="inhalt-3b" class="md-inhalt">Lade Teil B...</div>
+        </details>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // REUSABLE HELFER-FUNKTION FÜR ALLE DREI BEISPIELE
+    // =========================================================================
+    // Statt den fetch-Code 4-mal zu schreiben, bauen wir EINE Funktion.
+    // Sie braucht zwei Infos:
+    // 1. dateiname: Welche .md-Datei soll geladen werden? (z. B. "readme.md")
+    // 2. zielId: In welches HTML-Element soll das Ergebnis? (z. B. "inhalt-1")
+    function ladeMarkdownInBox(dateiname, zielId) {
+      const zielBox = document.getElementById(zielId);
+      zielBox.textContent = "Lade " + dateiname + "...";
+
+      fetch("./" + dateiname)
+        .then((antwort) => {
+          // Prüfen, ob die Datei auf dem Server wirklich existiert (Status 200 OK)
+          if (!antwort.ok) {
+            throw new Error("Datei '" + dateiname + "' wurde nicht gefunden.");
+          }
+          // Den Inhalt der Datei als reinen Text auslesen
+          return antwort.text();
+        })
+        .then((markdownText) => {
+          // marked.parse() verwandelt Markdown in echtes HTML und schreibt es in die Box
+          zielBox.innerHTML = marked.parse(markdownText);
+        })
+        .catch((fehler) => {
+          // Falls die Datei fehlt (z. B. beim ersten Test ohne eigene .md-Dateien),
+          // zeigen wir hier einen freundlichen Hinweis + Beispieltext an!
+          zielBox.innerHTML = `
+            <p style="color: #b91c1c; font-size: 0.85rem;">
+              <strong>Hinweis:</strong> ${fehler.message}<br>
+              <em>(Lege diese Datei im selben Ordner an, um deinen echten Text zu sehen.)</em>
+            </p>
+          `;
+        });
+    }
+
+    // =========================================================================
+    // START-BEFEHLE BEIM ÖFFNEN DER SEITE
+    // =========================================================================
+    // 1. Für Variante 1 laden:
+    ladeMarkdownInBox("md-readme.md", "inhalt-1");
+
+    // 2. Für Variante 2 (Dropdown) den ersten Eintrag vorladen:
+    ladeMarkdownInBox("md-readme.md", "inhalt-2");
+
+    // 3. Für Variante 3 (Nebeneinander) beide Dateien laden:
+    ladeMarkdownInBox("md-3a.md", "inhalt-3a");
+    ladeMarkdownInBox("md-3b.md", "inhalt-3b");
+  </script>
+
+</body>
+</html>

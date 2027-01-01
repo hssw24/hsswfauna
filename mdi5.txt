@@ -1,0 +1,80 @@
+<style>
+  .fullwidth-wrapper {
+    width: 100%;
+    font-family: sans-serif;
+  }
+  .card-row {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 15px;
+  }
+  .card-item {
+    flex: 1;
+    padding: 20px;
+    background: #f4f4f4;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    text-align: center;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.2s;
+  }
+  .card-item.active {
+    border-color: #0066cc;
+    background: #e6f0fa;
+  }
+  .fullwidth-output {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 20px;
+    background: #fafafa;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    display: none;
+    line-height: 1.6;
+  }
+</style>
+
+<div class="fullwidth-wrapper">
+  <!-- Klickbare Kacheln nebeneinander -->
+  <div class="card-row">
+    <div class="card-item" onclick="showFullText(this, 'info1')">Thema 1</div>
+    <div class="card-item" onclick="showFullText(this, 'info2')">Thema 2</div>
+    <div class="card-item" onclick="showFullText(this, 'info3')">Thema 3</div>
+  </div>
+
+  <!-- Ausgabebereich über die volle Breite -->
+  <div id="output-box" class="fullwidth-output"></div>
+</div>
+
+<script>
+  const texts = {
+    info1: "<strong>Details zu Thema 1:</strong> Dieser Text nutzt die komplette verfügbare Breite unterhalb der Kacheln aus, egal wie breit der Bildschirm ist.",
+    info2: "<strong>Details zu Thema 2:</strong> Ideal für längere Beschreibungen, Tabellen oder ausführliche Informationen, die in einer schmalen Spalte keinen Platz hätten.",
+    info3: "<strong>Details zu Thema 3:</strong> Ein erneuter Klick auf die bereits ausgewählte Kachel klappt diesen Bereich wieder komplett zu."
+  };
+
+  let currentKey = null;
+
+  function showFullText(element, key) {
+    const output = document.getElementById('output-box');
+    const allCards = document.querySelectorAll('.card-item');
+
+    // Wenn dieselbe Kachel nochmal geklickt wird -> zuklappen
+    if (currentKey === key) {
+      output.style.display = 'none';
+      element.classList.remove('active');
+      currentKey = null;
+      return;
+    }
+
+    // Alle Kacheln zurücksetzen & aktive markieren
+    allCards.forEach(card => card.classList.remove('active'));
+    element.classList.add('active');
+
+    // Text einfügen und anzeigen
+    output.innerHTML = texts[key];
+    output.style.display = 'block';
+    currentKey = key;
+  }
+</script>
